@@ -1,0 +1,31 @@
+# Decisions
+
+The [approved business foundation](SPEC.md) records the shared direction. Entries here use the Agent-Kit decision kinds **Locked by user**, **Decided on delegation**, and **Open**.
+
+## 2026-12-01 · Plugin portfolio and hardened foundation
+
+**Kind**: Locked by user
+
+LazyFX is an independent business that develops and sells its own Adobe After Effects and Premiere Pro plugins. The user chose hardened business foundations and approved Part A. The storefront gives customers one place to discover the portfolio, check compatibility, and get help. Each plugin is documented and versioned independently in `LazyFX-plugins`.
+
+The user approves changes to this direction.
+
+## 2026-12-01 · Ownership and publication
+
+**Kind**: Locked by user
+
+The LazyFX lead owns website and storefront listings, customer-facing compatibility and release information, and customer communication for first-line support. The plugins lead owns verified compatibility, release artifacts, and engineering escalations. The storefront lead checks the listing against the release record. The Chief of Staff brings the release to the user for publication approval.
+
+Changes to ownership or publication approval require the user's approval.
+
+## First product and launch audience
+
+**Kind**: Open
+
+The first plugin, buyer segment, Adobe host, and supported versions depend on discovery. The plugins lead will gather evidence of demand, alternatives, likely build and support effort, and what still needs validation. The Chief of Staff brings the recommendation to the user for approval.
+
+## Website and commerce
+
+**Kind**: Open
+
+Storefront design, technical stack, pricing, licensing, sales channels, and payment providers are open. Use the Agent-Kit Web playbook during storefront planning. Evaluate checkout, refunds, license handling, privacy, and payment security against the chosen provider and markets before implementation.

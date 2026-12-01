@@ -1,8 +1,8 @@
 # LazyFX business foundation
 
-Status is **draft**. The user selected **hardened** scope.
+The user approved Part A on 2026-12-01 and selected **hardened** scope.
 
-## Part A · For approval
+## Part A · Approved
 
 ### Outcome
 
