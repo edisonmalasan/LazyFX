@@ -25,7 +25,7 @@ The website design, language, framework, data storage, and hosting are open. Pri
 
 - [Foundation spec](docs/SPEC.md) and [plan](docs/PLAN.md) cover both repositories.
 - [State](docs/STATE.md) and the [decision log](docs/DECISIONS.md) track the storefront.
-- [Frontend skills guidance](docs/FRONTEND-SKILLS.md) covers UI visual direction, interaction intent, and motion implementation.
+- [Frontend skills guidance](docs/FRONTEND-SKILLS.md) covers primary frontend design guidance (`emil-design-eng` for visual and interaction decisions) and optional motion implementation.
 
 ## Project rules
 
@@ -34,7 +34,7 @@ The website design, language, framework, data storage, and hosting are open. Pri
 3. For support escalations, collect the plugin version, Adobe host and version, OS and architecture, symptoms, and reproduction steps as relevant. Share only the diagnostic details engineering needs. The plugins lead returns a diagnosis, workaround, or fix status. The LazyFX lead replies to the customer and updates installation or compatibility guidance as needed.
 4. Work only within approved scope and keep competitor names, product names, identifying links, and source material out of all briefs and repository artifacts; use original LazyFX interfaces, demos, copy, and assets.
 5. Leads must delegate all application implementation to the configured implementation worker through Agent-Kit, including small application code changes. Leads must not write or modify application code themselves. Leads plan, brief workers, review and integrate their changes, and handle small coordination or documentation edits. Follow configured routing for other roles and keep one writer per repo or worktree.
-6. Follow [frontend skills guidance](docs/FRONTEND-SKILLS.md) when planning or building storefront UI, interactions, and motion. Applicable implementation briefs must include project-level skill restore (`npx skills experimental_install --agent codex antigravity --frozen-lockfile`) and verification (`npx skills list` and `.agents/skills/<id>/SKILL.md`), with no dependency on global skills.
+6. Follow [frontend skills guidance](docs/FRONTEND-SKILLS.md) when planning or building storefront UI, interactions, and motion, with `emil-design-eng` as the primary skill for visual and interaction decisions. Applicable Designer and Implementation briefs must include project-level skill restore (`npx skills experimental_install --agent codex antigravity --frozen-lockfile`) and verification (`npx skills list` and `.agents/skills/<id>/SKILL.md`), with no dependency on global skills.
 7. Follow the [GitHub workflow checklist](docs/GITHUB-WORKFLOW.md) from triage through closure. Work destined for main requires a PR. The Lead verifies the latest PR head, records the review disposition, and obtains specific user approval through the Chief of Staff before merging.
 
 ## Never
