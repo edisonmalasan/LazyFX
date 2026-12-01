@@ -23,14 +23,20 @@ The website design, language, framework, data storage, and hosting are open. Pri
 
 - [Foundation spec](docs/SPEC.md) and [plan](docs/PLAN.md) cover both repositories.
 - [State](docs/STATE.md) and the [decision log](docs/DECISIONS.md) track the storefront.
+- [Frontend skills guidance](docs/FRONTEND-SKILLS.md) covers UI visual direction, interaction intent, and motion implementation.
 
 ## Project rules
 
 1. The LazyFX lead owns the website, storefront listings, product pages, and customer communication for installation, purchase, and download issues.
 2. Use the plugins lead's release record for the artifact version, tested host and system combinations, installation and update steps, and known limitations. Label untested combinations as unverified. Check the customer journey in a test environment before asking the Chief of Staff to bring the release to the user for publication approval.
 3. For support escalations, collect the plugin version, Adobe host and version, OS and architecture, symptoms, and reproduction steps as relevant. Share only the diagnostic details engineering needs. The plugins lead returns a diagnosis, workaround, or fix status. The LazyFX lead replies to the customer and updates installation or compatibility guidance as needed.
+4. Work only within approved scope and keep competitor names, product names, identifying links, and source material out of all briefs and repository artifacts; use original LazyFX interfaces, demos, copy, and assets.
+5. Use configured Agent-Kit routing for implementation and other roles, with the lead planning, directing, reviewing, and handling small coordination. Keep one writer per repo or worktree.
+6. Follow [frontend skills guidance](docs/FRONTEND-SKILLS.md) when planning or building storefront UI, interactions, and motion.
+7. Before declaring work done, review the diff, run appropriate verification, make a Conventional Commit on a non-main branch, push with `git push -u origin <branch>`, compare `git ls-remote --heads origin refs/heads/<branch>` against local `HEAD`, and report the branch, commit SHA, and proof (or the exact blocker).
 
 ## Never
 
 - Commit credentials or `.env*` files.
 - Put customer media, license keys, payment details, or personal data in repository records.
+- Commit or push directly to `main`, force-push, merge, or deploy without prior permission.
