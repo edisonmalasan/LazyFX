@@ -17,6 +17,8 @@ The website design, language, framework, data storage, and hosting are open. Pri
 | Job | Command |
 | --- | --- |
 | Check staged documentation | `git diff --cached --check` |
+| Restore project-local frontend skills | `npx skills experimental_install --agent codex antigravity --frozen-lockfile` |
+| Verify project-local frontend skills | `npx skills list` |
 | Install, dev, test, lint, typecheck, build, preview, end-to-end tests | Record when the storefront stack is selected. |
 
 ## Layout
@@ -32,7 +34,7 @@ The website design, language, framework, data storage, and hosting are open. Pri
 3. For support escalations, collect the plugin version, Adobe host and version, OS and architecture, symptoms, and reproduction steps as relevant. Share only the diagnostic details engineering needs. The plugins lead returns a diagnosis, workaround, or fix status. The LazyFX lead replies to the customer and updates installation or compatibility guidance as needed.
 4. Work only within approved scope and keep competitor names, product names, identifying links, and source material out of all briefs and repository artifacts; use original LazyFX interfaces, demos, copy, and assets.
 5. Use configured Agent-Kit routing for implementation and other roles, with the lead planning, directing, reviewing, and handling small coordination. Keep one writer per repo or worktree.
-6. Follow [frontend skills guidance](docs/FRONTEND-SKILLS.md) when planning or building storefront UI, interactions, and motion.
+6. Follow [frontend skills guidance](docs/FRONTEND-SKILLS.md) when planning or building storefront UI, interactions, and motion. Applicable implementation briefs must include project-level skill restore (`npx skills experimental_install --agent codex antigravity --frozen-lockfile`) and verification (`npx skills list` and `.agents/skills/<id>/SKILL.md`), with no dependency on global skills.
 7. Before declaring work done, review the diff, run appropriate verification, make a Conventional Commit on a non-main branch, push with `git push -u origin <branch>`, compare `git ls-remote --heads origin refs/heads/<branch>` against local `HEAD`, and report the branch, commit SHA, and proof (or the exact blocker).
 
 ## Never

@@ -1,0 +1,5 @@
+# Project-local agent skills (restored via skills-lock.json)
+.agents/skills/design-taste-frontend/
+.agents/skills/emil-design-eng/
+.agents/skills/gsap-core/
+.agents/skills/gsap-timeline/
