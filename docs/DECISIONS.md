@@ -18,6 +18,12 @@ The LazyFX lead owns website and storefront listings, customer-facing compatibil
 
 Changes to ownership or publication approval require the user's approval.
 
+## 2026-12-02 · Storefront framework and initial account scope
+
+**Kind**: Locked by user
+
+The storefront uses static Astro with TypeScript (`strict` config) and does not include user accounts in the initial scope. The user approves changes to this direction.
+
 ## First product and launch audience
 
 **Kind**: Open
@@ -28,4 +34,4 @@ The first plugin, buyer segment, Adobe host, and supported versions depend on di
 
 **Kind**: Open
 
-Storefront design, technical stack, pricing, licensing, sales channels, and payment providers are open. Use the Agent-Kit Web playbook during storefront planning. Evaluate checkout, refunds, license handling, privacy, and payment security against the chosen provider and markets before implementation.
+Storefront design, data storage, hosting, pricing, licensing, sales channels, and payment providers remain open. Use the Agent-Kit Web playbook during storefront planning. Evaluate checkout, refunds, license handling, privacy, and payment security against the chosen provider and markets before implementation.

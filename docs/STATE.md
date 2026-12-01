@@ -1,14 +1,16 @@
 # State
 
-Updated 2026-12-01 · Branch `docs/business-foundation` · Run `git log -1 --oneline` for the latest commit.
+Updated 2026-12-02 · Branch `chore/astro-setup` · Run `git log -1 --oneline` for the latest commit.
 
 ## Now
 
-The user approved Part A of the [business foundation](SPEC.md) and selected hardened scope. LazyFX owns the website, storefront listings, and customer communication. The plugins lead owns tested compatibility, release artifacts, and technical escalations.
+The user approved Part A of the [business foundation](SPEC.md), selected hardened scope, and approved static Astro + TypeScript with no accounts for the initial storefront scaffold. LazyFX owns the website, storefront listings, and customer communication. The plugins lead owns tested compatibility, release artifacts, and technical escalations.
 
 ## Done this session
 
-- Recorded storefront instructions and [decisions](DECISIONS.md) and verified the support handoff below. See the [foundation plan](PLAN.md) for the work assigned to each lead.
+- Scaffolded a minimal static Astro + TypeScript project (`npm`, `package-lock.json`, strict TypeScript config, and a minimal accessible placeholder route at `src/pages/index.astro`).
+- Updated [AGENTS.md](../AGENTS.md) with stack and Astro commands and recorded the framework and account-scope decision in [DECISIONS.md](DECISIONS.md).
+- Earlier foundation work recorded storefront instructions and verified the support walkthrough below. See the [foundation plan](PLAN.md) for the work assigned to each lead.
 
 ### Install support walkthrough
 
@@ -18,17 +20,17 @@ The user approved Part A of the [business foundation](SPEC.md) and selected hard
 
 ## Next
 
-1. Hand the foundation commit and walkthrough results to the Chief of Staff for cross-repo review.
-2. Use the Agent-Kit Web playbook when storefront planning is approved.
+1. Review and merge the Astro repository setup PR once approved.
+2. Use the Agent-Kit Web playbook when storefront planning starts after product discovery.
 
 ## Blockers
 
-- No blockers for the storefront documentation. Product discovery will inform the first plugin and supported host versions.
+- No blockers for the initial Astro repository scaffold. Product discovery will inform the first plugin and supported host versions.
 
 ## Open decisions
 
 - First product, launch audience, host, and supported versions.
-- Storefront design and stack, pricing, licensing, sales channels, and payment providers.
+- Storefront design, data storage, hosting, pricing, licensing, sales channels, and payment providers.
 
 ## Related threads
 
