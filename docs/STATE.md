@@ -1,10 +1,10 @@
 # State
 
-Updated 2026-12-02 · Branch `feat/4-storefront-frontend` · Run `git log -1 --oneline` for the latest commit.
+Updated 2026-12-02 · Run `git log -1 --oneline` for the current commit.
 
 ## Now
 
-The user approved Part A of the [business foundation](SPEC.md), selected hardened scope, and approved static Astro + TypeScript with no accounts for the initial storefront scaffold. LazyFX owns the website, storefront listings, and customer communication. The plugins lead owns tested compatibility, release artifacts, and technical escalations. The validated LazyFX storefront concept has been ported into the static Astro application for issue #4.
+The user approved Part A of the [business foundation](SPEC.md), selected hardened scope, and approved static Astro + TypeScript with no accounts for the initial storefront scaffold. LazyFX owns the website, storefront listings, and customer communication. The plugins lead owns tested compatibility, release artifacts, and technical escalations. The validated LazyFX storefront concept has been ported into the static Astro application in [PR #5](https://github.com/edisonmalasan/LazyFX/pull/5).
 
 ## Done this session
 
@@ -23,17 +23,17 @@ The user approved Part A of the [business foundation](SPEC.md), selected hardene
 
 ## Next
 
-1. Review and merge the Astro repository setup PR once approved.
-2. Use the Agent-Kit Web playbook when storefront planning starts after product discovery.
+1. Review the storefront locally using the commands in [README.md](../README.md).
+2. Before publication, confirm LazyGrid compatibility, installation, and release details with the plugins lead. The Chief of Staff routes publication approval.
 
 ## Blockers
 
-- No blockers for the initial Astro repository scaffold. Product discovery will inform the first plugin and supported host versions.
+- LazyGrid host compatibility and signed installation still await verification. The frontend presents the workflow as a concept.
 
 ## Open decisions
 
-- First product, launch audience, host, and supported versions.
-- Storefront design, data storage, hosting, pricing, licensing, sales channels, and payment providers.
+- Commercial product and launch audience, host, and supported versions.
+- Hosting, data storage, pricing, licensing, sales channels, and payment providers.
 
 ## Related threads
 
