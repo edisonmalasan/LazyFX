@@ -1,6 +1,6 @@
 # GitHub workflow
 
-The Chief of Staff coordinates both repository Leads and routes user decisions and approvals. The LazyFX Lead owns each task from triage through integration and any release. Storefront implementation remains deferred. Existing Agent-Kit authorization applies to issue edits, other PR edits, deletions, merges, deployments, and publication.
+The Chief of Staff coordinates both repository Leads and routes user decisions and approvals. The LazyFX Lead owns each task from triage through integration and any release. Existing Agent-Kit authorization applies to issue edits, other PR edits, deletions, merges, deployments, and publication.
 
 ## Triage and brief
 
