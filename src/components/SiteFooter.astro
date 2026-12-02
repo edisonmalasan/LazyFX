@@ -8,14 +8,18 @@ import { FOOTER_CONTENT } from '../data/storefront';
     <div class="footer-main">
       <section id="updates" aria-labelledby="updates-title">
         <h2 id="updates-title">{FOOTER_CONTENT.updatesTitle}</h2>
-        <p>{FOOTER_CONTENT.updatesCopy}</p>
-        <form class="signup" aria-describedby="signup-preview">
+        <p class="updates-copy">{FOOTER_CONTENT.updatesCopy}</p>
+        <p class="signup-note" id="signup-preview-note">
+          {FOOTER_CONTENT.signupDefaultNote}
+        </p>
+        <form class="signup">
           <label class="sr-only" for="update-email">Email address</label>
           <input
             id="update-email"
             type="email"
             autocomplete="email"
             placeholder="Email address"
+            aria-describedby="signup-preview-note"
             required
             disabled
           />
@@ -26,9 +30,7 @@ import { FOOTER_CONTENT } from '../data/storefront';
             </svg>
           </button>
         </form>
-        <p class="signup-note" id="signup-preview" role="status">
-          {FOOTER_CONTENT.signupDefaultNote}
-        </p>
+        <p class="signup-note signup-status" id="signup-preview" role="status"></p>
       </section>
 
       <nav class="footer-nav" aria-label="Footer navigation">
@@ -124,9 +126,21 @@ import { FOOTER_CONTENT } from '../data/storefront';
     }
   }
 
+  .footer .updates-copy {
+    margin-bottom: 6px;
+  }
+
   .footer .signup-note {
-    margin-bottom: 0;
+    margin-block: 0 12px;
     font-size: 0.83rem;
+  }
+
+  .footer .signup-status {
+    margin-block: 10px 0;
+  }
+
+  .footer .signup-status:empty {
+    margin: 0;
   }
 
   .footer-nav {

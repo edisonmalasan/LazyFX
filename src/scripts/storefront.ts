@@ -59,6 +59,19 @@ function initToolRail(): void {
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
+  const getCards = (): HTMLElement[] =>
+    Array.from(rail.querySelectorAll<HTMLElement>('.tool-card'));
+
+  const getStep = (cards: HTMLElement[]): number => {
+    if (cards.length > 1) {
+      return cards[1].offsetLeft - cards[0].offsetLeft;
+    }
+    const firstCard = cards[0];
+    if (!firstCard) return 0;
+    const gap = Number.parseFloat(getComputedStyle(rail).columnGap) || 0;
+    return firstCard.offsetWidth + gap;
+  };
+
   const updateRailControls = (): void => {
     const remaining = rail.scrollWidth - rail.clientWidth - rail.scrollLeft;
     backButton.setAttribute('aria-disabled', String(rail.scrollLeft <= 2));
@@ -66,13 +79,16 @@ function initToolRail(): void {
   };
 
   const moveRail = (direction: number, smooth: boolean): void => {
-    const firstCard = rail.firstElementChild;
-    if (!(firstCard instanceof HTMLElement)) return;
-    const gap = Number.parseFloat(getComputedStyle(rail).columnGap) || 0;
+    const cards = getCards();
+    const step = getStep(cards);
+    if (!step) return;
     rail.scrollBy({
-      left: direction * (firstCard.offsetWidth + gap),
+      left: direction * step,
       behavior: smooth ? 'smooth' : 'instant',
     });
+    if (!smooth) {
+      updateRailControls();
+    }
   };
 
   for (const button of buttons) {
@@ -93,6 +109,43 @@ function initToolRail(): void {
     }
     event.preventDefault();
     moveRail(event.key === 'ArrowLeft' ? -1 : 1, false);
+  });
+
+  rail.addEventListener('focusin', (event) => {
+    if (!(event.target instanceof Element)) return;
+    const card = event.target.closest<HTMLElement>('.tool-card');
+    const cards = getCards();
+    const origin = cards[0]?.offsetLeft ?? 0;
+    if (!card || cards.length === 0) return;
+
+    const railLeft = rail.scrollLeft;
+    const railRight = railLeft + rail.clientWidth;
+    const cardLeft = card.offsetLeft - origin;
+    const cardRight = cardLeft + card.offsetWidth;
+    const isSnapped = cards.some(
+      (item) => Math.abs(item.offsetLeft - origin - railLeft) <= 2,
+    );
+    if (isSnapped && cardLeft >= railLeft - 1 && cardRight <= railRight + 1) {
+      return;
+    }
+
+    const index = cards.indexOf(card);
+    const step = getStep(cards);
+    if (index < 0 || !step) return;
+
+    const visibleCount = Math.max(1, Math.round(rail.clientWidth / step));
+    const targetIndex =
+      cardLeft < railLeft
+        ? index
+        : Math.max(
+            0,
+            Math.min(cards.length - visibleCount, index - visibleCount + 1),
+          );
+    rail.scrollTo({
+      left: cards[targetIndex].offsetLeft - origin,
+      behavior: 'instant',
+    });
+    updateRailControls();
   });
 
   rail.addEventListener('scroll', updateRailControls, { passive: true });

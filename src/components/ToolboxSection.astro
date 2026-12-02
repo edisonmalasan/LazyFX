@@ -99,21 +99,30 @@ import { TOOL_CARDS, TOOLBOX_CONTENT, tileClasses } from '../data/storefront';
   }
 
   .tool-rail {
+    --rail-gap: 17px;
+    --rail-shadow: 9px;
     display: flex;
-    gap: 17px;
+    gap: var(--rail-gap);
     overflow-x: auto;
-    padding: 0 9px 12px 0;
-    scroll-snap-type: x proximity;
+    padding: 0 0 12px 0;
+    scroll-snap-type: x mandatory;
     scrollbar-width: none;
   }
 
+  .tool-rail::after {
+    content: '';
+    flex: 0 0 var(--rail-shadow);
+    margin-inline-start: calc(var(--rail-gap) * -1);
+  }
+
   .tool-card {
-    flex: 0 0 clamp(286px, 45%, 470px);
+    flex: 0 0 calc((100% - var(--rail-shadow) - var(--rail-gap) * 2) / 3);
     min-width: 0;
     overflow: hidden;
     display: flex;
     flex-direction: column;
     scroll-snap-align: start;
+    scroll-snap-stop: always;
     background: var(--white);
   }
 
@@ -233,9 +242,9 @@ import { TOOL_CARDS, TOOLBOX_CONTENT, tileClasses } from '../data/storefront';
     font-size: 0.91rem;
   }
 
-  @media (max-width: 970px) {
+  @media (max-width: 1080px) {
     .tool-card {
-      flex-basis: clamp(270px, 46%, 390px);
+      flex-basis: calc((100% - var(--rail-shadow) - var(--rail-gap)) / 2);
     }
   }
 
@@ -247,7 +256,7 @@ import { TOOL_CARDS, TOOLBOX_CONTENT, tileClasses } from '../data/storefront';
     }
 
     .tool-card {
-      flex-basis: min(86%, 400px);
+      flex-basis: calc(100% - var(--rail-shadow));
     }
   }
 </style>
