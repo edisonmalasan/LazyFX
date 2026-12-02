@@ -10,7 +10,7 @@ Agent-Kit global rules and preferences usually come from the harness. If they ar
 
 ## Stack
 
-The website design, language, framework, data storage, and hosting are open. Pricing, licensing, sales channels, and payment providers are also open. See the [decision log](docs/DECISIONS.md).
+Static Astro + TypeScript (`strict` config), with no user accounts in the initial scope. Website design, data storage, hosting, pricing, licensing, sales channels, and payment providers remain open. See the [decision log](docs/DECISIONS.md).
 
 ## Commands
 
@@ -19,7 +19,12 @@ The website design, language, framework, data storage, and hosting are open. Pri
 | Check staged documentation | `git diff --cached --check` |
 | Restore project-local frontend skills | `npx skills experimental_install --agent codex antigravity --frozen-lockfile` |
 | Verify project-local frontend skills | `npx skills list` |
-| Install, dev, test, lint, typecheck, build, preview, end-to-end tests | Record when the storefront stack is selected. |
+| Install dependencies | `npm ci` |
+| Start dev server | `npm run dev` |
+| Typecheck | `npm run typecheck` |
+| Build static site | `npm run build` |
+| Preview production build | `npm run preview` |
+| Test, lint, end-to-end tests | Not yet configured in the initial minimal scaffold. |
 
 ## Layout
 
