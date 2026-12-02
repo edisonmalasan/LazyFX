@@ -40,4 +40,4 @@ The first plugin, buyer segment, Adobe host, and supported versions depend on di
 
 **Kind**: Open
 
-Storefront design, data storage, hosting, pricing, licensing, sales channels, and payment providers remain open. Use the Agent-Kit Web playbook during storefront planning. Evaluate checkout, refunds, license handling, privacy, and payment security against the chosen provider and markets before implementation.
+The [storefront design system](../DESIGN.md) defines the visual rules and review process. Data storage, hosting, pricing, licensing, sales channels, and payment providers remain open. Use the Agent-Kit Web playbook during storefront planning. Evaluate checkout, refunds, license handling, privacy, and payment security against the chosen provider and markets before implementation.
