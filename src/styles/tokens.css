@@ -1,0 +1,37 @@
+@font-face {
+  font-family: Dela Gothic One;
+  src: url('/fonts/dela-gothic-one.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Space Grotesk;
+  src: url('/fonts/space-grotesk.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+:root {
+  --paper: #f8f4e8;
+  --white: #fffdf5;
+  --ink: #09090b;
+  --acid: #d2e823;
+  --muted: #4d4b43;
+  --chalk: #c9c7bc;
+  --board: #18181c;
+  --rule: #61615f;
+  --display: 'Dela Gothic One', 'Arial Black', sans-serif;
+  --body: 'Space Grotesk', Arial, sans-serif;
+  --mono: ui-monospace, Consolas, monospace;
+  --line: 2px solid var(--ink);
+  --hard-sm: 3px 3px 0 var(--ink);
+  --hard: 6px 6px 0 var(--ink);
+  --hard-lg: 8px 8px 0 var(--ink);
+  --radius: 8px;
+  --gutter: clamp(1rem, 4.1vw, 4rem);
+  --section-gap: clamp(3.5rem, 7vw, 7rem);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --press-time: 140ms;
+  --layout-time: 280ms;
+}

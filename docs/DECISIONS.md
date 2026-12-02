@@ -24,6 +24,12 @@ Changes to ownership or publication approval require the user's approval.
 
 The storefront uses static Astro with TypeScript (`strict` config) and does not include user accounts in the initial scope. The user approves changes to this direction.
 
+## 2026-12-02 · Storefront frontend architecture and motion choices
+
+**Kind**: Decided on delegation
+
+The storefront prototype was ported into Astro (`src/components/`, `src/layouts/BaseLayout.astro`, `src/data/storefront.ts`, `src/styles/`, `src/scripts/storefront.ts`) without adding runtime dependencies. CSS transitions (`--ease-out` and GPU transforms) cover all UI and layout demo motion, keeping GSAP unbundled until coordinated multi-step timelines are needed. Bundled fonts (`Dela Gothic One`, `Space Grotesk`) and their OFL notices live in `public/fonts/`. The newsletter preview remains client-side only, and dialogs mark LazyGrid compatibility and release details as pending verification. Revisit when product discovery confirms host support, pricing, and commerce flows.
+
 ## First product and launch audience
 
 **Kind**: Open
