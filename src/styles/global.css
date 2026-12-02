@@ -1,0 +1,498 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-padding-top: 114px;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1rem / 1.55 var(--body);
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  opacity: 0.03;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.86' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+h1,
+h2,
+h3,
+p,
+figure {
+  margin: 0;
+}
+
+h1,
+h2,
+.feature h3 {
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: -0.035em;
+}
+
+h2 {
+  font-size: clamp(2.1rem, 1.35rem + 3.9vw, 4.25rem);
+  line-height: 1.04;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 4px;
+}
+
+.footer :focus-visible,
+.demo :focus-visible {
+  outline-color: var(--acid);
+}
+
+.shell {
+  width: min(100% - var(--gutter) * 2, 1320px);
+  margin-inline: auto;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.icon-library {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.icon {
+  display: inline-block;
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: square;
+  stroke-linejoin: round;
+}
+
+.flip {
+  rotate: 180deg;
+}
+
+.skip-link {
+  position: fixed;
+  left: 16px;
+  top: 12px;
+  z-index: 20;
+  translate: 0 -200%;
+}
+
+.skip-link:focus {
+  translate: 0;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55em;
+  min-height: 44px;
+  padding: 9px 15px;
+  border: var(--line);
+  border-radius: var(--radius);
+  background: var(--white);
+  color: var(--ink);
+  box-shadow: var(--hard-sm);
+  font-weight: 700;
+  line-height: 1.15;
+  transition:
+    background-color var(--press-time) ease,
+    color var(--press-time) ease;
+}
+
+.button-primary {
+  background: var(--ink);
+  color: var(--acid);
+}
+
+.button:disabled {
+  opacity: 0.5;
+  box-shadow: none;
+}
+
+.icon-button {
+  width: 44px;
+  min-width: 44px;
+  padding: 0;
+  font-size: 1.18rem;
+}
+
+.panel {
+  border: var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--hard);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  align-self: center;
+  min-height: 44px;
+  white-space: nowrap;
+  font: 400 1.45rem / 1 var(--display);
+  letter-spacing: -0.055em;
+}
+
+.brand-mark {
+  display: inline-block;
+  position: relative;
+  width: 1em;
+  height: 1em;
+  margin-inline-end: 0.4em;
+}
+
+.brand-mark::before,
+.brand-mark::after {
+  content: '';
+  position: absolute;
+  width: 69%;
+  height: 69%;
+  border: 2px solid currentColor;
+}
+
+.brand-mark::before {
+  left: 0;
+  top: 0;
+  background: var(--acid);
+  border-color: var(--ink);
+}
+
+.brand-mark::after {
+  right: 0;
+  bottom: 0;
+  background: var(--ink);
+}
+
+.footer-end .brand-mark::after {
+  background: var(--paper);
+}
+
+.brand-accent {
+  color: var(--ink);
+  background: var(--acid);
+  padding: 0.11em 0.13em 0.13em;
+  margin-inline-start: 0.12em;
+}
+
+.section {
+  padding-block: var(--section-gap);
+}
+
+.section-intro {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 24px;
+  margin-bottom: clamp(24px, 3vw, 44px);
+}
+
+.section-intro p {
+  max-width: 34ch;
+  font-size: 1.1rem;
+  line-height: 1.52;
+}
+
+/* Geometric layer tiles shared by hero artwork, concept demo, and toolbox */
+.tile {
+  display: block;
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background-color: var(--tile-base);
+  color: var(--tile-ink);
+}
+
+.tile::before,
+.tile::after {
+  position: absolute;
+}
+
+.tile-cream {
+  --tile-base: var(--paper);
+  --tile-ink: var(--ink);
+}
+
+.tile-dark {
+  --tile-base: var(--ink);
+  --tile-ink: var(--paper);
+  outline: 1px solid #77786d;
+  outline-offset: -1px;
+}
+
+.tile-acid {
+  --tile-base: var(--acid);
+  --tile-ink: var(--ink);
+}
+
+.tile-empty {
+  border: 1px dashed #818276;
+}
+
+.motif-orbit {
+  background-image: radial-gradient(
+    circle at 50% 50%,
+    var(--tile-base) 0 11%,
+    var(--tile-ink) 12% 20%,
+    var(--tile-base) 21% 28%,
+    var(--tile-ink) 29% 39%,
+    transparent 40%
+  );
+}
+
+.motif-lines {
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--tile-ink) 0 6%,
+    transparent 6% 13%
+  );
+  background-size: 69% 66%;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.motif-quarter {
+  background-image:
+    radial-gradient(circle at 0 100%, var(--tile-ink) 0 53%, transparent 54%),
+    radial-gradient(circle at 100% 0, var(--tile-ink) 0 31%, transparent 32%);
+}
+
+.motif-checker {
+  background-image: conic-gradient(
+    var(--tile-ink) 0 25%,
+    transparent 25% 50%,
+    var(--tile-ink) 50% 75%,
+    transparent 75% 100%
+  );
+  background-size: 50% 50%;
+}
+
+.motif-stairs::before {
+  content: '';
+  inset: 12%;
+  background: currentColor;
+  clip-path: polygon(
+    0 69%,
+    27% 69%,
+    27% 43%,
+    52% 43%,
+    52% 19%,
+    76% 19%,
+    76% 0,
+    100% 0,
+    100% 100%,
+    0 100%
+  );
+}
+
+.motif-target {
+  background-image:
+    linear-gradient(90deg, transparent 48%, currentColor 48% 52%, transparent 52%),
+    linear-gradient(transparent 48%, currentColor 48% 52%, transparent 52%);
+}
+
+.motif-target::before {
+  content: '';
+  inset: 20%;
+  border: clamp(2px, 0.4vw, 6px) solid currentColor;
+  border-radius: 50%;
+}
+
+.motif-wave {
+  background-image: radial-gradient(
+    ellipse at 0 100%,
+    transparent 41%,
+    var(--tile-ink) 42% 53%,
+    transparent 54% 60%,
+    var(--tile-ink) 61% 70%,
+    transparent 71%
+  );
+}
+
+.motif-diagonal {
+  background-image: repeating-linear-gradient(
+    135deg,
+    transparent 0 9%,
+    var(--tile-ink) 9% 13%,
+    transparent 13% 19%
+  );
+}
+
+.motif-diamond::before {
+  content: '';
+  inset: 22%;
+  background: currentColor;
+  rotate: 45deg;
+}
+
+.motif-diamond::after {
+  content: '';
+  inset: 38%;
+  background: var(--tile-base);
+  rotate: 45deg;
+}
+
+.motif-plus::before {
+  content: '';
+  inset: 16%;
+  background: currentColor;
+  clip-path: polygon(
+    36% 0,
+    64% 0,
+    64% 36%,
+    100% 36%,
+    100% 64%,
+    64% 64%,
+    64% 100%,
+    36% 100%,
+    36% 64%,
+    0 64%,
+    0 36%,
+    36% 36%
+  );
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .button:not(:disabled):hover {
+    background: var(--acid);
+    color: var(--ink);
+  }
+
+  .button-primary:not(:disabled):hover,
+  .product-tag .button:hover,
+  .signup .button:hover {
+    background: var(--white);
+    color: var(--ink);
+  }
+
+  .layout-actions .button[aria-pressed='false']:hover {
+    background: var(--paper);
+    color: var(--ink);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .button {
+    transition:
+      translate var(--press-time) var(--ease-out),
+      box-shadow var(--press-time) var(--ease-out),
+      background-color var(--press-time) ease,
+      color var(--press-time) ease;
+  }
+
+  .button:not(:disabled):active {
+    translate: 3px 3px;
+    box-shadow: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .button:not(:disabled):hover {
+      translate: 2px 2px;
+      box-shadow: 1px 1px 0 var(--ink);
+    }
+
+    .button:not(:disabled):active {
+      translate: 4px 4px;
+      box-shadow: none;
+    }
+  }
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes glitch {
+  20% {
+    transform: translate(-2px, 2px);
+  }
+  40% {
+    transform: translate(-2px, -2px);
+  }
+  60% {
+    transform: translate(2px, 2px);
+  }
+  80% {
+    transform: translate(2px, -2px);
+  }
+}
+
+@keyframes float {
+  35% {
+    transform: translateY(-8px);
+  }
+}
+
+@media (max-width: 700px) {
+  html {
+    scroll-padding-top: 137px;
+  }
+
+  .brand {
+    font-size: 1.2rem;
+  }
+
+  .section-intro {
+    flex-direction: column;
+    align-items: start;
+    gap: 12px;
+  }
+}
+
+@media (max-width: 395px) {
+  .brand {
+    font-size: 1.05rem;
+  }
+}

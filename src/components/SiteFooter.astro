@@ -1,0 +1,237 @@
+---
+import BrandMark from './BrandMark.astro';
+import { FOOTER_CONTENT } from '../data/storefront';
+---
+
+<footer class="footer" id="support">
+  <div class="shell">
+    <div class="footer-main">
+      <section id="updates" aria-labelledby="updates-title">
+        <h2 id="updates-title">{FOOTER_CONTENT.updatesTitle}</h2>
+        <p class="updates-copy">{FOOTER_CONTENT.updatesCopy}</p>
+        <p class="signup-note" id="signup-preview-note">
+          {FOOTER_CONTENT.signupDefaultNote}
+        </p>
+        <form class="signup">
+          <label class="sr-only" for="update-email">Email address</label>
+          <input
+            id="update-email"
+            type="email"
+            autocomplete="email"
+            placeholder="Email address"
+            aria-describedby="signup-preview-note"
+            required
+            disabled
+          />
+          <button class="button button-primary" type="submit" disabled>
+            Preview signup
+            <svg class="icon" aria-hidden="true">
+              <use href="#icon-diagonal" />
+            </svg>
+          </button>
+        </form>
+        <p class="signup-note signup-status" id="signup-preview" role="status"></p>
+      </section>
+
+      <nav class="footer-nav" aria-label="Footer navigation">
+        <div>
+          <h3>Tools</h3>
+          <a href="#tools">LazyGrid</a>
+          <a href="#workflow">Workflow demo</a>
+        </div>
+        <div>
+          <h3>Resources</h3>
+          <button type="button" data-dialog="release-dialog">
+            Compatibility
+          </button>
+          <button type="button" data-dialog="docs-dialog">Documentation</button>
+        </div>
+        <div>
+          <h3>Help</h3>
+          <button type="button" data-dialog="support-dialog">Support</button>
+          <a href="#updates">Product updates</a>
+        </div>
+      </nav>
+    </div>
+
+    <div class="footer-end">
+      <BrandMark label="LazyFX, back to top" />
+      <p>{FOOTER_CONTENT.tagline}</p>
+      <a class="back-top" href="#top">
+        Back to top
+        <svg class="icon" aria-hidden="true">
+          <use href="#icon-diagonal" />
+        </svg>
+      </a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    background: var(--ink);
+    color: var(--paper);
+    padding-block: clamp(38px, 5.8vw, 80px) 20px;
+  }
+
+  .footer-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(24px, 4vw, 58px);
+    padding-bottom: 32px;
+  }
+
+  .footer h2 {
+    font-size: clamp(1.48rem, 1rem + 1.9vw, 2.6rem);
+    line-height: 1.15;
+  }
+
+  .footer p {
+    margin-block: 9px 16px;
+    color: var(--chalk);
+  }
+
+  .signup {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .signup input {
+    min-width: 0;
+    flex: 1 0 135px;
+    min-height: 48px;
+    border: 2px solid var(--chalk);
+    border-radius: var(--radius);
+    background: transparent;
+    padding-inline: 12px;
+  }
+
+  .signup input::placeholder {
+    color: var(--chalk);
+  }
+
+  .signup .button {
+    min-height: 48px;
+    background: var(--acid);
+    color: var(--ink);
+    box-shadow: 3px 3px 0 var(--rule);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .signup .button:not(:disabled):hover {
+      background: var(--white);
+      color: var(--ink);
+    }
+  }
+
+  .footer .updates-copy {
+    margin-bottom: 6px;
+  }
+
+  .footer .signup-note {
+    margin-block: 0 12px;
+    font-size: 0.83rem;
+  }
+
+  .footer .signup-status {
+    margin-block: 10px 0;
+  }
+
+  .footer .signup-status:empty {
+    margin: 0;
+  }
+
+  .footer-nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .footer-nav h3 {
+    margin-bottom: 6px;
+    color: var(--acid);
+    font: 700 0.73rem / 1.2 var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .footer-nav a,
+  .footer-nav button {
+    display: flex;
+    align-items: center;
+    width: fit-content;
+    min-height: 44px;
+    padding: 4px 0;
+    border: 0;
+    background: transparent;
+    color: var(--paper);
+    text-align: start;
+    line-height: 1.22;
+  }
+
+  .back-top {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 6px;
+    font-weight: 700;
+    gap: 6px;
+    white-space: nowrap;
+    font-size: 0.9rem;
+  }
+
+  .back-top:hover,
+  .footer-nav a:hover,
+  .footer-nav button:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.22em;
+  }
+
+  .footer-end {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    border-top: 1px solid var(--rule);
+    padding-top: 12px;
+  }
+
+  .footer-end p {
+    margin: 0;
+    font-size: 0.9rem;
+  }
+
+  @media (max-width: 970px) {
+    .footer-main {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
+    }
+
+    .signup {
+      max-width: 510px;
+    }
+  }
+
+  @media (max-width: 395px) {
+    .footer-nav {
+      gap: 9px;
+    }
+
+    .footer-nav a,
+    .footer-nav button {
+      font-size: 0.84rem;
+    }
+
+    .footer-end {
+      flex-wrap: wrap;
+    }
+
+    .footer-end p {
+      order: 3;
+      flex-basis: 100%;
+    }
+  }
+</style>

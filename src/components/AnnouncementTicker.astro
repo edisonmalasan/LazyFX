@@ -1,0 +1,100 @@
+---
+import { TICKER_SEGMENTS, TICKER_SR_TEXT } from '../data/storefront';
+---
+
+<div class="ticker" data-ticker>
+  <p class="sr-only">{TICKER_SR_TEXT}</p>
+  <div class="ticker-window" aria-hidden="true">
+    <div class="ticker-track">
+      {[0, 1].map(() => (
+        <div class="ticker-repeat">
+          {[0, 1].map(() => (
+            <span>
+              {TICKER_SEGMENTS[0]} <b>✦</b> {TICKER_SEGMENTS[1]} <b>✦</b>{' '}
+              {TICKER_SEGMENTS[2]} <b>✦</b>
+            </span>
+          ))}
+        </div>
+      ))}
+    </div>
+  </div>
+  <button
+    class="ticker-toggle"
+    type="button"
+    aria-label="Pause announcement"
+    hidden
+  >
+    <svg class="icon" aria-hidden="true">
+      <use href="#icon-pause" />
+    </svg>
+  </button>
+</div>
+
+<style>
+  .ticker {
+    display: flex;
+    align-items: stretch;
+    min-height: 38px;
+    background: var(--acid);
+    color: var(--ink);
+    border-bottom: var(--line);
+  }
+
+  .ticker-window {
+    flex: 1;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+  }
+
+  .ticker-track,
+  .ticker-repeat {
+    display: flex;
+    flex: none;
+  }
+
+  .ticker-repeat span {
+    padding-inline-start: 1.5rem;
+    white-space: nowrap;
+    font: 400 0.68rem / 1.15 var(--display);
+    text-transform: uppercase;
+    letter-spacing: 0.035em;
+  }
+
+  .ticker-repeat b {
+    margin-inline: 1.15em;
+  }
+
+  .ticker-toggle {
+    display: grid;
+    place-items: center;
+    flex: 0 0 44px;
+    min-height: 38px;
+    padding: 0;
+    border: 0;
+    border-left: var(--line);
+    background: var(--ink);
+    color: var(--acid);
+  }
+
+  .ticker-toggle:focus-visible {
+    outline-color: var(--acid);
+    outline-offset: -5px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ticker[data-playing] .ticker-track {
+      animation: marquee 20s linear infinite;
+    }
+
+    .ticker[data-playing='false'] .ticker-track {
+      animation-play-state: paused;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ticker-toggle {
+      display: none;
+    }
+  }
+</style>

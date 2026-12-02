@@ -1,0 +1,32 @@
+---
+import CursorRing from '../components/CursorRing.astro';
+import IconSprite from '../components/IconSprite.astro';
+import '../styles/tokens.css';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title}</title>
+  </head>
+  <body id="top">
+    <IconSprite />
+    <a class="skip-link button" href="#main">Skip to content</a>
+    <slot />
+    <CursorRing />
+    <script src="../scripts/storefront.ts"></script>
+  </body>
+</html>

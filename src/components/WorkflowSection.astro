@@ -1,0 +1,356 @@
+---
+import {
+  DEMO_PIECES,
+  LAYOUT_CHOICES,
+  WORKFLOW_CONTENT,
+  tileClasses,
+} from '../data/storefront';
+---
+
+<section id="workflow" class="section workflow" aria-labelledby="workflow-title">
+  <div class="shell">
+    <div class="section-intro">
+      <h2 id="workflow-title">
+        {WORKFLOW_CONTENT.headingLines[0]}
+        <br />
+        {WORKFLOW_CONTENT.headingLines[1]}
+      </h2>
+      <p>{WORKFLOW_CONTENT.intro}</p>
+    </div>
+
+    <div class="bento">
+      <article class="demo panel" aria-labelledby="demo-title">
+        <div class="demo-header">
+          <h3 id="demo-title">{WORKFLOW_CONTENT.demoTitle}</h3>
+          <span>{WORKFLOW_CONTENT.demoBadge}</span>
+        </div>
+
+        <div class="demo-stage" data-layout="loose" aria-hidden="true">
+          <div class="demo-pieces">
+            {DEMO_PIECES.map((piece) => (
+              <i
+                class={tileClasses(piece)}
+                style={`--lx:${piece.lx};--ly:${piece.ly};--gx:${piece.gx};--gy:${piece.gy};--rx:${piece.rx};--ry:${piece.ry}`}
+              />
+            ))}
+          </div>
+        </div>
+
+        <div class="demo-controls">
+          <div class="layout-actions" role="group" aria-label="Layer layout">
+            {LAYOUT_CHOICES.map((choice) => (
+              <button
+                class="button"
+                type="button"
+                data-layout-choice={choice.id}
+                aria-pressed={choice.id === 'loose' ? 'true' : 'false'}
+              >
+                {choice.label}
+              </button>
+            ))}
+          </div>
+          <output class="demo-status" aria-live="polite">
+            {WORKFLOW_CONTENT.initialStatus}
+          </output>
+        </div>
+      </article>
+
+      <article class="feature feature-reflow panel">
+        <div class="feature-art reflow-art" aria-hidden="true">
+          <span class="small-grid">
+            <i />
+            <i />
+            <i />
+            <i />
+            <i />
+            <i />
+          </span>
+          <svg class="icon">
+            <use href="#icon-arrow" />
+          </svg>
+          <span class="wide-grid">
+            <i />
+            <i />
+            <i />
+            <i />
+            <i />
+            <i />
+            <i />
+            <i />
+          </span>
+        </div>
+        <h3>Reflow the layout.</h3>
+        <p>Change the grid as the composition evolves.</p>
+      </article>
+
+      <article class="feature feature-motion panel">
+        <div class="feature-art motion-art" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+          <i />
+        </div>
+        <h3>Keep the motion.</h3>
+        <p>Move layers into place while preserving their animation.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<style>
+  .workflow {
+    border-block: var(--line);
+    background: var(--white);
+  }
+
+  .bento {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .demo {
+    grid-row: span 2;
+    display: flex;
+    flex-direction: column;
+    padding: clamp(14px, 2.2vw, 28px);
+    min-width: 0;
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .demo-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    column-gap: 16px;
+    margin-bottom: 12px;
+  }
+
+  .demo-header h3 {
+    font-size: clamp(1.12rem, 1rem + 0.4vw, 1.5rem);
+    line-height: 1.2;
+  }
+
+  .demo-header span {
+    color: var(--chalk);
+    font: 400 0.7rem / 1.55 var(--mono);
+    text-transform: uppercase;
+  }
+
+  .demo-stage {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    min-height: 163px;
+    padding: 12px;
+    border: 1px solid var(--rule);
+    background:
+      radial-gradient(#51534a 1px, transparent 1px) 0 0 / 14px 14px,
+      var(--board);
+  }
+
+  .demo-pieces {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 2.77;
+    container-type: size;
+  }
+
+  .demo-pieces .tile {
+    position: absolute;
+    width: min(14%, 98px);
+    left: calc(var(--x) * 1%);
+    top: calc(var(--y) * 1%);
+  }
+
+  .demo-stage[data-layout='loose'] .tile {
+    --x: var(--lx);
+    --y: var(--ly);
+  }
+
+  .demo-stage[data-layout='grid'] .tile {
+    --x: var(--gx);
+    --y: var(--gy);
+  }
+
+  .demo-stage[data-layout='reflow'] .tile {
+    --x: var(--rx);
+    --y: var(--ry);
+  }
+
+  @supports (width: 1cqw) {
+    .demo-pieces .tile {
+      left: 0;
+      top: 0;
+      transform: translate(calc(var(--x) * 1cqw), calc(var(--y) * 1cqh));
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .demo-stage[data-animate] .tile {
+        transition: transform var(--layout-time) var(--ease-out);
+      }
+    }
+  }
+
+  .demo-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 16px;
+  }
+
+  .layout-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  .layout-actions .button {
+    padding-inline: 10px;
+    border-color: var(--chalk);
+    background: var(--ink);
+    color: var(--paper);
+    box-shadow: none;
+  }
+
+  .layout-actions .button[aria-pressed='true'] {
+    background: var(--acid);
+    border-color: var(--acid);
+    color: var(--ink);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .layout-actions .button[aria-pressed='false']:hover {
+      background: var(--paper);
+      color: var(--ink);
+    }
+  }
+
+  .demo-status {
+    color: var(--chalk);
+    font-size: 0.86rem;
+    line-height: 1.35;
+  }
+
+  .feature {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: clamp(17px, 2.2vw, 30px);
+    min-height: 202px;
+  }
+
+  .feature h3 {
+    max-width: 23ch;
+    font-size: clamp(1.2rem, 0.95rem + 1vw, 1.9rem);
+    line-height: 1.15;
+  }
+
+  .feature p {
+    margin-top: 6px;
+  }
+
+  .feature-reflow {
+    background:
+      radial-gradient(#b4b292 1px, transparent 1px) 3px 3px / 15px 15px,
+      #ecead8;
+  }
+
+  .feature-motion {
+    background: var(--acid);
+  }
+
+  .feature-art {
+    width: fit-content;
+    margin-bottom: 16px;
+  }
+
+  .reflow-art {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1.4rem;
+  }
+
+  .small-grid,
+  .wide-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 11px);
+    gap: 3px;
+  }
+
+  .wide-grid {
+    grid-template-columns: repeat(4, 11px);
+  }
+
+  .reflow-art i {
+    height: 11px;
+    border: 1px solid var(--ink);
+    background: var(--ink);
+  }
+
+  .wide-grid i:nth-last-child(-n + 2) {
+    background: transparent;
+    border-style: dashed;
+  }
+
+  .motion-art {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .motion-art::before {
+    content: '';
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    height: 2px;
+    background: var(--ink);
+  }
+
+  .motion-art i {
+    z-index: 0;
+    width: 13px;
+    height: 13px;
+    rotate: 45deg;
+    background: var(--acid);
+    border: var(--line);
+  }
+
+  .motion-art i:nth-child(2) {
+    background: var(--ink);
+  }
+
+  @media (701px <= width <= 970px) {
+    .workflow .section-intro h2 {
+      flex: none;
+      font-size: clamp(2.1rem, 0.85rem + 3.6vw, 3rem);
+    }
+
+    .workflow .section-intro p {
+      max-width: 27ch;
+    }
+  }
+
+  @media (max-width: 700px) {
+    .bento {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    .demo {
+      grid-row: auto;
+    }
+
+    .feature {
+      min-height: 160px;
+    }
+  }
+</style>

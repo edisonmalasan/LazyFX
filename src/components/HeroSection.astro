@@ -1,0 +1,401 @@
+---
+import { HERO_CONTENT, HERO_TILES, tileClasses } from '../data/storefront';
+---
+
+<section class="hero shell" aria-labelledby="hero-title">
+  <div class="hero-copy">
+    <p class="sticker">{HERO_CONTENT.sticker}</p>
+    <h1 id="hero-title">
+      <span>{HERO_CONTENT.titleLines[0]}</span>
+      <span>{HERO_CONTENT.titleLines[1]}</span>
+      <span class="hero-underlined">{HERO_CONTENT.titleLines[2]}</span>
+    </h1>
+    <p class="hero-text">{HERO_CONTENT.body}</p>
+    <div class="hero-actions">
+      <a class="button button-primary" href={HERO_CONTENT.primaryAction.href}>
+        {HERO_CONTENT.primaryAction.label}
+        <svg class="icon" aria-hidden="true">
+          <use href="#icon-diagonal" />
+        </svg>
+      </a>
+      <a class="button" href={HERO_CONTENT.secondaryAction.href}>
+        <svg class="icon" aria-hidden="true">
+          <use href="#icon-play" />
+        </svg>
+        {HERO_CONTENT.secondaryAction.label}
+      </a>
+    </div>
+  </div>
+
+  <figure class="hero-figure">
+    <div class="art-frame">
+      <div class="art-header">
+        <span>{HERO_CONTENT.artHeaderLeft}</span>
+        <span>{HERO_CONTENT.artHeaderRight}</span>
+      </div>
+      <div class="art-canvas" aria-hidden="true">
+        <div class="art-ruler">
+          {HERO_CONTENT.artColumns.map((col) => (
+            <span>{col}</span>
+          ))}
+        </div>
+        <div class="art-grid">
+          {HERO_TILES.map((tile) => (
+            <i class={tileClasses(tile)} />
+          ))}
+        </div>
+        <div class="art-selection">
+          <i />
+          <i />
+          <i />
+          <i />
+        </div>
+      </div>
+      <div class="art-footer">
+        <span class="art-dot" aria-hidden="true" />
+        <span>{HERO_CONTENT.artFooter}</span>
+      </div>
+    </div>
+    <figcaption class="product-tag">
+      <span>
+        <strong>{HERO_CONTENT.productTag.title}</strong>
+        <small>{HERO_CONTENT.productTag.subtitle}</small>
+      </span>
+      <a
+        class="button icon-button"
+        href={HERO_CONTENT.productTag.href}
+        aria-label={HERO_CONTENT.productTag.actionLabel}
+      >
+        <svg class="icon" aria-hidden="true">
+          <use href="#icon-diagonal" />
+        </svg>
+      </a>
+    </figcaption>
+  </figure>
+</section>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.17fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(22px, 4.25vw, 72px);
+    padding-block: clamp(36px, 4.6vw, 72px) clamp(66px, 7vw, 112px);
+  }
+
+  .hero-copy {
+    padding-block-end: 13px;
+  }
+
+  .sticker {
+    display: inline-block;
+    margin: 0 0 23px 2px;
+    padding: 7px 12px;
+    border: var(--line);
+    border-radius: var(--radius);
+    background: var(--acid);
+    box-shadow: var(--hard-sm);
+    rotate: -4deg;
+    font: 700 0.72rem / 1.2 var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .hero h1 {
+    position: relative;
+    z-index: 0;
+    width: fit-content;
+    margin-inline-start: -0.055em;
+    font-size: clamp(2.3rem, 0.75rem + 5.45vw, 6.35rem);
+    line-height: 0.99;
+    letter-spacing: -0.04em;
+  }
+
+  .hero h1 span {
+    display: block;
+    width: fit-content;
+    white-space: nowrap;
+  }
+
+  .hero-underlined {
+    position: relative;
+  }
+
+  .hero-underlined::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    left: -0.01em;
+    right: 0.08em;
+    bottom: -0.025em;
+    height: 0.18em;
+    background: var(--acid);
+    rotate: -3deg;
+    clip-path: polygon(
+      0 39%,
+      16% 24%,
+      36% 20%,
+      56% 3%,
+      84% 12%,
+      100% 31%,
+      97% 79%,
+      67% 75%,
+      51% 95%,
+      16% 83%,
+      1% 100%
+    );
+  }
+
+  .hero-text {
+    max-width: 40ch;
+    margin-block: 27px 24px;
+    font-size: clamp(1rem, 0.8rem + 0.4vw, 1.18rem);
+    line-height: 1.55;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .hero-actions .button {
+    min-height: 53px;
+    padding-inline: clamp(13px, 1.5vw, 23px);
+    box-shadow: var(--hard);
+  }
+
+  .hero-figure {
+    position: relative;
+    isolation: isolate;
+    margin: 8px 10px 24px 4px;
+  }
+
+  .hero-figure::before {
+    content: '';
+    position: absolute;
+    inset: 8px -10px -13px 5px;
+    border: 2px dashed var(--ink);
+    border-radius: 12px;
+    rotate: 2deg;
+    z-index: -1;
+  }
+
+  .art-frame {
+    overflow: hidden;
+    border: var(--line);
+    border-radius: 12px;
+    background: var(--ink);
+    color: var(--paper);
+    box-shadow: var(--hard-lg);
+  }
+
+  .art-header,
+  .art-footer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 13px 16px;
+    font: 700 0.67rem / 1.2 var(--mono);
+    letter-spacing: 0.055em;
+    text-transform: uppercase;
+  }
+
+  .art-header {
+    justify-content: space-between;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .art-header span:last-child,
+  .art-footer {
+    color: var(--chalk);
+  }
+
+  .art-footer {
+    border-top: 1px solid var(--rule);
+    min-height: 62px;
+    align-items: flex-start;
+    padding-top: 16px;
+  }
+
+  .art-dot {
+    width: 7px;
+    height: 7px;
+    margin-block-start: 2px;
+    background: var(--acid);
+  }
+
+  .art-canvas {
+    position: relative;
+    padding: 15px 6% 9%;
+    background-color: var(--board);
+    background-image: radial-gradient(#5b5c56 1px, transparent 1px);
+    background-size: 12px 12px;
+  }
+
+  .art-ruler {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    margin-bottom: 8px;
+    color: var(--chalk);
+    font: 400 0.62rem / 1.2 var(--mono);
+  }
+
+  .art-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(5px, 0.8vw, 10px);
+  }
+
+  .art-selection {
+    position: absolute;
+    left: 49%;
+    top: 35%;
+    width: 46%;
+    height: 36%;
+    border: 1px solid var(--acid);
+    pointer-events: none;
+  }
+
+  .art-selection i {
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    background: var(--acid);
+    translate: -50% -50%;
+  }
+
+  .art-selection i:nth-child(2),
+  .art-selection i:nth-child(4) {
+    left: 100%;
+  }
+
+  .art-selection i:nth-child(3),
+  .art-selection i:nth-child(4) {
+    top: 100%;
+  }
+
+  .product-tag {
+    position: absolute;
+    right: -17px;
+    bottom: -27px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    max-width: 100%;
+    padding: 12px 14px;
+    border: var(--line);
+    border-radius: var(--radius);
+    background: var(--white);
+    box-shadow: var(--hard);
+  }
+
+  .product-tag strong {
+    display: block;
+    font: 400 1.18rem / 1.2 var(--display);
+    letter-spacing: -0.03em;
+  }
+
+  .product-tag small {
+    display: block;
+    margin-top: 4px;
+    font-size: 0.84rem;
+    font-weight: 600;
+  }
+
+  .product-tag .button {
+    background: var(--acid);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .product-tag .button:hover {
+      background: var(--white);
+      color: var(--ink);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .hero h1:hover span {
+        animation: glitch 300ms steps(1, end) 1;
+      }
+
+      .product-tag:hover {
+        animation: float 1.15s var(--ease-out) 1;
+      }
+    }
+  }
+
+  @media (max-width: 970px) {
+    .hero-figure {
+      margin-inline-end: 10px;
+    }
+
+    .art-footer {
+      min-height: 86px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.2rem, 0.42rem + 6.05vw, 4.7rem);
+    }
+  }
+
+  @media (max-width: 700px) {
+    .hero {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 22px;
+      padding-block: 30px 66px;
+    }
+
+    .hero-copy {
+      padding-bottom: 0;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.15rem, 0.85rem + 7.7vw, 4.5rem);
+    }
+
+    .sticker {
+      margin-bottom: 18px;
+    }
+
+    .hero-text {
+      margin-block: 20px 19px;
+    }
+
+    .hero-figure {
+      width: min(calc(100% - 14px), 535px);
+      margin-block: 9px 16px;
+    }
+
+    .art-header,
+    .art-footer {
+      padding-inline: 10px;
+      font-size: 0.6rem;
+    }
+
+    .product-tag {
+      right: -12px;
+      bottom: -27px;
+      gap: 10px;
+      padding: 8px 9px;
+    }
+
+    .product-tag small {
+      font-size: 0.75rem;
+    }
+  }
+
+  @media (max-width: 395px) {
+    .hero-actions {
+      gap: 10px;
+    }
+
+    .hero-actions .button {
+      font-size: 0.9rem;
+      padding-inline: 9px;
+    }
+
+    .art-header span:last-child {
+      font-size: 0.57rem;
+    }
+  }
+</style>

@@ -1,0 +1,11 @@
+---
+interface Props {
+  label: string;
+}
+
+const { label } = Astro.props;
+---
+
+<a class="brand" href="#top" aria-label={label}>
+  <span class="brand-mark" aria-hidden="true"></span>LAZY<span class="brand-accent">FX</span>
+</a>

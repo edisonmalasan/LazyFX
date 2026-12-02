@@ -1,55 +1,23 @@
 ---
-const title = 'LazyFX';
-const description =
-  'LazyFX storefront for Adobe After Effects and Premiere Pro plugins.';
+import AnnouncementTicker from '../components/AnnouncementTicker.astro';
+import HeroSection from '../components/HeroSection.astro';
+import InfoDialogs from '../components/InfoDialogs.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import ToolboxSection from '../components/ToolboxSection.astro';
+import WorkflowSection from '../components/WorkflowSection.astro';
+import { SITE_META } from '../data/storefront';
+import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content={description} />
-    <title>{title}</title>
-    <style>
-      :root {
-        color-scheme: light;
-      }
-
-      body {
-        margin: 0;
-        background-color: #ffffff;
-        color: #111827;
-        font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
-          sans-serif;
-        line-height: 1.6;
-      }
-
-      main {
-        max-width: 40rem;
-        margin: 0 auto;
-        padding: 3rem 1.25rem;
-      }
-
-      h1 {
-        margin: 0 0 0.75rem;
-        font-size: 1.875rem;
-        line-height: 1.2;
-      }
-
-      p {
-        margin: 0;
-        color: #374151;
-      }
-    </style>
-  </head>
-  <body>
-    <main>
-      <h1>LazyFX</h1>
-      <p>
-        Storefront scaffold for Adobe After Effects and Premiere Pro plugins.
-        Product listings and UI are pending product discovery.
-      </p>
-    </main>
-  </body>
-</html>
+<BaseLayout title={SITE_META.title} description={SITE_META.description}>
+  <AnnouncementTicker />
+  <SiteHeader />
+  <main id="main" tabindex="-1">
+    <HeroSection />
+    <WorkflowSection />
+    <ToolboxSection />
+  </main>
+  <SiteFooter />
+  <InfoDialogs />
+</BaseLayout>
