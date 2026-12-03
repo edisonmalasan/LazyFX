@@ -745,7 +745,7 @@ dialog::backdrop {
 }
 @media (min-width: 850px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {
   .story {
-    height: 180vh;
+    height: 265vh;
   }
   .pin {
     position: sticky;
@@ -759,6 +759,7 @@ dialog::backdrop {
     width: min(1200px, 91%, calc(149vh - 100px));
     transform-origin: 48% 38%;
     transform: scale(var(--zoom, 1));
+    opacity: var(--editor-opacity, 1);
   }
   .story:focus-within .editor-frame,
   .story:has(.dragging) .editor-frame {
@@ -1158,5 +1159,124 @@ dialog::backdrop {
   }
   .dock[data-zone='left'] > .panel {
     flex: auto;
+  }
+}
+
+body {
+  background: white;
+}
+.hero {
+  padding-block: clamp(52px, 7.5vw, 112px) 50px;
+}
+.hero h1 {
+  font-size: clamp(58px, 7vw, 100px);
+  line-height: 0.93;
+  letter-spacing: -0.039em;
+  margin-bottom: 8px;
+}
+.primary {
+  background: #b099ff;
+  color: #1c0c32;
+  padding: 16px 30px;
+}
+.reel-lead {
+  text-align: center;
+  font-size: 14px;
+  margin-bottom: 24px;
+  color: #595360;
+}
+.live-proof {
+  margin-block: 32px;
+}
+@media (min-width: 850px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {
+  .pin {
+    isolation: isolate;
+  }
+  .pin > .editor-frame,
+  .pin > .live-proof {
+    grid-area: 1/1;
+  }
+  .pin > .live-proof {
+    position: relative;
+    margin-block: 0;
+    overflow: visible;
+    background: transparent;
+    opacity: var(--proof-opacity, 0);
+    pointer-events: none;
+  }
+  .pin > .live-proof[data-ready] {
+    pointer-events: auto;
+  }
+  .pin .proof-sheet {
+    transform: none;
+    box-shadow: none;
+    background: transparent;
+  }
+  .pin .proof-sheet svg {
+    transform-origin: 0 0;
+    transform: translate(var(--art-x, 0px), var(--art-y, 0px))
+      scale(var(--art-scale, 1));
+    background: transparent;
+  }
+  .pin .proof-sheet > div,
+  .pin .proof-copy {
+    opacity: var(--caption-opacity, 0);
+  }
+}
+@media (max-width: 500px) {
+  .hero h1 {
+    font-size: clamp(52px, 15.8vw, 70px);
+  }
+  .hero {
+    padding-top: 60px;
+  }
+  .reel-lead {
+    font-size: 12px;
+  }
+}
+.workspace-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 12px;
+  background: #303037;
+  border-block: 1px solid #15151a;
+  color: #d1cfd8;
+  font-size: 11px;
+}
+.workspace-tools i {
+  color: #908b9a;
+  padding: 0 4px;
+}
+.workspace-tools div {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.workspace-tools button,
+.workspace-tools select {
+  background: #24242a;
+  border: 1px solid #55535c;
+  border-radius: 3px;
+  color: #e8e6ed;
+}
+.workspace-tools button {
+  width: 26px;
+  font: 18px/20px Arial;
+}
+.workspace-tools label {
+  margin-left: 6px;
+}
+.workspace-tools select {
+  font-size: 11px;
+  padding: 2px;
+}
+@media (max-width: 500px) {
+  .workspace-tools {
+    padding: 5px 8px;
+  }
+  .workspace-tools label {
+    margin-left: 0;
   }
 }

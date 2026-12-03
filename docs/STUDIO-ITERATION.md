@@ -4,7 +4,7 @@ Open `/studio/` after starting the Astro app. The approved storefront is at `/`.
 
 ## Visual direction
 
-The supplied visual specification governs this iteration. Soft gray makes the white paper proof visible. Ink carries the typography and navigation. Violet marks the primary invitation to try the plugin. Lilac, blue and yellow belong to the form studies. The original six line sculptures are the same assets in the strip, layer thumbnails, viewer and gallery. This lets a visitor recognize the layer they just edited.
+The supplied visual specification governs this iteration. The opening uses a white canvas. Soft gray frames the artwork and a pale-violet pill introduces the demo. Ink carries the typography and navigation. Violet marks the primary invitation to try the plugin. Lilac, blue and yellow belong to the form studies. The six original geometric and typographic studies are the same assets in the strip, layer thumbnails, viewer and gallery. This lets a visitor recognize the layer they just edited.
 
 Inter Tight provides the display lettering. Inter handles controls and reading text. Both fonts are bundled with their licenses. Headings use slightly more open tracking and smaller sizes on phones so the hero retains its two-line composition. The editor uses compact controls, square internal seams and dark panel chrome. The contrast in density gives the workspace a distinct editing context.
 
@@ -50,3 +50,12 @@ The production build generated both static pages. Astro checked 19 files with 0 
 An additional Chromium run exercised pointer undocking, floating-panel resizing, same-dock reordering and layout reset. Chromium touch emulation covered dragging, menu activation and pausing the reel. Physical touch hardware and an installed host plugin remain unverified.
 
 The desktop comparison recording pairs a full 23-second scroll through the built page with the supplied reference. The first comparison exposed a missing composition zoom in optimized CSS. The revised build drives the zoom from the pinned section's measured scroll distance. A second recording showed the viewer expanding to the artwork before the print reveal.
+
+
+## Cinematic revision
+
+Desktop playback now moves the actual composition into the print during the pinned scene. The browser measures the composition’s screen transform and maps those coordinates to the print. The chrome fades, the studies settle into place, and the caption appears. Scrolling back reverses that sequence. Edit composition returns to the first pose with the current grid intact. Phone layouts and reduced-motion preferences use an inline workspace followed by the live print.
+
+The editor adds previous and next frame controls and independent preview magnification. Preview zoom affects the viewer while the print retains the full composition. The source set includes a custom numeral and a folded study alongside curved wire forms. The offset-frame logo remains the proposed identity.
+
+The current live reference and supplied recording show different homepage versions. The live opening informed the light surface, display sizing and action treatment. The earlier recording informed the workspace transition. Desktop screenshot pairs use 1168 × 730 at 0%, 12%, 36% and 68% of each page’s scrollable distance. The mobile opening uses 390 × 844. Identical progress percentages can show different subjects because the two pages have different content and lengths.

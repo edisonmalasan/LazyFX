@@ -14,6 +14,27 @@ const forms = ['Phase', 'Index', 'Relay', 'Fold', 'Echo', 'Field'];
     </span>
     <button id="reset-panels">Reset panels</button>
   </header>
+  <div class="workspace-tools">
+    <span>
+      Form studies <i>/</i> Main composition
+    </span>
+    <div role="group" aria-label="Preview controls">
+      <button type="button" id="step-back" aria-label="Previous frame">
+        ‹
+      </button>
+      <button type="button" id="step-forward" aria-label="Next frame">
+        ›
+      </button>
+      <label>
+        Zoom{' '}
+        <select id="view-scale">
+          <option value="1">Fit</option>
+          <option value="1.25">125%</option>
+          <option value="1.5">150%</option>
+        </select>
+      </label>
+    </div>
+  </div>
   <div class="desk" id="desk">
     <div class="dock" data-zone="left">
       <section class="panel" data-panel="layers">
@@ -72,7 +93,7 @@ const forms = ['Phase', 'Index', 'Relay', 'Fold', 'Echo', 'Field'];
         </g>
       </svg>
       <footer>
-        <span>Fit</span>
+        <span>Composition preview</span>
         <span>600 × 388</span>
         <span>24 fps</span>
       </footer>

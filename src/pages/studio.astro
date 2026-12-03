@@ -56,22 +56,19 @@ const grounds = [
     <main id="main">
       <section class="hero">
         <a class="chip" href="#product">
-          <span></span> Introducing LazyGrid <b>↗</b>
+          <span></span> LazyGrid for After Effects <b>↗</b>
         </a>
         <h1>
-          Less setup.
+          Layers into
           <br />
-          More motion<span>.</span>
+          motion<span>.</span>
         </h1>
-        <p>
-          Plugins for motion designers. Start with LazyGrid,
-          <br class="wide" /> a faster way to arrange layers in After Effects.
-        </p>
         <a href="#workspace" class="pill primary">
           Try LazyGrid <span>↗</span>
         </a>
       </section>
       <section class="reel-section" aria-label="Original LazyFX form studies">
+        <p class="reel-lead">Six source layers. One live composition.</p>
         <div class="reel">
           {reel.map((form, i) => (
             <a href={'#study-' + form} aria-label={'View ' + form + ' study'}>
@@ -117,6 +114,34 @@ const grounds = [
           <div class="editor-frame">
             <Workspace />
           </div>
+          <div class="live-proof wrap">
+            <div class="proof-sheet">
+              <svg
+                viewBox="0 0 600 388"
+                role="img"
+                aria-label="Your current composition"
+              >
+                <use href="#live-art" />
+              </svg>
+              <div>
+                <strong>Form studies</strong>
+                <span>LazyFX Editions / 01</span>
+              </div>
+            </div>
+            <div class="proof-copy">
+              <span class="tag">Live output</span>
+              <h3>
+                Your arrangement,
+                <br />
+                in print.
+              </h3>
+              <p>
+                This study follows the columns, spacing, and playhead you set in
+                the workspace.
+              </p>
+              <a href="#workspace">Edit composition ↗</a>
+            </div>
+          </div>
         </div>
       </div>
       <section id="studies" class="studies wrap">
@@ -128,34 +153,6 @@ const grounds = [
               <br />
               Room to play.
             </h2>
-          </div>
-        </div>
-        <div class="live-proof">
-          <div class="proof-sheet">
-            <svg
-              viewBox="0 0 600 388"
-              role="img"
-              aria-label="Your current composition"
-            >
-              <use href="#live-art" />
-            </svg>
-            <div>
-              <strong>Form studies</strong>
-              <span>LazyFX Editions / 01</span>
-            </div>
-          </div>
-          <div class="proof-copy">
-            <span class="tag">Live output</span>
-            <h3>
-              Your arrangement,
-              <br />
-              in print.
-            </h3>
-            <p>
-              This study follows the columns, spacing, and playhead you set in
-              the workspace.
-            </p>
-            <a href="#workspace">Edit composition ↗</a>
           </div>
         </div>
         <div class="rail-browse">

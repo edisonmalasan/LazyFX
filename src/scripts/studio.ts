@@ -125,6 +125,26 @@ function stop() {
   play.textContent = '▶';
   play.setAttribute('aria-label', 'Play composition');
 }
+for (const [id, step] of [
+  ['step-back', -1],
+  ['step-forward', 1],
+] as const) {
+  byId(id).onclick = () => {
+    stop();
+    scrub.value = String(clamp(Number(scrub.value) + step, 0, 96));
+    draw();
+  };
+}
+const viewScale = byId<HTMLSelectElement>('view-scale');
+viewScale.onchange = () => {
+  const zoom = Number(viewScale.value);
+  const w = 600 / zoom,
+    h = 388 / zoom;
+  composition.setAttribute(
+    'viewBox',
+    [(600 - w) / 2, (388 - h) / 2, w, h].join(' '),
+  );
+};
 function tick(now: number) {
   scrub.value = String(Math.floor(((now - start) * 24) / 1000) % 97);
   draw();
@@ -380,6 +400,8 @@ const wideMotion = matchMedia(
   '(min-width:850px) and (min-height:600px) and (prefers-reduced-motion:no-preference)',
 );
 const proof = document.querySelector<HTMLElement>('.live-proof')!;
+const composition = document.querySelector<SVGSVGElement>('#composition')!;
+const sheet = document.querySelector<HTMLElement>('.proof-sheet')!;
 let queued = false;
 function updateScene() {
   queued = false;
@@ -401,13 +423,47 @@ function updateScene() {
   }
   if (!wideMotion.matches) {
     scene.style.removeProperty('--zoom');
+    scene.inert = false;
+    proof.inert = false;
     return;
   }
-  const bounds = story.getBoundingClientRect();
-  const travel = Math.max(1, bounds.height - innerHeight);
-  const t = clamp((-bounds.top / travel - 0.16) / 0.84, 0, 1);
-  const eased = t * t * (3 - 2 * t);
-  scene.style.setProperty('--zoom', String(1 + eased * 1.75));
+  const travel = Math.max(1, story.offsetHeight - innerHeight);
+  const progress = clamp(-story.getBoundingClientRect().top / travel, 0, 1);
+  const ease = (value: number) => {
+    const t = clamp(value, 0, 1);
+    return t * t * (3 - 2 * t);
+  };
+  const zoom = ease((progress - 0.12) / 0.36);
+  const handoff = ease((progress - 0.44) / 0.14);
+  const settle = ease((progress - 0.5) / 0.42);
+  scene.style.setProperty('--zoom', String(1 + zoom * 0.85));
+  scene.style.setProperty(
+    '--editor-opacity',
+    String(1 - ease((progress - 0.5) / 0.1)),
+  );
+  scene.inert = progress >= 0.6;
+  proof.inert = handoff < 0.99;
+  proof.toggleAttribute('data-ready', !proof.inert);
+  proof.style.setProperty('--proof-opacity', String(handoff));
+  proof.style.setProperty('--caption-opacity', String(settle));
+  if (handoff > 0) {
+    const source = composition.getScreenCTM();
+    if (!source) return;
+    const dest = sheet.getBoundingClientRect();
+    const scale = (source.a * 600) / dest.width;
+    proof.style.setProperty(
+      '--art-scale',
+      String(1 + (scale - 1) * (1 - settle)),
+    );
+    proof.style.setProperty(
+      '--art-x',
+      (source.e - dest.left) * (1 - settle) + 'px',
+    );
+    proof.style.setProperty(
+      '--art-y',
+      (source.f - dest.top) * (1 - settle) + 'px',
+    );
+  }
 }
 function queueScene() {
   if (!queued) {
@@ -419,3 +475,15 @@ window.addEventListener('scroll', queueScene, { passive: true });
 window.addEventListener('resize', queueScene);
 wideMotion.addEventListener('change', queueScene);
 updateScene();
+
+for (const link of document.querySelectorAll<HTMLAnchorElement>(
+  'a[href="#workspace"]',
+)) {
+  link.addEventListener('click', (event) => {
+    if (!wideMotion.matches) return;
+    event.preventDefault();
+    window.scrollTo(0, story.getBoundingClientRect().top + window.scrollY);
+    updateScene();
+    byId('reset-panels').focus({ preventScroll: true });
+  });
+}

@@ -1,6 +1,6 @@
 # State
 
-Updated 2026-12-04 · Branch `design/motion-studio-review` · Last work commit `ac2df68`
+Updated 2026-12-04 · Branch `design/motion-studio-review`
 
 ## Now
 
@@ -10,7 +10,7 @@ The proposed storefront and logo are ready for design review at `/studio/`. The 
 
 - Designed a responsive storefront, original form studies and a light/dark logo system.
 - Built a browser workspace with panel dragging, docking, undocking, resizing and reordering. Layers, timeline and plugin controls drive the live gallery print.
-- Compared the full desktop scroll with the reference recording, corrected a production zoom issue, and captured the revised transition.
+- Compared the live reference at matched desktop and mobile sizes, added a continuous workspace-to-print transition, and captured paired recordings.
 - Verified the build, typecheck, three browser engines and mobile touch emulation. See the [iteration notes](STUDIO-ITERATION.md).
 
 ## Next
