@@ -47,3 +47,5 @@ The [storefront design system](../DESIGN.md) defines the visual rules and review
 - Locked by user for this iteration. Use the supplied visual specification as the primary authority and develop a separate responsive proposal with a live dockable workspace and a new identity. The designated design lead owns the creative work.
 - Decided on delegation. Use the offset-frame L, Inter Tight display type, original form sculptures and a live composition print for the review build. The [iteration notes](STUDIO-ITERATION.md) describe usage and implementation choices.
 - Open. Adoption of the proposal and promotion to the primary storefront await review.
+- Locked by user for the fidelity pass. The rendered reference takes precedence over the supplied specification where their appearance differs. Retain the proposed logo and preserve the earlier film’s editor-to-gallery transition.
+- Decided on delegation. Use original study titles in the opening wordmark strip. They link to the six editable layers and make the purpose of the strip clear without implying customer relationships.

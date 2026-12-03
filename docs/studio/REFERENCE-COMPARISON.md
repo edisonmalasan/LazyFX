@@ -22,6 +22,18 @@ Pointer hover opened the desktop product menu. Browser animation inspection show
 
 ## Differences and evidence
 
-The LazyFX prototype has a shorter product story, its own typeface and identity, a native navigation dialog, a real dockable browser workspace and an original art collection. Its compact navigation differs from the reference desktop mega menu. The mobile hero wraps differently. It has no customer endorsement section. The live-site recording compares whole-page scroll progress. The supplied-video comparison is more useful for judging the editor handoff because it shows the earlier sequence.
+The revised page uses a desktop mega menu with two illustrated cards, two stacked actions and a resource column. Its header, two-line hero, pill and study wordmarks use the desktop alignment measured above. The full-width composition gallery and pinned workflow demonstration use original assets. The licensed display substitute, different copy, single-product scope and absence of customer endorsements affect line widths, section count and total page travel. The live-site recording compares whole-page scroll progress. The supplied-video comparison is more useful for judging the editor handoff because it shows the earlier sequence.
 
-Review files are stored locally in the LazyFX review-cinematic directory outside Git. The matched viewport sheet, both paired recordings and the workspace gesture recording are separate artifacts. The source video gives elapsed screen time, not the original wheel deltas or scroll trigger coordinates. Exact historical trigger thresholds, complete frame timings for every interaction, and per-library ownership of all effects remain unverified.
+Review files are stored locally in the LazyFX review-fidelity directory outside Git. The matched viewport sheet, both paired recordings and the workspace gesture recording are separate artifacts. The source video gives elapsed screen time, not the original wheel deltas or scroll trigger coordinates. Exact historical trigger thresholds, complete frame timings for every interaction, and per-library ownership of all effects remain unverified.
+
+Open `%LOCALAPPDATA%/LazyFX/review-fidelity` for the review files.
+
+| Artifact | What to inspect |
+| --- | --- |
+| `matched-states.jpg` | Desktop opening and product menu at 1856 × 924, then phone opening at 390 × 844. Both columns are scaled equally within each row. |
+| `live-site-comparison.mp4` | The live page and review route follow the same normalized scroll schedule at 1168 × 730. Durations compare page rhythm; section boundaries differ. |
+| `reference-left-lazyfx-right.mp4` | The supplied 23-second film runs alongside a scripted scroll through the review route. Compare the editor enlargement, separation of layers and lateral movement. |
+| `handoff-frames.jpg` | Paired intermediate frames for inspecting the camera and layer spacing. |
+| `workspace-interactions.mp4` | Independent recording of the editable browser workspace. |
+| `live-inspection.json` | Rendered section positions, responsive measurements and sampled animation observations. |
+| `frame-motion.csv` | Adjacent-frame luminance change, active-pixel coverage and median flow in each film, measured at 192 × 120. These measurements include both artwork motion and camera travel. |

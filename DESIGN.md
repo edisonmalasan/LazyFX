@@ -1,5 +1,8 @@
 # LazyFX storefront design system
 
+The design authority for the proposed storefront at `/studio/` is the [Studio visual specification](docs/studio/DESIGN.md), with choreography in [MOTION.md](MOTION.md). The following specification covers the original storefront at `/`. Both versions are available for review from this branch.
+
+
 Use this file when designing, revising, implementing, or reviewing the LazyFX storefront. [Shared foundations](#shared-foundations) define the design rules. [Storefront recipes](#storefront-recipes) record how the Astro site implements them. [Design review](#design-review) covers changes to either.
 
 ## Creative reference

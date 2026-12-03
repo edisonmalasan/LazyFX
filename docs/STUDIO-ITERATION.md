@@ -2,6 +2,8 @@
 
 Open `/studio/` after starting the Astro app. The approved storefront is at `/`. The branch begins at `8ca7932`. Both routes build from the same checkout. The review route opts out of indexing.
 
+This document records the first iteration and the identity usage guide. The current [visual specification](studio/DESIGN.md) and [motion score](../MOTION.md) describe the revised opening, workspace and gallery.
+
 ## Visual direction
 
 The supplied visual specification governs this iteration. The opening uses a white canvas. Soft gray frames the artwork and a pale-violet pill introduces the demo. Ink carries the typography and navigation. Violet marks the primary invitation to try the plugin. Lilac, blue and yellow belong to the form studies. The six original geometric and typographic studies are the same assets in the strip, layer thumbnails, viewer and gallery. This lets a visitor recognize the layer they just edited.

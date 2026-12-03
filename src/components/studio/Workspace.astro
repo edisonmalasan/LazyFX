@@ -9,8 +9,8 @@ const forms = ['Phase', 'Index', 'Relay', 'Fold', 'Echo', 'Field'];
 >
   <header class="ws-bar">
     <span class="ws-project">
-      <img src="/studio/mark-white.svg" alt="" /> LazyFX Studio <i>/</i>{' '}
-      <strong>Form studies</strong>
+      <img src="/studio/mark-white.svg" alt="" /> After Effects workspace{' '}
+      <i>/</i> <strong>Form studies.aep</strong>
     </span>
     <button id="reset-panels">Reset panels</button>
   </header>
@@ -42,14 +42,30 @@ const forms = ['Phase', 'Index', 'Relay', 'Fold', 'Echo', 'Field'];
           <span class="grip" aria-hidden="true">
             ⠿
           </span>{' '}
-          Layers <select aria-label="Layers panel position"></select>
+          Project <select aria-label="Layers panel position"></select>
         </header>
+        <div class="project-info">
+          <img src="/studio/phase.svg" alt="" />
+          <div>
+            <strong>Main composition</strong>
+            <small>600 &times; 388 &middot; 24 fps</small>
+          </div>
+        </div>
+        <div class="project-search">
+          <input
+            type="search"
+            id="find-layer"
+            aria-label="Filter project layers"
+            placeholder="Search layers"
+          />
+        </div>
         <div class="layer-list">
           {forms.map((form, i) => (
             <button
               class="layer"
               aria-pressed={i === 0 ? 'true' : 'false'}
               data-layer={i}
+              data-name={form}
             >
               <img src={'/studio/' + form.toLowerCase() + '.svg'} alt="" />
               {form}
@@ -83,6 +99,7 @@ const forms = ['Phase', 'Index', 'Relay', 'Fold', 'Echo', 'Field'];
               }
             >
               <image
+                id={'study-image-' + i}
                 width="128"
                 height="128"
                 href={'/studio/' + form.toLowerCase() + '.svg'}
@@ -127,6 +144,17 @@ const forms = ['Phase', 'Index', 'Relay', 'Fold', 'Echo', 'Field'];
           </label>
         </div>
       </section>
+      <details class="host-properties">
+        <summary>Properties</summary>
+        <dl>
+          <dt>Selection</dt>
+          <dd id="inspect-name">Phase</dd>
+          <dt>Source size</dt>
+          <dd>300 &times; 300</dd>
+          <dt>Layer type</dt>
+          <dd>Vector</dd>
+        </dl>
+      </details>
     </div>
     <div class="dock bottom" data-zone="bottom"></div>
   </div>

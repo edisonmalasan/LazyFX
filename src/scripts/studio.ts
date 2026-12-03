@@ -70,6 +70,7 @@ function draw(animate = false) {
         'rotate(' + Math.sin(phase) * Math.sin(i + 1) * 5 + ' 64 64)',
       );
   });
+  byId('inspect-name').textContent = layers[selected].dataset.name!;
   byId('cols-value').textContent = cols.value;
   byId('gap-value').textContent = gap.value;
   cols.disabled = gap.disabled = arrange.value === 'loose';
@@ -401,7 +402,9 @@ const wideMotion = matchMedia(
 );
 const proof = document.querySelector<HTMLElement>('.live-proof')!;
 const composition = document.querySelector<SVGSVGElement>('#composition')!;
-const sheet = document.querySelector<HTMLElement>('.proof-sheet')!;
+const sheet = document.querySelector<SVGSVGElement>('.proof-sheet svg')!;
+const flight = document.querySelector<SVGSVGElement>('.gallery-flight')!;
+const flightLayers = Array.from(flight.querySelectorAll('g'));
 let queued = false;
 function updateScene() {
   queued = false;
@@ -433,37 +436,59 @@ function updateScene() {
     const t = clamp(value, 0, 1);
     return t * t * (3 - 2 * t);
   };
-  const zoom = ease((progress - 0.12) / 0.36);
-  const handoff = ease((progress - 0.44) / 0.14);
-  const settle = ease((progress - 0.5) / 0.42);
-  scene.style.setProperty('--zoom', String(1 + zoom * 0.85));
+  const zoom = ease((progress - 0.1) / 0.23);
+  const enter = ease((progress - 0.29) / 0.06);
+  const expand = ease((progress - 0.34) / 0.18);
+  const pan = ease((progress - 0.51) / 0.22);
+  const settle = ease((progress - 0.74) / 0.2);
+  story.style.setProperty('--gallery-surface', String(expand * (1 - settle)));
+  scene.style.setProperty('--zoom', String(1 + zoom * 1.55));
   scene.style.setProperty(
     '--editor-opacity',
-    String(1 - ease((progress - 0.5) / 0.1)),
+    String(1 - ease((progress - 0.34) / 0.09)),
   );
-  scene.inert = progress >= 0.6;
-  proof.inert = handoff < 0.99;
+  scene.inert = progress >= 0.43;
+  proof.inert = progress < 0.94;
   proof.toggleAttribute('data-ready', !proof.inert);
-  proof.style.setProperty('--proof-opacity', String(handoff));
+  proof.style.setProperty(
+    '--proof-opacity',
+    String(ease((progress - 0.94) / 0.04)),
+  );
   proof.style.setProperty('--caption-opacity', String(settle));
-  if (handoff > 0) {
-    const source = composition.getScreenCTM();
-    if (!source) return;
-    const dest = sheet.getBoundingClientRect();
-    const scale = (source.a * 600) / dest.width;
-    proof.style.setProperty(
-      '--art-scale',
-      String(1 + (scale - 1) * (1 - settle)),
-    );
-    proof.style.setProperty(
-      '--art-x',
-      (source.e - dest.left) * (1 - settle) + 'px',
-    );
-    proof.style.setProperty(
-      '--art-y',
-      (source.f - dest.top) * (1 - settle) + 'px',
-    );
-  }
+  flight.style.opacity = String(enter * (1 - ease((progress - 0.94) / 0.04)));
+  if (progress <= 0.29 || progress >= 0.98) return;
+  const frame = flight.getBoundingClientRect();
+  const viewer = composition.getScreenCTM();
+  const print = sheet.getScreenCTM();
+  if (!viewer || !print) return;
+  const fromViewer = viewer.inverse();
+  const size = Math.min(frame.width * 0.28, frame.height * 0.57);
+  const lerp = (start: number, end: number, amount: number) =>
+    start + (end - start) * amount;
+  const positions = pieces.map((piece, i) => {
+    const start = piece.getScreenCTM()!;
+    const end = print.multiply(fromViewer.multiply(start));
+    const x =
+      frame.width / 2 -
+      size / 2 +
+      (i - 1 - pan * 2.5) * (size + frame.width * 0.09);
+    const y = (frame.height - size) / 2;
+    return {
+      x: lerp(
+        lerp(start.e - frame.left, x, expand),
+        end.e - frame.left,
+        settle,
+      ),
+      y: lerp(lerp(start.f - frame.top, y, expand), end.f - frame.top, settle),
+      scale: lerp(lerp(start.a, size / 128, expand), end.a, settle),
+    };
+  });
+  positions.forEach(({ x, y, scale }, i) =>
+    flightLayers[i].setAttribute(
+      'transform',
+      'translate(' + x + ' ' + y + ') scale(' + scale + ')',
+    ),
+  );
 }
 function queueScene() {
   if (!queued) {
@@ -487,3 +512,123 @@ for (const link of document.querySelectorAll<HTMLAnchorElement>(
     byId('reset-panels').focus({ preventScroll: true });
   });
 }
+const mast = byId('mast');
+const productTrigger = byId<HTMLButtonElement>('product-trigger');
+const productMenu = byId('product-menu');
+const desktopNav = matchMedia('(min-width:1051px)');
+function showProductMenu(open: boolean) {
+  const visible =
+    open && desktopNav.matches && !mast.classList.contains('compact');
+  productTrigger.setAttribute('aria-expanded', String(visible));
+  productMenu.inert = !visible;
+  mast.classList.toggle('expanded', visible);
+}
+productTrigger.addEventListener('pointerenter', (e) => {
+  if (e.pointerType === 'mouse') showProductMenu(true);
+});
+productTrigger.addEventListener('click', (e) =>
+  showProductMenu(e.detail > 0 || productMenu.inert),
+);
+mast.addEventListener('pointerleave', () => showProductMenu(false));
+mast.addEventListener('focusout', (e) => {
+  if (!mast.contains(e.relatedTarget as Node | null)) showProductMenu(false);
+});
+mast
+  .querySelectorAll('.mast-links > :not(#product-trigger),.mast-actions')
+  .forEach((link) =>
+    link.addEventListener('pointerenter', () => showProductMenu(false)),
+  );
+productMenu.addEventListener('click', () => showProductMenu(false));
+document.addEventListener('pointerdown', (e) => {
+  if (!mast.contains(e.target as Node)) showProductMenu(false);
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !productMenu.inert) {
+    showProductMenu(false);
+    productTrigger.focus();
+  }
+});
+desktopNav.addEventListener('change', () => showProductMenu(false));
+
+const workflow = document.querySelector<HTMLElement>('.workflow-story')!;
+const stage = document.querySelector<HTMLElement>('.workflow-stage')!;
+const choices = Array.from(
+  stage.querySelectorAll<HTMLButtonElement>('[data-step-choice]'),
+);
+const descriptions = stage.querySelectorAll<HTMLElement>('.step-text');
+function showStep(index: number) {
+  if (stage.dataset.step === String(index)) return;
+  stage.dataset.step = String(index);
+  choices.forEach((choice, i) =>
+    choice.setAttribute('aria-pressed', String(index === i)),
+  );
+  descriptions.forEach((description, i) => (description.hidden = i !== index));
+}
+const introHeading = document.querySelector<HTMLElement>('.intro h2')!;
+const readWords = Array.from(
+  introHeading.querySelectorAll<HTMLElement>('.read-word'),
+);
+function syncPresentation() {
+  const visible = reduce.matches
+    ? 1
+    : clamp(
+        (innerHeight * 0.92 - introHeading.getBoundingClientRect().top) /
+          (innerHeight * 0.42),
+        0,
+        1,
+      );
+  readWords.forEach((word, i) =>
+    word.classList.toggle('waiting', i > visible * readWords.length),
+  );
+  const compact = window.scrollY > 150;
+  mast.classList.toggle('compact', compact);
+  if (compact && !productMenu.inert) showProductMenu(false);
+  const span = workflow.offsetHeight - innerHeight;
+  if (span > 0 && wideMotion.matches) {
+    const progress = clamp(-workflow.getBoundingClientRect().top / span, 0, 1);
+    showStep(Math.min(2, Math.floor(progress * 3)));
+  }
+}
+choices.forEach((choice, i) =>
+  choice.addEventListener('click', () => {
+    const span = workflow.offsetHeight - innerHeight;
+    if (span > 0 && wideMotion.matches)
+      window.scrollTo(
+        0,
+        workflow.getBoundingClientRect().top +
+          scrollY +
+          span * ((i + 0.45) / 3),
+      );
+    showStep(i);
+  }),
+);
+window.addEventListener('scroll', syncPresentation, { passive: true });
+window.addEventListener('resize', syncPresentation);
+syncPresentation();
+
+const layerFilter = byId<HTMLInputElement>('find-layer');
+layerFilter.oninput = () => {
+  const query = layerFilter.value.trim().toLowerCase();
+  layers.forEach((layer) => {
+    layer.hidden = !layer.dataset.name!.toLowerCase().includes(query);
+  });
+};
+productTrigger.addEventListener('keydown', (event) => {
+  if (event.key === 'Tab' && !event.shiftKey && !productMenu.inert) {
+    event.preventDefault();
+    productMenu
+      .querySelector<HTMLAnchorElement>('.mega-a')!
+      .focus({ preventScroll: true });
+  }
+});
+productMenu.addEventListener('keydown', (event) => {
+  if (
+    event.key === 'Tab' &&
+    event.shiftKey &&
+    event.target === productMenu.querySelector('.mega-a')
+  ) {
+    event.preventDefault();
+    showProductMenu(false);
+    productTrigger.focus({ preventScroll: true });
+  }
+});

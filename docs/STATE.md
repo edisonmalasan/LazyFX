@@ -10,8 +10,8 @@ The proposed storefront and logo are ready for design review at `/studio/`. The 
 
 - Designed a responsive storefront, original form studies and a light/dark logo system.
 - Built a browser workspace with panel dragging, docking, undocking, resizing and reordering. Layers, timeline and plugin controls drive the live gallery print.
-- Compared the live reference at matched desktop and mobile sizes, added a continuous workspace-to-print transition, and captured paired recordings.
-- Verified the build, typecheck, three browser engines and mobile touch emulation. See the [iteration notes](STUDIO-ITERATION.md).
+- Rebuilt the masthead, desktop product menu, mobile wordmark strip, editorial sections and footer from live measurements. The six editable layers now expand from the viewer into a scrolling gallery and settle into the composition print.
+- Verified the production build, typecheck, three browser engines, keyboard navigation and touch gestures. The [comparison record](studio/REFERENCE-COMPARISON.md) indexes the matched views, paired recordings and remaining differences.
 
 ## Next
 

@@ -1,0 +1,95 @@
+<header class="mast" id="mast">
+  <div class="mast-bar">
+    <a class="mast-logo" href="#main" aria-label="LazyFX home">
+      <img src="/studio/wordmark-ink.svg" alt="LazyFX" />
+    </a>
+    <nav aria-label="Main" class="mast-links">
+      <button
+        id="product-trigger"
+        aria-expanded="false"
+        aria-controls="product-menu"
+      >
+        Product
+      </button>
+      <a href="#process">Workflow</a>
+      <a href="#studies">Studies</a>
+      <button data-dialog="docs-dialog">Docs</button>
+    </nav>
+    <div class="mast-actions">
+      <button class="mast-help" data-dialog="support-dialog">
+        Support
+      </button>
+      <button class="mast-demo" data-dialog="release-dialog">
+        Release status
+      </button>
+      <a href="#workspace" class="mast-news">
+        Open demo
+      </a>
+      <button
+        class="menu"
+        data-dialog="navigation"
+        aria-label="Open navigation"
+      >
+        <i></i>
+        <i></i>
+      </button>
+    </div>
+  </div>
+  <div class="mega" id="product-menu" inert>
+    <div class="mega-layout">
+      <a class="mega-tile mega-a" href="#workspace">
+        <div class="tile-art">
+          <div class="stack-icon">
+            {Array.from({ length: 6 }, () => (
+              <i />
+            ))}
+          </div>
+        </div>
+        <strong>
+          Arrange layers
+          <br />
+          with LazyGrid
+        </strong>
+        <span>Open demo →</span>
+      </a>
+      <a class="mega-tile mega-b" href="#studies">
+        <div class="tile-art">
+          <img src="/studio/phase.svg#sculpture" alt="" />
+        </div>
+        <strong>
+          Explore the
+          <br />
+          form studies
+        </strong>
+        <span>View collection →</span>
+      </a>
+      <div class="mega-pair">
+        <a class="mega-tile" href="#process">
+          <strong>
+            Shape your
+            <br />
+            workflow
+          </strong>
+          <span>See how →</span>
+        </a>
+        <button class="mega-tile" data-dialog="release-dialog">
+          <strong>
+            LazyGrid for
+            <br />
+            After Effects
+          </strong>
+          <span>Product details →</span>
+        </button>
+      </div>
+      <div class="mega-aside">
+        <h2>Inside LazyFX</h2>
+        <a href="#workspace">Interactive workspace</a>
+        <a href="#studies">Source layer collection</a>
+        <button data-dialog="docs-dialog">Documentation</button>
+        <a class="mast-demo" href="#product">
+          Explore LazyGrid →
+        </a>
+      </div>
+    </div>
+  </div>
+</header>
