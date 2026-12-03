@@ -126,6 +126,18 @@ Target WCAG 2.2 AA. Code inspection identifies the current patterns and their in
 
 Use the shared palette roles, hierarchy, geometry, and feedback principles as candidates for a future plugin design brief. A host may require denser spacing, different fonts or sizes, smaller radii, a host theme palette, or stricter motion and focus behavior. Record each override in the plugin’s own design guidance with the shared rule, the host/platform reason, the replacement value, and how it was verified. The storefront’s layout, breakpoints, promotional motion, and components apply to the storefront. Plugin UI design requires its own review in the owning repository.
 
+## Proposed component expansion
+
+The homepage covers discovery and a workflow demo. The next design work should connect a product to its compatibility record, release notes, installation guide, and support. These are proposed recipes. See the [component priorities and desktop companion concept](docs/DESKTOP-CONCEPT.md) for sequencing and surface ownership.
+
+| Component | Reusable recipe |
+| --- | --- |
+| Product detail and availability | Pair original workflow evidence with a concise facts panel and one action suited to the product’s release state. Use a text label for availability. Keep product version and release status distinct from compatibility. An in-development product leads to its demo or release status. |
+| Compatibility matrix | Use a titled table for tested host, host version, OS, architecture, and result. Keep the source release and known limitations nearby. On narrow surfaces, let each record wrap or present it as a labelled group. Display **Unverified** for combinations with no evidence. Use **Unsupported** only when the release record says so. |
+| Release summary and history | Show version, date when confirmed, changes, and known limits. Link each entry to the corresponding compatibility and installation guidance. Keep previous releases below the current one. If no release is published, explain the state and offer a useful next action. |
+| Installation and troubleshooting steps | Use ordered steps when sequence matters. State prerequisites before the first step and put recovery guidance beside the step it addresses. Keep host names and paths selectable. Keep releases and signed downloads tied to the plugins lead’s record. |
+| Status and recovery | Use a named status with supporting text and one next action. Keep a persistent message beside the affected item if it needs attention. Reserve brief announcements for completed actions. Distinguish empty, pending, offline, failed, and restricted states so the next action stays clear. |
+
 ## Design review
 
 Consult this file at the start of each storefront design, revision, or implementation. Update it in the same PR when a shared rule or storefront recipe changes. If code and this file disagree, document the difference and resolve it through review before treating the new behavior as a default. Follow the frontend skills and repository PR workflow. [Frontend skills guidance](docs/FRONTEND-SKILLS.md), [GitHub workflow](docs/GITHUB-WORKFLOW.md)
