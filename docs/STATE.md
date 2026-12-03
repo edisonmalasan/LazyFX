@@ -9,7 +9,7 @@ The proposed storefront and logo are ready for design review at `/studio/`. The 
 ## Done this session
 
 - Designed a responsive storefront, original form studies and a light/dark logo system.
-- Built a browser workspace with panel dragging, docking, undocking, resizing and reordering. Layers, timeline and plugin controls drive the live gallery print.
+- Replaced the After Effects simulation with the signed-in Product Manager. Discover, simulated purchase, Library, Settings, plugin launch and Exit Demo run locally. LazyGrid and the LazyEcho concept drive the gallery print.
 - Rebuilt the masthead, desktop product menu, mobile wordmark strip, editorial sections and footer from live measurements. The six editable layers now expand from the viewer into a scrolling gallery and settle into the composition print.
 - Verified the production build, typecheck, three browser engines, keyboard navigation and touch gestures. The [comparison record](studio/REFERENCE-COMPARISON.md) indexes the matched views, paired recordings and remaining differences.
 

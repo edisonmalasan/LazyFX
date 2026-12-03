@@ -1,0 +1,36 @@
+---
+import '../../styles/manager.css';
+const forms = ['Phase','Index','Relay','Fold','Echo','Field'];
+---
+<section id="workspace" class="manager" aria-label="LazyFX Product Manager" data-view="browse">
+  <header class="pm-bar">
+    <div class="pm-brand"><img src="/studio/mark-ink.svg" alt="LazyFX"/> Product Manager</div>
+    <nav aria-label="Product Manager views"><button data-view="browse" aria-pressed="true">Discover</button><button data-view="library">Library <span id="pm-count">0</span></button><button data-view="settings">Settings</button></nav>
+    <span class="pm-account" title="Signed in as Studio">S</span>
+  </header>
+  <div class="pm-body" id="pm-home">
+    <section class="pm-hero"><div class="pm-lead"><span class="pm-label">FEATURED TOOL</span><h3>LazyGrid</h3><p>Turn a stack of layers into a perfectly spaced composition.</p><button class="pm-pill" data-tool="grid">Explore tool ↗</button></div>
+    <div id="pm-poster"><svg id="composition" viewBox="0 0 600 388" aria-label="Form studies composition"><g id="live-art">{forms.map((name,i)=><g class="piece" data-piece={i}><image id={'study-image-'+i} href={'/studio/'+name.toLowerCase()+'.svg'} width="128" height="128"/><rect class="selection" width="128" height="128"/></g>)}</g></svg></div></section>
+    <div class="pm-heading"><h3 id="pm-title">Plugin tools</h3><span id="pm-sub">02 tools</span></div>
+    <div id="pm-list">
+    {[
+      ['grid','LazyGrid','Layout','phase','Shape a grid, layer by layer.'],
+      ['echo','LazyEcho','Motion','echo','Offset layers in a motion trail.']
+    ].map(([id,name,category,art,desc])=><button data-tool={id} class="pm-card"><img src={'/studio/'+art+'.svg'} alt=""/><span><small>{category}</small><strong>{name}</strong><span>{desc}</span></span><b aria-hidden="true">↗</b></button>)}
+    </div>
+    <div id="pm-empty" hidden><p>Your purchased tools will appear here.</p><button class="pm-pill" data-view="browse">Browse tools →</button></div>
+    <div id="pm-settings" hidden><label><span><strong>Composition guides</strong><small>Show a grid behind the live preview.</small></span><input id="pm-guides" type="checkbox" checked /></label></div>
+  </div>
+  <div id="pm-demo" hidden>
+    <div class="pm-demohead"><button id="pm-exit">← EXIT DEMO</button><span id="pm-demo-name"></span></div>
+    <div class="pm-bench"><section class="pm-monitor"><header><b>Composition</b><span>● Live</span></header><div id="pm-screen"></div><footer><span>Form studies</span><span>600 × 388</span></footer></section>
+    <section class="pm-inspector"><img src="/studio/mark-ink.svg" alt="LazyFX"/><h3 id="pm-plugin"></h3><p id="pm-help"></p>
+    <label><span id="pm-param"></span><output for="pm-value" id="pm-read"></output><input id="pm-value" type="range"/></label>
+    <label>Spacing <output for="pm-gap" id="pm-gap-read"></output><input id="pm-gap" type="range" min="0" max="36"/></label>
+    <label>Selected layer<select id="pm-layer">{forms.map((name,i)=><option value={i}>{name}</option>)}</select></label>
+    <button id="pm-swap">Move layer forward →</button><button class="pm-pill" id="pm-play">Play motion ▸</button></section></div>
+  </div>
+  <dialog id="pm-detail" aria-labelledby="pm-detail-name"><form method="dialog"><button aria-label="Close product details">×</button></form><div class="pm-detail-art"><img id="pm-art" alt=""/><span class="pm-seal" aria-hidden="true">✓</span></div><div class="pm-detail-body"><span class="pm-label" id="pm-status"></span><h3 id="pm-detail-name"></h3><p id="pm-description"></p><button class="pm-pill" id="pm-action"></button><small id="pm-note"></small></div></dialog>
+  <p class="pm-sr" aria-live="polite" id="pm-message"></p>
+</section>
+<script>import '../../scripts/manager';</script>

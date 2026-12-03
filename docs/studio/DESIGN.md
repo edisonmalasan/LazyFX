@@ -7,7 +7,8 @@ This specification covers the review route at `/studio/` on branch `design/motio
 | Masthead | Ink wordmark at left. Desktop links lead to the plugin, studies and support. Product opens an illustrated desktop mega menu. The compact action and circular menu stay within reach during scrolling. |
 | Opening | White canvas, centered two-line Inter Tight headline, compact product announcement, lilac primary action and six original source-layer previews. |
 | Identity | Use the offset-frame L in small plugin contexts. Use the ink wordmark on light surfaces and white on dark surfaces. Minimum standalone mark size is 16 px. |
-| Workspace | Dark, compact panel chrome frames the live composition. Layer selection, timeline controls and plugin inputs share composition state. |
+| Product Manager | A light desktop shell with Discover, Library and Settings, a lavender featured-tool poster and a signed-in Studio profile. The native product dialog handles simulated purchases. Ownership and composition guides are saved in this browser. |
+| Plugin demo | A live SVG composition sits beside a dedicated plugin panel and stacks above it on phones. Select or swap artwork directly, or use the layer selector and move button. Exit Demo restores the originating view and focus. |
 | Print and gallery | The print renders the visitor’s arrangement. The source gallery exposes each original asset separately, with horizontal browsing and named controls. |
 | Footer | Release information, support and an explicitly local signup preview. |
 

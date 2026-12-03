@@ -1,7 +1,7 @@
 ---
 import StudioNavigation from '../components/studio/StudioNavigation.astro';
 import FeatureStory from '../components/studio/FeatureStory.astro';
-import Workspace from '../components/studio/Workspace.astro';
+import ProductManager from '../components/studio/ProductManager.astro';
 import { DIALOGS, FOOTER_CONTENT } from '../data/storefront';
 import '../styles/studio.css';
 import '../styles/presentation.css';
@@ -50,7 +50,7 @@ const grounds = [
           </span>
         </h1>
         <a href="#workspace" class="pill primary">
-          Try the LazyGrid demo
+          Explore Product Manager
         </a>
         <div class="hero-studies">
           <p>
@@ -122,7 +122,7 @@ const grounds = [
       <div class="story">
         <div class="pin">
           <div class="editor-frame">
-            <Workspace />
+            <ProductManager />
           </div>
           <svg class="gallery-flight" aria-hidden="true">
             {Array.from({ length: 6 }, (_, i) => (
@@ -153,10 +153,10 @@ const grounds = [
                 in print.
               </h3>
               <p>
-                This study follows the columns, spacing, and playhead you set in
+                This study follows the layer positions and spacing you set in
                 the workspace.
               </p>
-              <a href="#workspace">Edit composition ↗</a>
+              <a href="#workspace">Open Product Manager ↗</a>
             </div>
           </div>
         </div>
@@ -205,7 +205,7 @@ const grounds = [
           <h2>Try LazyGrid today.</h2>
           <p>Explore the concept in your browser.</p>
           <a class="mast-news" href="#workspace">
-            Open the demo
+            Open Product Manager
           </a>
         </div>
         <div class="closing-links wrap">
