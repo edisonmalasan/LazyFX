@@ -1,0 +1,155 @@
+---
+const forms = ['Phase', 'Index', 'Relay', 'Fold', 'Echo', 'Field'];
+---
+
+<section
+  id="workspace"
+  aria-label="Interactive LazyGrid workspace"
+  class="workspace"
+>
+  <header class="ws-bar">
+    <span class="ws-project">
+      <img src="/studio/mark-white.svg" alt="" /> LazyFX Studio <i>/</i>{' '}
+      <strong>Form studies</strong>
+    </span>
+    <button id="reset-panels">Reset panels</button>
+  </header>
+  <div class="desk" id="desk">
+    <div class="dock" data-zone="left">
+      <section class="panel" data-panel="layers">
+        <header class="panel-head">
+          <span class="grip" aria-hidden="true">
+            ⠿
+          </span>{' '}
+          Layers <select aria-label="Layers panel position"></select>
+        </header>
+        <div class="layer-list">
+          {forms.map((form, i) => (
+            <button
+              class="layer"
+              aria-pressed={i === 0 ? 'true' : 'false'}
+              data-layer={i}
+            >
+              <img src={'/studio/' + form.toLowerCase() + '.svg'} alt="" />
+              {form}
+              <small>{String(i + 1).padStart(2, '0')}</small>
+            </button>
+          ))}
+        </div>
+      </section>
+    </div>
+    <section class="viewer">
+      <header>
+        Composition <b>Form studies</b>
+      </header>
+      <svg
+        id="composition"
+        viewBox="0 0 600 388"
+        role="img"
+        aria-label="Six original motion studies arranged by LazyGrid"
+      >
+        <g id="live-art">
+          {forms.map((form, i) => (
+            <g
+              class="piece"
+              data-index={i}
+              transform={
+                'translate(' +
+                (100 + (i % 3) * 136) +
+                ' ' +
+                (60 + Math.floor(i / 3) * 136) +
+                ')'
+              }
+            >
+              <image
+                width="128"
+                height="128"
+                href={'/studio/' + form.toLowerCase() + '.svg'}
+              />
+              <rect class="selection" width="128" height="128" />
+            </g>
+          ))}
+        </g>
+      </svg>
+      <footer>
+        <span>Fit</span>
+        <span>600 × 388</span>
+        <span>24 fps</span>
+      </footer>
+    </section>
+    <div class="dock" data-zone="right">
+      <section class="panel" data-panel="plugin">
+        <header class="panel-head">
+          <span class="grip" aria-hidden="true">
+            ⠿
+          </span>{' '}
+          LazyGrid <select aria-label="LazyGrid panel position"></select>
+        </header>
+        <div class="plugin-body">
+          <img src="/studio/wordmark-white.svg" alt="LazyFX" />
+          <h3>LazyGrid</h3>
+          <label>
+            Arrangement
+            <select id="arrange">
+              <option value="grid">Grid</option>
+              <option value="loose">Scattered</option>
+              <option value="reflow">Reflow</option>
+            </select>
+          </label>
+          <label>
+            Columns <output id="cols-value">3</output>
+            <input id="cols" type="range" min="2" max="6" value="3" />
+          </label>
+          <label>
+            Spacing <output id="gap-value">8</output>
+            <input id="gap" type="range" min="0" max="36" value="8" />
+          </label>
+        </div>
+      </section>
+    </div>
+    <div class="dock bottom" data-zone="bottom"></div>
+  </div>
+  <div class="timeline">
+    <div class="transport">
+      <button id="play" aria-label="Play composition">
+        ▶
+      </button>
+      <output id="time">00:00:00</output>
+      <span>Timeline</span>
+    </div>
+    <div class="tracks">
+      <div class="ruler">
+        <span>0s</span>
+        <span>1s</span>
+        <span>2s</span>
+        <span>3s</span>
+        <span>4s</span>
+      </div>
+      <div class="needle"></div>
+      <input
+        aria-label="Composition playhead"
+        type="range"
+        id="scrub"
+        min="0"
+        max="96"
+        value="0"
+      />
+    </div>
+    {forms.map((form, i) => (
+      <div class="track-row" data-track={i}>
+        <button data-track-pick={i} aria-label={'Select ' + form + ' layer'}>
+          <i></i>
+          {form}
+        </button>
+        <div class="lane">
+          <span
+            style={'--offset:' + i * 3 + '%;--length:' + (88 - i * 4) + '%'}
+          >
+            <b>◆</b>
+            <b>◆</b>
+          </span>
+        </div>
+      </div>
+    ))}
+  </div>
+</section>

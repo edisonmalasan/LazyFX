@@ -1,0 +1,258 @@
+---
+import Workspace from '../components/studio/Workspace.astro';
+import { DIALOGS, FOOTER_CONTENT } from '../data/storefront';
+import '../styles/studio.css';
+const reel = ['Fold', 'Index', 'Phase', 'Relay', 'Echo', 'Field'];
+const grounds = [
+  '#a9dbff',
+  '#f4ff70',
+  '#dad0ff',
+  '#28252b',
+  '#783fed',
+  '#f5f2eb',
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta
+      name="description"
+      content="Explore LazyGrid, an independent motion design tool for After Effects, in a live browser workspace."
+    />
+    <link rel="icon" href="/studio/mark-ink.svg" />
+    <title>LazyFX — Tools for motion designers</title>
+  </head>
+  <body>
+    <a class="skip" href="#main">
+      Skip to content
+    </a>
+    <header class="nav">
+      <a class="brand" href="#main" aria-label="LazyFX home">
+        <img src="/studio/wordmark-ink.svg" alt="LazyFX" />
+      </a>
+      <nav aria-label="Main">
+        <a href="#product">Plugin</a>
+        <a href="#studies">Form studies</a>
+        <button data-dialog="support-dialog">Support</button>
+      </nav>
+      <div>
+        <a class="pill dark" href="#workspace">
+          Open demo <span>↗</span>
+        </a>
+        <button
+          class="menu"
+          aria-label="Open navigation"
+          data-dialog="navigation"
+        >
+          <i></i>
+          <i></i>
+        </button>
+      </div>
+    </header>
+    <main id="main">
+      <section class="hero">
+        <a class="chip" href="#product">
+          <span></span> Introducing LazyGrid <b>↗</b>
+        </a>
+        <h1>
+          Less setup.
+          <br />
+          More motion<span>.</span>
+        </h1>
+        <p>
+          Plugins for motion designers. Start with LazyGrid,
+          <br class="wide" /> a faster way to arrange layers in After Effects.
+        </p>
+        <a href="#workspace" class="pill primary">
+          Try LazyGrid <span>↗</span>
+        </a>
+      </section>
+      <section class="reel-section" aria-label="Original LazyFX form studies">
+        <div class="reel">
+          {reel.map((form, i) => (
+            <a href={'#study-' + form} aria-label={'View ' + form + ' study'}>
+              <svg
+                viewBox="0 0 300 300"
+                aria-hidden="true"
+                style={
+                  'background:' + grounds[i] + ';--delay:' + -i * 1.3 + 's'
+                }
+              >
+                <g class="sculpture">
+                  <use
+                    href={'/studio/' + form.toLowerCase() + '.svg#sculpture'}
+                  />
+                </g>
+                <use href={'/studio/' + form.toLowerCase() + '.svg#caption'} />
+              </svg>
+            </a>
+          ))}
+        </div>
+        <div class="reel-meta wrap">
+          <span>
+            LazyFX <i>/</i> Form studies
+          </span>
+          <button id="reel-motion">Pause motion Ⅱ</button>
+          <span>
+            Series 01 <i>·</i> Six layers
+          </span>
+        </div>
+      </section>
+      <section id="product" class="intro wrap">
+        <div>
+          <span class="tag">After Effects plugin</span>
+          <h2>Meet LazyGrid.</h2>
+        </div>
+        <p>
+          Take six layers from a loose arrangement to a precise grid. Adjust the
+          spacing, change the columns, and keep the motion you built.
+        </p>
+      </section>
+      <div class="story">
+        <div class="pin">
+          <div class="editor-frame">
+            <Workspace />
+          </div>
+        </div>
+      </div>
+      <section id="studies" class="studies wrap">
+        <div class="section-title">
+          <div>
+            <span class="tag">Composition studies</span>
+            <h2>
+              One set of layers.
+              <br />
+              Room to play.
+            </h2>
+          </div>
+        </div>
+        <div class="live-proof">
+          <div class="proof-sheet">
+            <svg
+              viewBox="0 0 600 388"
+              role="img"
+              aria-label="Your current composition"
+            >
+              <use href="#live-art" />
+            </svg>
+            <div>
+              <strong>Form studies</strong>
+              <span>LazyFX Editions / 01</span>
+            </div>
+          </div>
+          <div class="proof-copy">
+            <span class="tag">Live output</span>
+            <h3>
+              Your arrangement,
+              <br />
+              in print.
+            </h3>
+            <p>
+              This study follows the columns, spacing, and playhead you set in
+              the workspace.
+            </p>
+            <a href="#workspace">Edit composition ↗</a>
+          </div>
+        </div>
+        <div class="rail-browse">
+          <h3>Source layers</h3>
+          <div class="rail-actions">
+            <button id="previous" aria-label="Previous study">
+              ←
+            </button>
+            <button id="next" aria-label="Next study">
+              →
+            </button>
+          </div>
+        </div>
+        <div class="study-rail" tabindex="0" aria-label="Form study gallery">
+          {reel.map((form, i) => (
+            <figure id={'study-' + form}>
+              <img
+                loading="lazy"
+                src={'/studio/' + form.toLowerCase() + '.svg'}
+                alt={form + ' geometric line sculpture'}
+              />
+              <figcaption>
+                {form}
+                <small>Study 0{[4, 2, 1, 3, 5, 6][i]}</small>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+      <section class="product-card wrap">
+        <img src="/studio/mark-ink.svg" alt="" />
+        <div>
+          <span>In development</span>
+          <h2>LazyGrid</h2>
+          <p>A dockable panel for After Effects.</p>
+        </div>
+        <button class="pill dark" data-dialog="release-dialog">
+          Product details ↗
+        </button>
+      </section>
+    </main>
+    <footer class="footer">
+      <div class="wrap">
+        <div class="footer-top">
+          <div>
+            <span class="tag">Release news</span>
+            <h2>Stay in the loop.</h2>
+          </div>
+          <form id="signup">
+            <label for="email">Email address</label>
+            <div>
+              <input
+                id="email"
+                type="email"
+                placeholder="you@studio.com"
+                required
+              />
+              <button aria-label="Preview signup">→</button>
+            </div>
+            <small id="signup-note" role="status">
+              {FOOTER_CONTENT.signupDefaultNote}
+            </small>
+          </form>
+        </div>
+        <div class="footer-bottom">
+          <img src="/studio/wordmark-white.svg" alt="LazyFX" />
+          <div>
+            <button data-dialog="docs-dialog">Documentation</button>
+            <button data-dialog="support-dialog">Support</button>
+            <a href="#main">Back to top ↑</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+    {DIALOGS.map((d) => (
+      <dialog id={d.id} aria-labelledby={d.titleId}>
+        <form method="dialog">
+          <button aria-label="Close dialog">×</button>
+        </form>
+        <h2 id={d.titleId}>{d.title}</h2>
+        {d.paragraphs.map((p) => (
+          <p>{p}</p>
+        ))}
+      </dialog>
+    ))}
+    <dialog id="navigation" aria-label="Navigation">
+      <form method="dialog">
+        <button aria-label="Close navigation">×</button>
+      </form>
+      <nav>
+        <a href="#product">Plugin</a>
+        <a href="#studies">Form studies</a>
+        <button data-dialog="support-dialog">Support</button>
+      </nav>
+    </dialog>
+    <script>
+      import '../scripts/studio';
+    </script>
+  </body>
+</html>

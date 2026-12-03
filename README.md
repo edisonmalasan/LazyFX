@@ -45,3 +45,7 @@ npm run preview
 - **Input-aware motion**: Workflow layout transitions animate only on pointer clicks (`event.detail > 0`); keyboard activations apply immediately. Decorative hover, float, glitch, and cursor-ring effects require `(hover: hover) and (pointer: fine)` and `(prefers-reduced-motion: no-preference)`.
 - **Concept boundaries**: The announcement bar includes a pause/resume control, dialogs state that host compatibility and installation steps await verification, and the newsletter form confirms locally without network requests or storage.
 - **Narrow viewport fit**: At `<= 395px` (verified at `320x720`), the sticky header wordmark, action button, and nav link padding tighten so all controls remain inside the bordered bar while keeping `44px` minimum touch targets.
+
+## Storefront design review
+
+Open the [studio iteration](docs/STUDIO-ITERATION.md) at `/studio/` after starting the development server. The existing storefront is available at `/` in the same checkout.
