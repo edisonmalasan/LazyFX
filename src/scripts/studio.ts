@@ -18,6 +18,8 @@ function byId<T extends HTMLElement>(id: string) {
 }
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
+const desktopNav = matchMedia('(min-width:1051px)');
 
 // 1. Source study horizontal rail controls
 const rail = document.querySelector<HTMLElement>('.study-rail');
@@ -56,12 +58,6 @@ document.querySelectorAll<HTMLElement>('[data-dialog]').forEach((btn) => {
   };
 });
 
-document.querySelectorAll('#navigation a').forEach((a) =>
-  a.addEventListener('click', () => {
-    byId<HTMLDialogElement>('navigation').close();
-  }),
-);
-
 byId<HTMLFormElement>('signup').onsubmit = (e) => {
   e.preventDefault();
   byId<HTMLInputElement>('email').value = '';
@@ -72,7 +68,6 @@ byId<HTMLFormElement>('signup').onsubmit = (e) => {
 const mast = byId('mast');
 const productTrigger = byId<HTMLButtonElement>('product-trigger');
 const productMenu = byId('product-menu');
-const desktopNav = matchMedia('(min-width:1051px)');
 
 function showProductMenu(open: boolean) {
   const visible =
@@ -129,21 +124,399 @@ productMenu.addEventListener('keydown', (event) => {
   }
 });
 
-// 4. Compact masthead scroll trigger (replaces raw scroll listener)
+// 4. Layered Curtain Reveal Side Menu (GSAP Timeline + natural reverse)
+const navTrigger = byId<HTMLButtonElement>('nav-trigger');
+const curtainMenu = byId<HTMLElement>('navigation');
+const curtainBackdrop = curtainMenu.querySelector<HTMLElement>('.curtain-backdrop')!;
+const curtainLayer1 = curtainMenu.querySelector<HTMLElement>('.curtain-layer--1')!;
+const curtainLayer2 = curtainMenu.querySelector<HTMLElement>('.curtain-layer--2')!;
+const curtainPanel = curtainMenu.querySelector<HTMLElement>('.curtain-panel')!;
+const curtainTop = curtainMenu.querySelector<HTMLElement>('.curtain-top')!;
+const curtainItems = Array.from(
+  curtainMenu.querySelectorAll<HTMLElement>('.curtain-item'),
+);
+const curtainFoot = curtainMenu.querySelector<HTMLElement>('.curtain-foot')!;
+const curtainCloseBtn = curtainMenu.querySelector<HTMLButtonElement>('.curtain-close')!;
+
+let menuOpen = false;
+let pendingAfterClose: (() => void) | null = null;
+let curtainTl: gsap.core.Timeline | null = null;
+
+function finalizeMenuClose() {
+  menuOpen = false;
+  curtainMenu.hidden = true;
+  document.documentElement.style.overflow = '';
+  navTrigger.setAttribute('aria-expanded', 'false');
+  const nextAction = pendingAfterClose;
+  pendingAfterClose = null;
+  if (nextAction) {
+    nextAction();
+  } else {
+    navTrigger.focus({ preventScroll: true });
+  }
+}
+
+function buildCurtainTimeline() {
+  curtainTl?.kill();
+  const tl = gsap.timeline({
+    paused: true,
+    onReverseComplete: finalizeMenuClose,
+  });
+
+  if (reduce.matches) {
+    gsap.set([curtainLayer1, curtainLayer2], { xPercent: 102 });
+    gsap.set(curtainPanel, { xPercent: 0 });
+    gsap.set([curtainTop, curtainItems, curtainFoot], {
+      opacity: 1,
+      x: 0,
+      y: 0,
+    });
+    tl.fromTo(
+      [curtainBackdrop, curtainPanel],
+      { opacity: 0 },
+      { opacity: 1, duration: 0.16, ease: 'power1.out' },
+    );
+  } else {
+    gsap.set([curtainBackdrop], { opacity: 0 });
+    gsap.set([curtainLayer1, curtainLayer2, curtainPanel], {
+      xPercent: 102,
+      opacity: 1,
+    });
+
+    tl.to(
+      curtainBackdrop,
+      { opacity: 1, duration: 0.34, ease: 'power2.out' },
+      0,
+    )
+      .to(
+        curtainLayer1,
+        { xPercent: 0, duration: 0.44, ease: EASE.drawer },
+        0,
+      )
+      .to(
+        curtainLayer2,
+        { xPercent: 0, duration: 0.46, ease: EASE.drawer },
+        0.055,
+      )
+      .to(
+        curtainPanel,
+        { xPercent: 0, duration: 0.48, ease: EASE.drawer },
+        0.11,
+      )
+      .fromTo(
+        curtainTop,
+        { opacity: 0, y: -10 },
+        { opacity: 1, y: 0, duration: 0.24, ease: EASE.out },
+        0.28,
+      )
+      .fromTo(
+        curtainItems,
+        { opacity: 0, x: 26 },
+        {
+          opacity: 1,
+          x: 0,
+          duration: 0.3,
+          stagger: 0.036,
+          ease: EASE.out,
+        },
+        0.28,
+      )
+      .fromTo(
+        curtainFoot,
+        { opacity: 0, y: 12 },
+        { opacity: 1, y: 0, duration: 0.26, ease: EASE.out },
+        0.44,
+      );
+  }
+
+  curtainTl = tl;
+  return tl;
+}
+
+function openCurtainMenu() {
+  if (menuOpen) return;
+  showProductMenu(false);
+  menuOpen = true;
+  pendingAfterClose = null;
+  curtainMenu.hidden = false;
+  document.documentElement.style.overflow = 'hidden';
+  navTrigger.setAttribute('aria-expanded', 'true');
+  const tl = curtainTl ?? buildCurtainTimeline();
+  tl.timeScale(1).play(0);
+  window.setTimeout(() => {
+    curtainCloseBtn.focus({ preventScroll: true });
+  }, 60);
+}
+
+function closeCurtainMenu(afterClose?: () => void) {
+  if (!menuOpen) {
+    afterClose?.();
+    return;
+  }
+  pendingAfterClose = afterClose ?? null;
+  if (!curtainTl) {
+    finalizeMenuClose();
+    return;
+  }
+  curtainTl.timeScale(1.22).reverse();
+}
+
+navTrigger.addEventListener('click', () => {
+  if (menuOpen) closeCurtainMenu();
+  else openCurtainMenu();
+});
+
+curtainMenu
+  .querySelectorAll<HTMLElement>('[data-curtain-close]')
+  .forEach((el) => el.addEventListener('click', () => closeCurtainMenu()));
+
+curtainMenu
+  .querySelectorAll<HTMLAnchorElement>('a[href^="#"]')
+  .forEach((link) => {
+    link.addEventListener('click', (event) => {
+      const id = link.getAttribute('href')?.slice(1);
+      const target = id ? document.getElementById(id) : null;
+      if (!target) return;
+      event.preventDefault();
+      closeCurtainMenu(() => {
+        if (reduce.matches) {
+          target.scrollIntoView({ behavior: 'instant', block: 'start' });
+        } else {
+          gsap.to(window, {
+            duration: 0.7,
+            ease: EASE.inOut,
+            scrollTo: { y: target, offsetY: 72 },
+          });
+        }
+      });
+    });
+  });
+
+curtainMenu
+  .querySelectorAll<HTMLButtonElement>('[data-curtain-dialog]')
+  .forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const dialogId = btn.dataset.curtainDialog!;
+      closeCurtainMenu(() => {
+        byId<HTMLDialogElement>(dialogId).showModal();
+      });
+    });
+  });
+
+document.addEventListener('keydown', (e) => {
+  if (!menuOpen) return;
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    closeCurtainMenu();
+    return;
+  }
+  if (e.key === 'Tab') {
+    const focusables = Array.from(
+      curtainPanel.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      ),
+    );
+    if (!focusables.length) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
+});
+
+reduce.addEventListener('change', () => {
+  if (!menuOpen) buildCurtainTimeline();
+});
+
+// 5. Navbar Hide & Compact Floating Actions Entry (ScrollTrigger + Flip + Timeline)
+const mastLogo = mast.querySelector<HTMLElement>('.mast-logo')!;
+const mastLinkItems = Array.from(
+  mast.querySelectorAll<HTMLElement>('.mast-links > *'),
+);
+const mastHelp = mast.querySelector<HTMLElement>('.mast-help')!;
+const mastRelease = mast.querySelector<HTMLElement>('.mast-actions .mast-demo')!;
+const mastManager = mast.querySelector<HTMLElement>('.mast-actions .mast-news')!;
+const hidingParts = [mastLogo, ...mastLinkItems, mastHelp];
+const floatingPills = [mastRelease, mastManager];
+
+let isCompactState = false;
+let navTransitionTl: gsap.core.Timeline | null = null;
+
+function syncNavbarCompact(compact: boolean, immediate = false) {
+  if (compact === isCompactState && !immediate) return;
+  isCompactState = compact;
+
+  navTransitionTl?.kill();
+  gsap.killTweensOf([...hidingParts, ...floatingPills, navTrigger]);
+
+  if (compact && !productMenu.inert) showProductMenu(false);
+  mast.classList.toggle('compact', compact);
+
+  const isDesktop = desktopNav.matches;
+
+  // Instant / reduced-motion path (no movement, clean opacity/visibility)
+  if (immediate || reduce.matches || !isDesktop) {
+    hidingParts.forEach((el) => {
+      gsap.set(el, {
+        clearProps: 'transform',
+        opacity: compact ? 0 : 1,
+        visibility: compact ? 'hidden' : 'visible',
+        pointerEvents: compact ? 'none' : '',
+      });
+    });
+    if (isDesktop) {
+      navTrigger.style.display = compact ? 'grid' : 'none';
+      gsap.set(navTrigger, {
+        clearProps: 'transform',
+        opacity: compact ? 1 : 0,
+      });
+    } else {
+      navTrigger.style.display = '';
+      gsap.set(navTrigger, { clearProps: 'transform,opacity' });
+    }
+    gsap.set(floatingPills, { clearProps: 'transform,opacity' });
+    return;
+  }
+
+  if (compact) {
+    // 1. Navbar parts hide smoothly upward with crisp stagger
+    const tl = gsap.timeline();
+    tl.to(
+      hidingParts,
+      {
+        y: -14,
+        opacity: 0,
+        duration: 0.18,
+        stagger: 0.018,
+        ease: EASE.out,
+        overwrite: 'auto',
+        onComplete: () => {
+          hidingParts.forEach((el) => {
+            el.style.visibility = 'hidden';
+            el.style.pointerEvents = 'none';
+          });
+        },
+      },
+      0,
+    );
+
+    // 2. Flip Release status & Open manager smoothly leftward as Hamburger enters
+    tl.add(() => {
+      const state = Flip.getState(floatingPills);
+      navTrigger.style.display = 'grid';
+      Flip.from(state, {
+        duration: 0.26,
+        ease: EASE.out,
+        overwrite: 'auto',
+        onComplete: () => {
+          gsap.set(floatingPills, { clearProps: 'transform' });
+        },
+      });
+      gsap.fromTo(
+        floatingPills,
+        { y: -4 },
+        {
+          y: 0,
+          duration: 0.24,
+          stagger: 0.03,
+          ease: EASE.out,
+          overwrite: 'auto',
+          clearProps: 'transform',
+        },
+      );
+      gsap.fromTo(
+        navTrigger,
+        { opacity: 0, scale: 0.86, x: 14 },
+        {
+          opacity: 1,
+          scale: 1,
+          x: 0,
+          duration: 0.24,
+          delay: 0.04,
+          ease: EASE.out,
+          overwrite: 'auto',
+          clearProps: 'transform',
+        },
+      );
+    }, 0.06);
+
+    navTransitionTl = tl;
+  } else {
+    // Restore full navbar smoothly when scrolling back to top
+    const tl = gsap.timeline();
+    tl.to(
+      navTrigger,
+      {
+        opacity: 0,
+        scale: 0.88,
+        x: 10,
+        duration: 0.15,
+        ease: EASE.out,
+        overwrite: 'auto',
+        onComplete: () => {
+          const state = Flip.getState(floatingPills);
+          navTrigger.style.display = 'none';
+          Flip.from(state, {
+            duration: 0.24,
+            ease: EASE.out,
+            overwrite: 'auto',
+            onComplete: () => {
+              gsap.set(floatingPills, { clearProps: 'transform' });
+            },
+          });
+        },
+      },
+      0,
+    );
+
+    tl.add(() => {
+      hidingParts.forEach((el) => {
+        el.style.visibility = 'visible';
+        el.style.pointerEvents = '';
+      });
+    }, 0.05);
+
+    tl.fromTo(
+      hidingParts,
+      { y: -12, opacity: 0 },
+      {
+        y: 0,
+        opacity: 1,
+        duration: 0.22,
+        stagger: 0.02,
+        ease: EASE.out,
+        overwrite: 'auto',
+        clearProps: 'transform',
+      },
+      0.06,
+    );
+
+    navTransitionTl = tl;
+  }
+}
+
+syncNavbarCompact(window.scrollY > 150, true);
+desktopNav.addEventListener('change', () =>
+  syncNavbarCompact(window.scrollY > 150, true),
+);
+
 ScrollTrigger.create({
   start: 150,
   end: 'max',
-  onUpdate: (self) => {
-    const compact = self.scroll() > 150;
-    mast.classList.toggle('compact', compact);
-    if (compact && !productMenu.inert) showProductMenu(false);
-  },
+  onEnter: () => syncNavbarCompact(true),
+  onLeaveBack: () => syncNavbarCompact(false),
 });
 
-// 5. Smooth anchor jump to Product Manager (#workspace)
+// 6. Smooth anchor jump to Product Manager (#workspace)
 for (const link of document.querySelectorAll<HTMLAnchorElement>(
   'a[href="#workspace"]',
 )) {
+  if (link.closest('#navigation')) continue;
   link.addEventListener('click', (event) => {
     if (
       event.defaultPrevented ||
@@ -200,48 +573,146 @@ for (const link of document.querySelectorAll<HTMLAnchorElement>(
   });
 }
 
-// 6. Hero entrance + Scroll-reading statement (SplitText + ScrollTrigger)
+// 7. Hero Headline Animation, Infinite Plugin Marquee, & Scroll-Reading Statement
 const heroHeading = document.querySelector<HTMLElement>('.hero h1');
 const heroChip = document.querySelector<HTMLElement>('.hero .chip');
 const heroPrimary = document.querySelector<HTMLElement>('.hero .primary');
 const introHeading = document.querySelector<HTMLElement>('.intro h2');
+const studyMarks = document.querySelector<HTMLElement>('.study-marks');
+const marksTrack = document.querySelector<HTMLElement>('.marks-track');
 
 const mm = gsap.matchMedia();
 
 mm.add('(prefers-reduced-motion: no-preference)', () => {
-  // Hero masked line reveal (runs once, never blocks interaction)
+  // 7a. Hero typography choreography (SplitText lines + words, padded mask so descenders never clip)
   let heroSplit: SplitText | undefined;
   if (heroHeading) {
     heroSplit = SplitText.create(heroHeading, {
-      type: 'lines',
-      mask: 'lines',
+      type: 'lines, words',
       autoSplit: true,
       aria: 'auto',
+      linesClass: 'hero-line',
+      wordsClass: 'hero-word',
       onSplit(self) {
-        return gsap.from(self.lines, {
-          yPercent: 105,
-          opacity: 0,
-          duration: 0.68,
-          stagger: 0.08,
-          ease: EASE.out,
-          clearProps: 'transform,opacity',
+        const tl = gsap.timeline();
+        if (heroChip) {
+          tl.from(
+            heroChip,
+            {
+              y: 10,
+              opacity: 0,
+              duration: 0.44,
+              ease: EASE.out,
+              clearProps: 'transform,opacity',
+            },
+            0,
+          );
+        }
+
+        // Animate words line by line with rhythmic kinetic cadence
+        self.lines.forEach((line, lineIdx) => {
+          const lineWords = Array.from(
+            line.querySelectorAll<HTMLElement>('.hero-word'),
+          );
+          const startAt = 0.06 + lineIdx * 0.16;
+          tl.from(
+            lineWords,
+            {
+              yPercent: 112,
+              rotate: 1.8,
+              opacity: 0,
+              duration: 0.72,
+              stagger: 0.055,
+              ease: EASE.out,
+              clearProps: 'transform,opacity',
+            },
+            startAt,
+          );
         });
+
+        // Subtle non-reflowing violet-to-ink accent sweep on emphasized words ("layers.", "one.")
+        const emWords = Array.from(
+          heroHeading.querySelectorAll<HTMLElement>('em .hero-word'),
+        );
+        if (emWords.length) {
+          tl.fromTo(
+            emWords,
+            { color: '#783fed' },
+            {
+              color: '#19171c',
+              duration: 0.65,
+              stagger: 0.14,
+              ease: 'power2.out',
+              clearProps: 'color',
+            },
+            0.34,
+          );
+        }
+
+        if (heroPrimary) {
+          tl.from(
+            heroPrimary,
+            {
+              y: 12,
+              scale: 0.96,
+              opacity: 0,
+              duration: 0.48,
+              ease: EASE.out,
+              clearProps: 'transform,opacity',
+            },
+            0.34,
+          );
+        }
+
+        return tl;
       },
     });
   }
-  if (heroChip && heroPrimary) {
-    gsap.from([heroChip, heroPrimary], {
-      y: 12,
-      opacity: 0,
-      duration: 0.5,
-      stagger: 0.1,
-      delay: 0.12,
-      ease: EASE.out,
-      clearProps: 'transform,opacity',
+
+  // 7b. Seamless Infinite Plugin Logo Marquee (desktop + mobile)
+  let marqueeTween: gsap.core.Tween | null = null;
+  const onMarqueeEnter = () => {
+    if (marqueeTween && finePointer.matches) {
+      gsap.to(marqueeTween, {
+        timeScale: 0,
+        duration: 0.35,
+        ease: 'power2.out',
+        overwrite: true,
+      });
+    }
+  };
+  const onMarqueeLeave = () => {
+    if (marqueeTween && finePointer.matches) {
+      gsap.to(marqueeTween, {
+        timeScale: 1,
+        duration: 0.35,
+        ease: 'power2.out',
+        overwrite: true,
+      });
+    }
+  };
+  const onMarqueeFocusIn = () => {
+    marqueeTween?.timeScale(0);
+  };
+  const onMarqueeFocusOut = () => {
+    marqueeTween?.timeScale(1);
+  };
+
+  if (marksTrack && studyMarks) {
+    gsap.set(marksTrack, { xPercent: 0 });
+    marqueeTween = gsap.to(marksTrack, {
+      xPercent: -50,
+      duration: 44,
+      ease: 'none',
+      repeat: -1,
     });
+    studyMarks.addEventListener('pointerenter', onMarqueeEnter);
+    studyMarks.addEventListener('pointerleave', onMarqueeLeave);
+    studyMarks.addEventListener('focusin', onMarqueeFocusIn);
+    studyMarks.addEventListener('focusout', onMarqueeFocusOut);
   }
 
-  // Scroll-scrubbed reading highlight on .intro h2
+  // 7c. Scroll-scrubbed reading highlight on .intro h2
   let introSplit: SplitText | undefined;
   if (introHeading) {
     introSplit = SplitText.create(introHeading, {
@@ -269,10 +740,18 @@ mm.add('(prefers-reduced-motion: no-preference)', () => {
   return () => {
     heroSplit?.revert();
     introSplit?.revert();
+    marqueeTween?.kill();
+    if (marksTrack) gsap.set(marksTrack, { clearProps: 'transform' });
+    if (studyMarks) {
+      studyMarks.removeEventListener('pointerenter', onMarqueeEnter);
+      studyMarks.removeEventListener('pointerleave', onMarqueeLeave);
+      studyMarks.removeEventListener('focusin', onMarqueeFocusIn);
+      studyMarks.removeEventListener('focusout', onMarqueeFocusOut);
+    }
   };
 });
 
-// 7. Workflow Story (FeatureStory.astro): GSAP Flip + ScrollTrigger
+// 8. Workflow Story (FeatureStory.astro): GSAP Flip + ScrollTrigger
 const workflow = document.querySelector<HTMLElement>('.workflow-story');
 const workflowPin = document.querySelector<HTMLElement>('.workflow-pin');
 const stage = document.querySelector<HTMLElement>('.workflow-stage');

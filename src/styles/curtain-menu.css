@@ -1,0 +1,221 @@
+.curtain-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  isolation: isolate;
+}
+
+.curtain-menu[hidden] {
+  display: none !important;
+}
+
+.curtain-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(17, 15, 22, 0.44);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  will-change: opacity;
+}
+
+.curtain-stage {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: min(480px, 100vw);
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.curtain-layer,
+.curtain-panel {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+.curtain-layer--1 {
+  background: #00afff;
+  z-index: 1;
+}
+
+.curtain-layer--2 {
+  background: #783fed;
+  z-index: 2;
+}
+
+.curtain-panel {
+  z-index: 3;
+  background: #ffffff;
+  color: var(--ink, #19171c);
+  display: flex;
+  flex-direction: column;
+  padding: clamp(24px, 3vw, 38px) clamp(24px, 3.2vw, 40px);
+  box-shadow: -28px 0 64px rgba(17, 15, 22, 0.22);
+  overflow-y: auto;
+}
+
+.curtain-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid #ece9f0;
+}
+
+.curtain-brand {
+  width: 96px;
+  height: auto;
+}
+
+.curtain-close {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--surface, #f2f1f3);
+  color: var(--ink, #19171c);
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  line-height: 1;
+  transition:
+    transform 140ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+    background-color 160ms ease;
+}
+
+.curtain-close:active {
+  transform: scale(0.92);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .curtain-close:hover {
+    background: #e4e1ea;
+    transform: rotate(90deg) scale(1.04);
+  }
+  .curtain-close:active {
+    transform: rotate(90deg) scale(0.92);
+  }
+}
+
+.curtain-nav {
+  display: flex;
+  flex-direction: column;
+  margin-top: 14px;
+  flex: 1;
+}
+
+.curtain-item {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  width: 100%;
+  text-align: left;
+  padding: 15px 4px;
+  border-bottom: 1px solid #efedf3;
+  color: var(--ink, #19171c);
+  transition:
+    transform 160ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+    color 160ms ease,
+    border-color 160ms ease;
+}
+
+.curtain-item:active {
+  transform: scale(0.98);
+}
+
+.curtain-num {
+  font: 600 12px/1 var(--ui);
+  letter-spacing: 0.04em;
+  color: #8b8594;
+  min-width: 22px;
+  font-variant-numeric: tabular-nums;
+  transition: color 160ms ease;
+}
+
+.curtain-label {
+  font: 760 clamp(24px, 2.5vw, 34px)/1.05 var(--display);
+  letter-spacing: -0.04em;
+  transition: transform 180ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
+}
+
+.curtain-arrow {
+  margin-left: auto;
+  font-size: 18px;
+  color: #8b8594;
+  transition:
+    transform 180ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+    color 160ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .curtain-item:hover {
+    border-color: #d0c3f7;
+  }
+  .curtain-item:hover .curtain-label {
+    transform: translateX(6px);
+    color: #5e2cd6;
+  }
+  .curtain-item:hover .curtain-num,
+  .curtain-item:hover .curtain-arrow {
+    color: #783fed;
+  }
+  .curtain-item:hover .curtain-arrow {
+    transform: translate(3px, -2px);
+  }
+}
+
+.curtain-foot {
+  margin-top: 24px;
+  padding-top: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.curtain-meta {
+  font: 550 13px/1.3 var(--ui);
+  color: #6b6674;
+}
+
+.curtain-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 13px 22px;
+  border-radius: 999px;
+  background: var(--ink, #19171c);
+  color: #ffffff;
+  font: 600 14px/1.2 var(--ui);
+  letter-spacing: -0.02em;
+  transition:
+    transform 140ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+    background-color 160ms ease,
+    box-shadow 180ms ease;
+}
+
+.curtain-cta:active {
+  transform: scale(0.96);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .curtain-cta:hover {
+    background: #2f2245;
+    transform: translateY(-1.5px);
+    box-shadow: 0 8px 20px rgba(25, 23, 28, 0.22);
+  }
+  .curtain-cta:active {
+    transform: scale(0.96);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .curtain-close,
+  .curtain-item,
+  .curtain-label,
+  .curtain-arrow,
+  .curtain-cta {
+    transition-duration: 0.01ms !important;
+  }
+}
