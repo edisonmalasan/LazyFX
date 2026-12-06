@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" role="img" aria-label="LazyMask plugin mark">
+  <rect width="320" height="320" fill="#f5f2eb"/>
+  <g data-depth="back">
+    <rect x="56" y="68" width="146" height="146" rx="22" fill="#19171c"/>
+  </g>
+  <g data-depth="front">
+    <rect x="118" y="106" width="146" height="146" rx="22" fill="#783fed"/>
+    <path d="M118 128 A22 22 0 0 1 140 106 L202 106 L202 192 A22 22 0 0 1 180 214 L118 214 Z" fill="#f5f2eb"/>
+    <path d="M144 134 h34 l-14 54 h-34 Z" fill="#19171c"/>
+  </g>
+</svg>

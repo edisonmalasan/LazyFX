@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" role="img" aria-label="LazyStagger plugin mark">
+  <rect width="320" height="320" fill="#28252b"/>
+  <g opacity="0.14" stroke="#ffffff" stroke-width="1.5">
+    <line x1="80" y1="44" x2="80" y2="276"/>
+    <line x1="134" y1="44" x2="134" y2="276"/>
+    <line x1="188" y1="44" x2="188" y2="276"/>
+    <line x1="242" y1="44" x2="242" y2="276"/>
+  </g>
+  <g transform="translate(160 160) skewX(-10) translate(-160 -160)">
+    <g data-depth="back">
+      <rect x="58" y="64" width="112" height="28" rx="14" fill="#a9dbff"/>
+      <rect x="86" y="106" width="128" height="28" rx="14" fill="#b195ff"/>
+      <rect x="114" y="148" width="136" height="28" rx="14" fill="#f4ff70"/>
+    </g>
+    <g data-depth="front">
+      <rect x="142" y="190" width="122" height="28" rx="14" fill="#ffffff"/>
+      <rect x="170" y="232" width="96" height="28" rx="14" fill="#783fed"/>
+    </g>
+  </g>
+</svg>

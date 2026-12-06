@@ -2,6 +2,7 @@
   --measure: 860px;
   --surface: #f2f1f3;
   --lilac: #b195ff;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --shell-ease: cubic-bezier(0.25, 0.46, 0.45, 0.94);
   --spring: cubic-bezier(0.22, 1.48, 0.24, 1);
 }
@@ -57,6 +58,11 @@
   padding: 16px 30px;
   font: 600 16px/20px var(--ui);
   letter-spacing: -0.025em;
+  transition: transform 160ms var(--ease-out), background-color 160ms ease;
+}
+.mast-demo:active,
+.mast-news:active {
+  transform: scale(0.97);
 }
 .mast-demo {
   background: var(--surface);
@@ -309,14 +315,24 @@
 }
 .marks-repeat { display: none; }
 .lettermark {
-  font: 750 28px/1 var(--display);
-  letter-spacing: -0.07em;
+  font: 750 clamp(18px, 1.6vw, 24px)/1 var(--display);
+  letter-spacing: -0.055em;
+  white-space: nowrap;
+  transition: opacity 160ms ease, transform 160ms var(--ease-out);
+}
+.lettermark:active {
+  transform: scale(0.97);
+}
+@media (hover: hover) and (pointer: fine) {
+  .lettermark:hover {
+    opacity: 0.65;
+  }
 }
 .lettermark-1 {
   font:
-    italic 30px/1 Georgia,
+    italic 600 clamp(19px, 1.65vw, 24px)/1 Georgia,
     serif;
-  letter-spacing: -0.09em;
+  letter-spacing: -0.05em;
 }
 .lettermark-2 {
   font-weight: 850;
@@ -325,15 +341,16 @@
 .lettermark-3 {
   text-transform: uppercase;
   font-weight: 900;
-  letter-spacing: -0.09em;
+  letter-spacing: -0.07em;
 }
 .lettermark-4 {
   font:
-    700 30px/1 Georgia,
+    700 clamp(19px, 1.65vw, 24px)/1 Georgia,
     serif;
+  letter-spacing: -0.03em;
 }
 .lettermark-5 {
-  letter-spacing: 0.02em;
+  letter-spacing: -0.01em;
   font-weight: 500;
 }
 .reel-section {
@@ -370,7 +387,7 @@
 }
 .intro.wrap {
   width: min(var(--measure), 90%);
-  padding-block: clamp(100px, 13vw, 260px) 68px;
+  padding-block: clamp(72px, 8vw, 140px) clamp(44px, 5vw, 68px);
 }
 .intro h2 {
   max-width: 19ch;
@@ -438,6 +455,10 @@
   padding: 6px 12px;
   font-size: 13px;
   background: white;
+  transition: transform 160ms var(--ease-out), background-color 160ms ease, color 160ms ease;
+}
+.step-choices button:active {
+  transform: scale(0.96);
 }
 .step-choices [aria-pressed='true'] {
   background: var(--ink);
@@ -457,11 +478,7 @@
   top: var(--y);
   left: var(--x);
   transform: rotate(var(--angle, 0deg));
-  transition:
-    top 0.5s var(--shell-ease),
-    left 0.5s var(--shell-ease),
-    transform 0.5s var(--shell-ease),
-    width 0.5s var(--shell-ease);
+  will-change: transform;
 }
 .step-poster img:nth-child(1) {
   --x: 10%;
@@ -671,37 +688,13 @@
   }
 }
 @media (min-width: 851px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {
-  .workflow-story {
-    height: 215vh;
-  }
   .workflow-pin {
-    position: sticky;
-    top: 0;
     min-height: 100vh;
     display: grid;
     align-items: center;
   }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .hero h1 em {
-    animation: type-pulse 7s ease-in-out 1;
-  }
-  .hero h1 span:nth-child(2) em {
-    animation-delay: 0.12s;
-  }
-  @keyframes type-pulse {
-    0%,
-    33%,
-    65%,
-    100% {
-      transform: none;
-    }
-    44%,
-    53% {
-      transform: rotate(-3deg) skewX(-7deg);
-      font-weight: 900;
-    }
-  }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .detail-pair > a:hover .film-word {
     transform: skew(-6deg);
   }

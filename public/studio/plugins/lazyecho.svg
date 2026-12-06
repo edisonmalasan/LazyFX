@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" role="img" aria-label="LazyEcho plugin mark">
+  <rect width="320" height="320" fill="#783fed"/>
+  <g data-depth="back">
+    <path d="M58 214 L106 86 L192 86 L144 214 Z" fill="#5222b8" opacity="0.72"/>
+    <path d="M90 226 L138 98 L224 98 L176 226 Z" fill="#a781ff" opacity="0.82"/>
+  </g>
+  <g data-depth="front">
+    <path d="M122 238 L170 110 L256 110 L208 238 Z" fill="#dad0ff"/>
+    <path d="M154 248 L202 120 L274 120 L226 248 Z" fill="#ffffff"/>
+    <circle cx="218" cy="156" r="11" fill="#19171c"/>
+  </g>
+</svg>

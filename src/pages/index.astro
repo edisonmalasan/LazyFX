@@ -1,20 +1,14 @@
 ---
-import StudioNavigation from '../components/studio/StudioNavigation.astro';
 import FeatureStory from '../components/studio/FeatureStory.astro';
+import PluginEcosystemGallery from '../components/studio/PluginEcosystemGallery.astro';
 import ProductManager from '../components/studio/ProductManager.astro';
+import StudioNavigation from '../components/studio/StudioNavigation.astro';
+import { LAZYFX_PLUGINS } from '../data/plugins';
 import { DIALOGS, FOOTER_CONTENT } from '../data/storefront';
 import '../styles/studio.css';
 import '../styles/presentation.css';
+
 const reel = ['Fold', 'Index', 'Phase', 'Relay', 'Echo', 'Field'];
-const marks = ['Phase', 'Index', 'Relay', 'Fold', 'Echo', 'Field'];
-const grounds = [
-  '#a9dbff',
-  '#f4ff70',
-  '#dad0ff',
-  '#28252b',
-  '#783fed',
-  '#f5f2eb',
-];
 ---
 
 <!doctype html>
@@ -24,7 +18,7 @@ const grounds = [
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta
       name="description"
-      content="Explore LazyGrid, an independent motion design tool for After Effects, in a live browser workspace."
+      content="Explore LazyFX motion design plugins and the interactive Product Manager for Adobe After Effects."
     />
     <link rel="icon" href="/studio/mark-ink.svg" />
     <title>LazyFX — Tools for motion designers</title>
@@ -36,7 +30,7 @@ const grounds = [
     <StudioNavigation />
     <main id="main">
       <section class="hero">
-        <a class="chip" href="#product">
+        <a class="chip" href="#ecosystem">
           <strong>LazyGrid:</strong> A layout panel for After Effects{' '}
           <b>Learn more</b>
         </a>
@@ -53,114 +47,51 @@ const grounds = [
         </a>
         <div class="hero-studies">
           <p>
-            <strong>Six original studies</strong> to explore in the live
-            workspace.
+            <strong>Six plugin identities</strong> built on one kinetic system.
           </p>
           <div class="study-marks">
             <div class="marks-track">
               <div class="marks-group">
-                {marks.map((name, i) => (
-                  <a href={'#study-' + name} class={'lettermark lettermark-' + i}>{name}</a>
+                {LAZYFX_PLUGINS.map((plugin, i) => (
+                  <a
+                    href={'#plugin-' + plugin.id}
+                    class={'lettermark lettermark-' + i}
+                  >
+                    {plugin.name}
+                  </a>
                 ))}
               </div>
               <div class="marks-repeat" aria-hidden="true">
-                {marks.map((name, i) => (
-                  <a tabindex="-1" href={'#study-' + name} class={'lettermark lettermark-' + i}>{name}</a>
+                {LAZYFX_PLUGINS.map((plugin, i) => (
+                  <a
+                    tabindex="-1"
+                    href={'#plugin-' + plugin.id}
+                    class={'lettermark lettermark-' + i}
+                  >
+                    {plugin.name}
+                  </a>
                 ))}
               </div>
             </div>
           </div>
         </div>
       </section>
-      <section class="reel-section" aria-label="Original LazyFX form studies">
-        <div class="reel">
-          {reel.map((form, i) => (
-            <a href={'#study-' + form} aria-label={'View ' + form + ' study'}>
-              <svg
-                viewBox="0 0 300 300"
-                aria-hidden="true"
-                style={
-                  'background:' + grounds[i] + ';--delay:' + -i * 1.3 + 's'
-                }
-              >
-                <g class="sculpture">
-                  <use
-                    href={'/studio/' + form.toLowerCase() + '.svg#sculpture'}
-                  />
-                </g>
-                <use href={'/studio/' + form.toLowerCase() + '.svg#caption'} />
-              </svg>
-              <span class="reel-credit">
-                <img src="/studio/mark-white.svg" alt="" />
-                {form} study
-              </span>
-            </a>
-          ))}
-        </div>
-        <div class="reel-meta wrap">
-          <span>
-            LazyFX <i>/</i> Form studies
-          </span>
-          <button id="reel-motion">Pause motion Ⅱ</button>
-          <span>
-            Series 01 <i>·</i> Six layers
-          </span>
-        </div>
-      </section>
+
+      <PluginEcosystemGallery />
+
       <section id="product" class="intro wrap">
         <h2>
-          {'LazyGrid brings your layers together. Arrange a selection, change the spacing, and reflow the composition while the motion stays yours.'
-            .split(' ')
-            .map((word) => (
-              <>
-                <span class="read-word">{word}</span>{' '}
-              </>
-            ))}
+          LazyGrid brings your layers together. Arrange a selection, change the
+          spacing, and reflow the composition while the motion stays yours.
         </h2>
       </section>
-      <div class="story">
-        <div class="pin">
-          <div class="editor-frame">
-            <ProductManager />
-          </div>
-          <svg class="gallery-flight" aria-hidden="true">
-            {Array.from({ length: 6 }, (_, i) => (
-              <g>
-                <use href={'#study-image-' + i} />
-              </g>
-            ))}
-          </svg>
-          <div class="live-proof wrap">
-            <div class="proof-sheet">
-              <svg
-                viewBox="0 0 600 388"
-                role="img"
-                aria-label="Your current composition"
-              >
-                <use href="#live-art" />
-              </svg>
-              <div>
-                <strong>Form studies</strong>
-                <span>LazyFX Editions / 01</span>
-              </div>
-            </div>
-            <div class="proof-copy">
-              <span class="tag">Live output</span>
-              <h3>
-                Your arrangement,
-                <br />
-                in print.
-              </h3>
-              <p>
-                This study follows the layer positions and spacing you set in
-                the workspace.
-              </p>
-              <a href="#workspace">Open Product Manager ↗</a>
-            </div>
-          </div>
-        </div>
-      </div>
+
+      <section class="pm-stage" aria-label="Interactive Product Manager showcase">
+        <ProductManager />
+      </section>
+
       <FeatureStory />
+
       <section id="studies" class="studies wrap">
         <div class="section-title">
           <div>
@@ -199,6 +130,7 @@ const grounds = [
           ))}
         </div>
       </section>
+
       <section class="product-card">
         <div>
           <h2>Try LazyGrid today.</h2>
@@ -214,8 +146,8 @@ const grounds = [
             <a href="#workspace">Interactive demo</a>
           </div>
           <div>
-            <h3>Studies</h3>
-            <a href="#studies">Layer collection</a>
+            <h3>Ecosystem</h3>
+            <a href="#ecosystem">Plugin suite</a>
             <a href="#process">Workflow</a>
           </div>
           <div>
@@ -226,6 +158,7 @@ const grounds = [
         </div>
       </section>
     </main>
+
     <footer class="footer">
       <div class="wrap">
         <div class="footer-top">
@@ -263,6 +196,7 @@ const grounds = [
         </div>
       </div>
     </footer>
+
     {DIALOGS.map((d) => (
       <dialog id={d.id} aria-labelledby={d.titleId}>
         <form method="dialog">
@@ -274,18 +208,21 @@ const grounds = [
         ))}
       </dialog>
     ))}
+
     <dialog id="navigation" aria-label="Navigation">
       <img class="drawer-brand" src="/studio/wordmark-ink.svg" alt="LazyFX" />
       <form method="dialog">
         <button aria-label="Close navigation">×</button>
       </form>
       <nav>
-        <a href="#product">Product</a>
+        <a href="#ecosystem">Plugin suite</a>
+        <a href="#workspace">Product Manager</a>
         <a href="#process">Workflow</a>
         <a href="#studies">Form studies</a>
         <button data-dialog="support-dialog">Support</button>
       </nav>
     </dialog>
+
     <script>
       import '../scripts/studio';
     </script>

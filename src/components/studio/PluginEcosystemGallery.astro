@@ -1,0 +1,119 @@
+---
+import { LAZYFX_PLUGINS, type PluginIdentity } from '../../data/plugins';
+import '../../styles/plugin-gallery.css';
+
+interface Props {
+  plugins?: readonly PluginIdentity[];
+  heading?: string;
+  eyebrow?: string;
+  ctaLabel?: string;
+  ctaHref?: string;
+}
+
+const {
+  plugins = LAZYFX_PLUGINS,
+  heading = 'Six plugins. One motion language.',
+  eyebrow = 'LazyFX Ecosystem',
+  ctaLabel = 'Open Product Manager ↓',
+  ctaHref = '#workspace',
+} = Astro.props;
+---
+
+<section
+  id="ecosystem"
+  class="pg-section"
+  data-plugin-gallery
+  aria-label="LazyFX plugin ecosystem gallery"
+>
+  <div class="pg-pin">
+    <div class="pg-backdrop" aria-hidden="true"></div>
+
+    <div class="pg-frame-shell" aria-hidden="true">
+      <div class="pg-frame-bar">
+        <span class="pg-frame-brand">
+          <img src="/studio/mark-ink.svg" alt="" />
+          LazyFX Suite
+        </span>
+        <span class="pg-frame-meta">06 Plugin Identities · After Effects</span>
+      </div>
+    </div>
+
+    <div class="pg-header">
+      <span class="pg-eyebrow">{eyebrow}</span>
+      <h2>{heading}</h2>
+      <p>
+        Each tool carries its own geometric mark while sharing LazyFX’s kinetic
+        grid and timing language.
+      </p>
+    </div>
+
+    <div class="pg-viewport">
+      <div class="pg-track" role="list">
+        {plugins.map((plugin, i) => (
+          <article
+            id={'plugin-' + plugin.id}
+            class="pg-card"
+            role="listitem"
+            data-index={i}
+            data-plugin-id={plugin.id}
+            data-demo-tool={plugin.demoTool ?? ''}
+          >
+            <div
+              class="pg-art-frame"
+              style={`background:${plugin.ground};color:${plugin.ink}`}
+            >
+              <img
+                src={plugin.emblem}
+                alt={plugin.name + ' plugin logo'}
+                width="320"
+                height="320"
+                class="pg-emblem"
+                loading={i < 3 ? 'eager' : 'lazy'}
+              />
+              <span class="pg-badge">{plugin.status}</span>
+            </div>
+            <div class="pg-card-meta">
+              <div class="pg-card-head">
+                <h3>{plugin.name}</h3>
+                <span class="pg-category">{plugin.category}</span>
+              </div>
+              <p>{plugin.tagline}</p>
+              {plugin.demoTool ? (
+                <a
+                  href={ctaHref}
+                  class="pg-card-link"
+                  data-launch-plugin={plugin.demoTool}
+                >
+                  Try in Product Manager ↗
+                </a>
+              ) : (
+                <span class="pg-card-soon">In design exploration</span>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+
+    <div class="pg-footer">
+      <div class="pg-mobile-controls">
+        <button type="button" class="pg-arrow" data-pg-prev aria-label="Previous plugin">
+          ←
+        </button>
+        <button type="button" class="pg-arrow" data-pg-next aria-label="Next plugin">
+          →
+        </button>
+      </div>
+      <div class="pg-progress-wrap" aria-hidden="true">
+        <span class="pg-progress-bar"></span>
+      </div>
+      <a href={ctaHref} class="pg-cta">
+        {ctaLabel}
+      </a>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../../scripts/pluginGallery';
+</script>
