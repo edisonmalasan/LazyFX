@@ -1,187 +1,79 @@
 import { FOOTER_CONTENT } from '../data/storefront';
+import {
+  EASE,
+  Flip,
+  ScrollToPlugin,
+  ScrollTrigger,
+  SplitText,
+  gsap,
+  initGsap,
+} from './gsapConfig';
+
+initGsap();
 
 function byId<T extends HTMLElement>(id: string) {
   const el = document.getElementById(id);
   if (!el) throw new Error('Missing studio control: ' + id);
   return el as T;
 }
-const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n));
+
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-const pieces = Array.from(document.querySelectorAll<SVGGElement>('.piece'));
-const rail = document.querySelector<HTMLElement>('.study-rail')!;
-const prev = byId<HTMLButtonElement>('previous'),
-  next = byId<HTMLButtonElement>('next');
-function railState() {
-  prev.disabled = rail.scrollLeft <= 2;
-  next.disabled = rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 2;
-}
-for (const [button, dir] of [
-  [prev, -1],
-  [next, 1],
-] as const)
-  button.onclick = () => {
-    const step =
-      rail.children[1].getBoundingClientRect().left -
-      rail.children[0].getBoundingClientRect().left;
-    rail.scrollBy({
-      left: dir * step,
-      behavior: reduce.matches ? 'instant' : 'smooth',
-    });
+
+// 1. Source study horizontal rail controls
+const rail = document.querySelector<HTMLElement>('.study-rail');
+const prev = document.getElementById('previous') as HTMLButtonElement | null;
+const next = document.getElementById('next') as HTMLButtonElement | null;
+
+if (rail && prev && next) {
+  const railState = () => {
+    prev.disabled = rail.scrollLeft <= 2;
+    next.disabled = rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 2;
   };
-rail.addEventListener('scroll', railState, { passive: true });
-new ResizeObserver(railState).observe(rail);
-document.querySelectorAll<HTMLElement>('[data-dialog]').forEach(
-  (btn) =>
-    (btn.onclick = () => {
-      btn.closest('dialog')?.close();
-      byId<HTMLDialogElement>(btn.dataset.dialog!).showModal();
-    }),
+  for (const [button, dir] of [
+    [prev, -1],
+    [next, 1],
+  ] as const) {
+    button.onclick = () => {
+      const step =
+        rail.children[1].getBoundingClientRect().left -
+        rail.children[0].getBoundingClientRect().left;
+      rail.scrollBy({
+        left: dir * step,
+        behavior: reduce.matches ? 'instant' : 'smooth',
+      });
+    };
+  }
+  rail.addEventListener('scroll', railState, { passive: true });
+  new ResizeObserver(railState).observe(rail);
+  railState();
+}
+
+// 2. Native dialogs & newsletter preview
+document.querySelectorAll<HTMLElement>('[data-dialog]').forEach((btn) => {
+  btn.onclick = () => {
+    btn.closest('dialog')?.close();
+    byId<HTMLDialogElement>(btn.dataset.dialog!).showModal();
+  };
+});
+
+document.querySelectorAll('#navigation a').forEach((a) =>
+  a.addEventListener('click', () => {
+    byId<HTMLDialogElement>('navigation').close();
+  }),
 );
-document
-  .querySelectorAll('#navigation a')
-  .forEach((a) =>
-    a.addEventListener('click', () =>
-      byId<HTMLDialogElement>('navigation').close(),
-    ),
-  );
+
 byId<HTMLFormElement>('signup').onsubmit = (e) => {
   e.preventDefault();
   byId<HTMLInputElement>('email').value = '';
   byId('signup-note').textContent = FOOTER_CONTENT.signupCompleteNote;
 };
 
-const reel = document.querySelector<HTMLElement>('.reel-section')!;
-const reelMotion = byId<HTMLButtonElement>('reel-motion');
-function setReelMotion(on: boolean) {
-  reel.dataset.motion = on ? 'on' : 'off';
-  reelMotion.textContent = on ? 'Pause motion Ⅱ' : 'Play motion ▷';
-}
-setReelMotion(!reduce.matches);
-reduce.addEventListener('change', () => setReelMotion(!reduce.matches));
-reelMotion.onclick = () => setReelMotion(reel.dataset.motion !== 'on');
-// The preview and its output share one coordinate system as the viewer scrolls in.
-const story = document.querySelector<HTMLElement>('.story')!;
-const scene = document.querySelector<HTMLElement>('.editor-frame')!;
-const wideMotion = matchMedia(
-  '(min-width:850px) and (min-height:600px) and (prefers-reduced-motion:no-preference)',
-);
-const proof = document.querySelector<HTMLElement>('.live-proof')!;
-const composition = document.querySelector<SVGSVGElement>('#composition')!;
-const sheet = document.querySelector<SVGSVGElement>('.proof-sheet svg')!;
-const flight = document.querySelector<SVGSVGElement>('.gallery-flight')!;
-const flightLayers = Array.from(flight.querySelectorAll('g'));
-let queued = false;
-function updateScene() {
-  queued = false;
-  if (!reduce.matches) {
-    const reelBounds = reel.getBoundingClientRect();
-    const slide = clamp(
-      (innerHeight - reelBounds.top) / (innerHeight + reelBounds.height),
-      0,
-      1,
-    );
-    reel.style.setProperty('--reel-offset', 3 - 6 * slide + 'vw');
-    const rise = clamp(
-      (innerHeight - proof.getBoundingClientRect().top) / (innerHeight * 0.65),
-      0,
-      1,
-    );
-    proof.style.setProperty('--sheet-y', (1 - rise) * 15 + 'px');
-    proof.style.setProperty('--sheet-angle', -6 + 4 * rise + 'deg');
-  }
-  if (!wideMotion.matches) {
-    scene.style.removeProperty('--zoom');
-    scene.inert = false;
-    proof.inert = false;
-    return;
-  }
-  const travel = Math.max(1, story.offsetHeight - innerHeight);
-  const progress = clamp(-story.getBoundingClientRect().top / travel, 0, 1);
-  const ease = (value: number) => {
-    const t = clamp(value, 0, 1);
-    return t * t * (3 - 2 * t);
-  };
-  const zoom = ease((progress - 0.1) / 0.23);
-  const enter = ease((progress - 0.29) / 0.06);
-  const expand = ease((progress - 0.34) / 0.18);
-  const pan = ease((progress - 0.51) / 0.22);
-  const settle = ease((progress - 0.74) / 0.2);
-  story.style.setProperty('--gallery-surface', String(expand * (1 - settle)));
-  scene.style.setProperty('--zoom', String(1 + zoom * 1.55));
-  scene.style.setProperty(
-    '--editor-opacity',
-    String(1 - ease((progress - 0.34) / 0.09)),
-  );
-  scene.inert = progress >= 0.43;
-  proof.inert = progress < 0.94;
-  proof.toggleAttribute('data-ready', !proof.inert);
-  proof.style.setProperty(
-    '--proof-opacity',
-    String(ease((progress - 0.94) / 0.04)),
-  );
-  proof.style.setProperty('--caption-opacity', String(settle));
-  flight.style.opacity = String(enter * (1 - ease((progress - 0.94) / 0.04)));
-  if (progress <= 0.29 || progress >= 0.98) return;
-  const frame = flight.getBoundingClientRect();
-  const viewer = composition.getScreenCTM();
-  const print = sheet.getScreenCTM();
-  if (!viewer || !print) return;
-  if (!viewer.a) return;
-  const fromViewer = viewer.inverse();
-  const size = Math.min(frame.width * 0.28, frame.height * 0.57);
-  const lerp = (start: number, end: number, amount: number) =>
-    start + (end - start) * amount;
-  const positions = pieces.map((piece, i) => {
-    const start = piece.getScreenCTM()!;
-    const end = print.multiply(fromViewer.multiply(start));
-    const x =
-      frame.width / 2 -
-      size / 2 +
-      (i - 1 - pan * 2.5) * (size + frame.width * 0.09);
-    const y = (frame.height - size) / 2;
-    return {
-      x: lerp(
-        lerp(start.e - frame.left, x, expand),
-        end.e - frame.left,
-        settle,
-      ),
-      y: lerp(lerp(start.f - frame.top, y, expand), end.f - frame.top, settle),
-      scale: lerp(lerp(start.a, size / 128, expand), end.a, settle),
-    };
-  });
-  positions.forEach(({ x, y, scale }, i) =>
-    flightLayers[i].setAttribute(
-      'transform',
-      'translate(' + x + ' ' + y + ') scale(' + scale + ')',
-    ),
-  );
-}
-function queueScene() {
-  if (!queued) {
-    queued = true;
-    requestAnimationFrame(updateScene);
-  }
-}
-window.addEventListener('scroll', queueScene, { passive: true });
-window.addEventListener('resize', queueScene);
-wideMotion.addEventListener('change', queueScene);
-updateScene();
-
-for (const link of document.querySelectorAll<HTMLAnchorElement>(
-  'a[href="#workspace"]',
-)) {
-  link.addEventListener('click', (event) => {
-    if (!wideMotion.matches) return;
-    event.preventDefault();
-    window.scrollTo(0, story.getBoundingClientRect().top + window.scrollY);
-    updateScene();
-    (document.querySelector<HTMLButtonElement>('#pm-demo:not([hidden]) #pm-exit') ?? document.querySelector<HTMLButtonElement>('.pm-bar [aria-pressed="true"]')!).focus({ preventScroll: true });
-  });
-}
+// 3. Desktop Product Mega Menu (CSS transitions + keyboard accessibility)
 const mast = byId('mast');
 const productTrigger = byId<HTMLButtonElement>('product-trigger');
 const productMenu = byId('product-menu');
 const desktopNav = matchMedia('(min-width:1051px)');
+
 function showProductMenu(open: boolean) {
   const visible =
     open && desktopNav.matches && !mast.classList.contains('compact');
@@ -189,6 +81,7 @@ function showProductMenu(open: boolean) {
   productMenu.inert = !visible;
   mast.classList.toggle('expanded', visible);
 }
+
 productTrigger.addEventListener('pointerenter', (e) => {
   if (e.pointerType === 'mouse') showProductMenu(true);
 });
@@ -216,62 +109,6 @@ document.addEventListener('keydown', (e) => {
 });
 desktopNav.addEventListener('change', () => showProductMenu(false));
 
-const workflow = document.querySelector<HTMLElement>('.workflow-story')!;
-const stage = document.querySelector<HTMLElement>('.workflow-stage')!;
-const choices = Array.from(
-  stage.querySelectorAll<HTMLButtonElement>('[data-step-choice]'),
-);
-const descriptions = stage.querySelectorAll<HTMLElement>('.step-text');
-function showStep(index: number) {
-  if (stage.dataset.step === String(index)) return;
-  stage.dataset.step = String(index);
-  choices.forEach((choice, i) =>
-    choice.setAttribute('aria-pressed', String(index === i)),
-  );
-  descriptions.forEach((description, i) => (description.hidden = i !== index));
-}
-const introHeading = document.querySelector<HTMLElement>('.intro h2')!;
-const readWords = Array.from(
-  introHeading.querySelectorAll<HTMLElement>('.read-word'),
-);
-function syncPresentation() {
-  const visible = reduce.matches
-    ? 1
-    : clamp(
-        (innerHeight * 0.92 - introHeading.getBoundingClientRect().top) /
-          (innerHeight * 0.42),
-        0,
-        1,
-      );
-  readWords.forEach((word, i) =>
-    word.classList.toggle('waiting', i > visible * readWords.length),
-  );
-  const compact = window.scrollY > 150;
-  mast.classList.toggle('compact', compact);
-  if (compact && !productMenu.inert) showProductMenu(false);
-  const span = workflow.offsetHeight - innerHeight;
-  if (span > 0 && wideMotion.matches) {
-    const progress = clamp(-workflow.getBoundingClientRect().top / span, 0, 1);
-    showStep(Math.min(2, Math.floor(progress * 3)));
-  }
-}
-choices.forEach((choice, i) =>
-  choice.addEventListener('click', () => {
-    const span = workflow.offsetHeight - innerHeight;
-    if (span > 0 && wideMotion.matches)
-      window.scrollTo(
-        0,
-        workflow.getBoundingClientRect().top +
-          scrollY +
-          span * ((i + 0.45) / 3),
-      );
-    showStep(i);
-  }),
-);
-window.addEventListener('scroll', syncPresentation, { passive: true });
-window.addEventListener('resize', syncPresentation);
-syncPresentation();
-
 productTrigger.addEventListener('keydown', (event) => {
   if (event.key === 'Tab' && !event.shiftKey && !productMenu.inert) {
     event.preventDefault();
@@ -291,3 +128,251 @@ productMenu.addEventListener('keydown', (event) => {
     productTrigger.focus({ preventScroll: true });
   }
 });
+
+// 4. Compact masthead scroll trigger (replaces raw scroll listener)
+ScrollTrigger.create({
+  start: 150,
+  end: 'max',
+  onUpdate: (self) => {
+    const compact = self.scroll() > 150;
+    mast.classList.toggle('compact', compact);
+    if (compact && !productMenu.inert) showProductMenu(false);
+  },
+});
+
+// 5. Smooth anchor jump to Product Manager (#workspace)
+for (const link of document.querySelectorAll<HTMLAnchorElement>(
+  'a[href="#workspace"]',
+)) {
+  link.addEventListener('click', (event) => {
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
+      return;
+    }
+    const target = document.getElementById('workspace');
+    if (!target) return;
+    event.preventDefault();
+    const launchTool = link.dataset.launchPlugin;
+    if (launchTool) {
+      window.dispatchEvent(
+        new CustomEvent('lazyfx:select-tool', {
+          detail: { tool: launchTool },
+        }),
+      );
+    }
+    const focusManager = () => {
+      const destination = launchTool
+        ? document.querySelector<HTMLElement>(
+            `#workspace .pm-card[data-tool="${launchTool}"]:not([hidden])`,
+          )
+        : null;
+      const focusTarget =
+        destination ??
+        document.querySelector<HTMLButtonElement>(
+          '#pm-demo:not([hidden]) #pm-exit',
+        ) ??
+        document.querySelector<HTMLButtonElement>(
+          '.pm-bar [aria-pressed="true"]',
+        );
+      if (!focusTarget) return;
+      const rect = focusTarget.getBoundingClientRect();
+      const outOfView = rect.top < 72 || rect.bottom > window.innerHeight;
+      focusTarget.focus({ preventScroll: !outOfView });
+    };
+    if (reduce.matches) {
+      target.scrollIntoView({ behavior: 'instant', block: 'start' });
+      focusManager();
+    } else {
+      gsap.killTweensOf(window);
+      gsap.to(window, {
+        duration: 0.7,
+        ease: EASE.inOut,
+        scrollTo: { y: target, offsetY: 72 },
+        onComplete: focusManager,
+      });
+    }
+  });
+}
+
+// 6. Hero entrance + Scroll-reading statement (SplitText + ScrollTrigger)
+const heroHeading = document.querySelector<HTMLElement>('.hero h1');
+const heroChip = document.querySelector<HTMLElement>('.hero .chip');
+const heroPrimary = document.querySelector<HTMLElement>('.hero .primary');
+const introHeading = document.querySelector<HTMLElement>('.intro h2');
+
+const mm = gsap.matchMedia();
+
+mm.add('(prefers-reduced-motion: no-preference)', () => {
+  // Hero masked line reveal (runs once, never blocks interaction)
+  let heroSplit: SplitText | undefined;
+  if (heroHeading) {
+    heroSplit = SplitText.create(heroHeading, {
+      type: 'lines',
+      mask: 'lines',
+      autoSplit: true,
+      aria: 'auto',
+      onSplit(self) {
+        return gsap.from(self.lines, {
+          yPercent: 105,
+          opacity: 0,
+          duration: 0.68,
+          stagger: 0.08,
+          ease: EASE.out,
+          clearProps: 'transform,opacity',
+        });
+      },
+    });
+  }
+  if (heroChip && heroPrimary) {
+    gsap.from([heroChip, heroPrimary], {
+      y: 12,
+      opacity: 0,
+      duration: 0.5,
+      stagger: 0.1,
+      delay: 0.12,
+      ease: EASE.out,
+      clearProps: 'transform,opacity',
+    });
+  }
+
+  // Scroll-scrubbed reading highlight on .intro h2
+  let introSplit: SplitText | undefined;
+  if (introHeading) {
+    introSplit = SplitText.create(introHeading, {
+      type: 'words',
+      autoSplit: true,
+      aria: 'auto',
+      onSplit(self) {
+        gsap.set(self.words, { color: '#aaa8af' });
+        return gsap.to(self.words, {
+          color: '#19171c',
+          stagger: 0.06,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: introHeading,
+            start: 'top 84%',
+            end: 'bottom 44%',
+            scrub: 0.35,
+            invalidateOnRefresh: true,
+          },
+        });
+      },
+    });
+  }
+
+  return () => {
+    heroSplit?.revert();
+    introSplit?.revert();
+  };
+});
+
+// 7. Workflow Story (FeatureStory.astro): GSAP Flip + ScrollTrigger
+const workflow = document.querySelector<HTMLElement>('.workflow-story');
+const workflowPin = document.querySelector<HTMLElement>('.workflow-pin');
+const stage = document.querySelector<HTMLElement>('.workflow-stage');
+
+if (workflow && workflowPin && stage) {
+  const choices = Array.from(
+    stage.querySelectorAll<HTMLButtonElement>('[data-step-choice]'),
+  );
+  const descriptions = Array.from(
+    stage.querySelectorAll<HTMLElement>('.step-text'),
+  );
+  const stepImgs = Array.from(
+    stage.querySelectorAll<HTMLImageElement>('.step-poster img'),
+  );
+
+  let workflowTrigger: ScrollTrigger | null = null;
+
+  const showStep = (index: number, animate = true) => {
+    if (stage.dataset.step === String(index)) return;
+
+    const shouldAnimate = animate && !reduce.matches;
+    const state = shouldAnimate ? Flip.getState(stepImgs) : null;
+
+    stage.dataset.step = String(index);
+    choices.forEach((choice, i) =>
+      choice.setAttribute('aria-pressed', String(index === i)),
+    );
+    descriptions.forEach((description, i) => (description.hidden = i !== index));
+
+    if (state) {
+      Flip.from(state, {
+        duration: 0.48,
+        ease: EASE.inOut,
+        stagger: 0.024,
+        scale: true,
+        overwrite: 'auto',
+        onComplete: () => {
+          gsap.set(stepImgs, { clearProps: 'transform' });
+        },
+      });
+      const activeDesc = descriptions[index];
+      if (activeDesc) {
+        gsap.fromTo(
+          activeDesc,
+          { opacity: 0, y: 8 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.22,
+            ease: EASE.out,
+            overwrite: 'auto',
+            clearProps: 'transform',
+          },
+        );
+      }
+    }
+  };
+
+  choices.forEach((choice, i) => {
+    choice.addEventListener('click', () => {
+      if (workflowTrigger && !reduce.matches) {
+        const targetScroll =
+          workflowTrigger.start +
+          (workflowTrigger.end - workflowTrigger.start) * ((i + 0.45) / 3);
+        gsap.to(window, {
+          duration: 0.55,
+          ease: EASE.inOut,
+          scrollTo: { y: targetScroll },
+        });
+      }
+      showStep(i, true);
+    });
+  });
+
+  mm.add(
+    '(min-width: 851px) and (min-height: 600px) and (prefers-reduced-motion: no-preference)',
+    () => {
+      workflowTrigger = ScrollTrigger.create({
+        trigger: workflow,
+        pin: workflowPin,
+        start: 'top top',
+        end: '+=115%',
+        anticipatePin: 1,
+        invalidateOnRefresh: true,
+        onUpdate: (self) => {
+          const idx = Math.min(2, Math.floor(self.progress * 3));
+          showStep(idx, true);
+        },
+      });
+      return () => {
+        workflowTrigger?.kill();
+        workflowTrigger = null;
+      };
+    },
+  );
+}
+
+// Refresh ScrollTrigger once custom fonts settle
+document.fonts?.ready.then(() => {
+  ScrollTrigger.refresh();
+});
+
+void ScrollToPlugin;

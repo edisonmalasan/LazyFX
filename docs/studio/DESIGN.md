@@ -5,14 +5,14 @@ This specification covers the approved LazyFX storefront at `/` (`/studio/` redi
 | Component | Implemented behavior |
 | --- | --- |
 | Masthead | Ink wordmark at left. Desktop links lead to the plugin, studies and support. Product opens an illustrated desktop mega menu. The compact action and circular menu stay within reach during scrolling. |
-| Opening | White canvas, centered two-line Inter Tight headline, compact product announcement, lilac primary action and six original source-layer previews. |
+| Opening | White canvas, centered two-line Inter Tight headline, compact product announcement, lilac primary action and six original plugin identity wordmarks (a static, natively scrollable rail at 650 px and below). |
 | Identity | Use the offset-frame L in small plugin contexts. Use the ink wordmark on light surfaces and white on dark surfaces. Minimum standalone mark size is 16 px. |
-| Product Manager | A light desktop shell with Discover, Library and Settings, a lavender featured-tool poster and a signed-in Studio profile. The native product dialog handles simulated purchases. Ownership and composition guides are saved in this browser. |
+| Product Manager | A light desktop shell with Discover, Library and Settings, a lavender featured-tool poster and a signed-in Studio profile. The native product dialog handles simulated purchases (settling or canceling in-flight transition effects on close or reduced-motion changes). Ownership and composition guides are saved in this browser. |
 | Plugin demo | A live SVG composition sits beside a dedicated plugin panel and stacks above it on phones. Select or swap artwork directly, or use the layer selector and move button. Exit Demo restores the originating view and focus. |
-| Print and gallery | The print renders the visitor’s arrangement. The source gallery exposes each original asset separately, with horizontal browsing and named controls. |
+| Galleries (print retired) | The earlier interactive print section was retired in the approved `/` layout. `PluginEcosystemGallery` showcases six original plugin identities in a pinned desktop horizontal pan (keeping focused card actions visible across pin, pan, and scroll, and moving keyboard focus to the selected Product Manager card on activation) or a non-pinned scroll-snap rail on narrow/reduced-motion viewports. The `Composition studies` section exposes each original form study asset separately, with horizontal browsing and named `Previous study` / `Next study` controls. |
 | Footer | Release information, support and an explicitly local signup preview. |
 
-See [motion specifications](MOTION.md), [comparison findings](REFERENCE-COMPARISON.md), and the [full usage guide](../STUDIO-ITERATION.md).
+See [motion specification](../../MOTION.md), [comparison findings](REFERENCE-COMPARISON.md), and the [full usage guide](../STUDIO-ITERATION.md).
 
 
 ## Review-route dimensions

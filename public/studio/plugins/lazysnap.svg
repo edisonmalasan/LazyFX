@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" role="img" aria-label="LazySnap plugin mark">
+  <rect width="320" height="320" fill="#f4ff70"/>
+  <g data-depth="back">
+    <line x1="160" y1="36" x2="160" y2="284" stroke="#19171c" stroke-width="4" stroke-dasharray="8 8" opacity="0.35"/>
+    <path d="M58 118 L92 160 L58 202" fill="none" stroke="#19171c" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M262 118 L228 160 L262 202" fill="none" stroke="#19171c" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g data-depth="front">
+    <rect x="122" y="122" width="76" height="76" rx="10" transform="rotate(45 160 160)" fill="#19171c"/>
+    <rect x="142" y="142" width="36" height="36" rx="5" transform="rotate(45 160 160)" fill="#f4ff70"/>
+    <circle cx="160" cy="64" r="9" fill="#783fed"/>
+    <circle cx="160" cy="256" r="9" fill="#783fed"/>
+  </g>
+</svg>
