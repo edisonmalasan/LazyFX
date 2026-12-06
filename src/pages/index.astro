@@ -50,18 +50,39 @@ const reel = ['Fold', 'Index', 'Phase', 'Relay', 'Echo', 'Field'];
           <p>
             <strong>Six plugin identities</strong> built on one kinetic system.
           </p>
-          <div class="study-marks">
-            <div class="marks-track">
-              <div class="marks-group">
-                {LAZYFX_PLUGINS.map((plugin, i) => (
-                  <a
-                    href={'#plugin-' + plugin.id}
-                    class={'lettermark lettermark-' + i}
-                  >
-                    {plugin.name}
-                  </a>
-                ))}
-              </div>
+        </div>
+        <div class="study-marks">
+          <div class="marks-track">
+            <div class="marks-group">
+              {LAZYFX_PLUGINS.map((plugin, i) => (
+                <a
+                  href={'#plugin-' + plugin.id}
+                  class={'lettermark lettermark-' + i}
+                >
+                  {plugin.name}
+                </a>
+              ))}
+              {LAZYFX_PLUGINS.map((plugin, i) => (
+                <a
+                  tabindex="-1"
+                  aria-hidden="true"
+                  href={'#plugin-' + plugin.id}
+                  class={'lettermark marks-extra lettermark-' + i}
+                >
+                  {plugin.name}
+                </a>
+              ))}
+            </div>
+            <div class="marks-repeat" aria-hidden="true">
+              {[...LAZYFX_PLUGINS, ...LAZYFX_PLUGINS].map((plugin, idx) => (
+                <a
+                  tabindex="-1"
+                  href={'#plugin-' + plugin.id}
+                  class={'lettermark lettermark-' + (idx % LAZYFX_PLUGINS.length)}
+                >
+                  {plugin.name}
+                </a>
+              ))}
             </div>
           </div>
         </div>

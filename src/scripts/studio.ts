@@ -702,7 +702,7 @@ mm.add('(prefers-reduced-motion: no-preference)', () => {
     gsap.set(marksTrack, { xPercent: 0 });
     marqueeTween = gsap.to(marksTrack, {
       xPercent: -50,
-      duration: 24,
+      duration: 44,
       ease: 'none',
       repeat: -1,
     });
