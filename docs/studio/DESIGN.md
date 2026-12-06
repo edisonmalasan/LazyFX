@@ -1,6 +1,6 @@
 # LazyFX Studio visual specification
 
-This specification covers the review route at `/studio/` on branch `design/motion-studio-review`. The approved storefront at `/` retains its own specification in the repository root.
+This specification covers the approved LazyFX storefront at `/` (`/studio/` redirects to `/`). The previous Neo-Brutalism storefront remains recoverable from commit `8ca7932`.
 
 | Component | Implemented behavior |
 | --- | --- |
