@@ -1,4 +1,6 @@
+<div class="mast-backdrop" id="mast-backdrop" aria-hidden="true"></div>
 <header class="mast" id="mast">
+  <div class="mast-bg" aria-hidden="true"></div>
   <div class="mast-bar">
     <a class="mast-logo" href="#main" aria-label="LazyFX home">
       <img src="/studio/wordmark-ink.svg" alt="LazyFX" />
@@ -19,69 +21,92 @@
       <button class="mast-help" data-dialog="support-dialog">
         Support
       </button>
-      <button class="mast-demo" data-dialog="release-dialog">
-        Release status
-      </button>
-      <a href="#workspace" class="mast-news">
-        Open manager
-      </a>
-      <button
-        type="button"
-        id="nav-trigger"
-        class="menu"
-        aria-label="Open navigation"
-        aria-expanded="false"
-        aria-controls="navigation"
-      >
-        <i></i>
-        <i></i>
-      </button>
+      <div class="mast-pills">
+        <button class="mast-demo" data-dialog="release-dialog">
+          Release status
+        </button>
+        <a href="#workspace" class="mast-news">
+          Open manager
+        </a>
+      </div>
+      <div class="mast-burger-wrap">
+        <button
+          type="button"
+          id="nav-trigger"
+          class="menu"
+          aria-label="Open navigation"
+          aria-expanded="false"
+          aria-controls="navigation"
+        >
+          <span class="menu-inner" aria-hidden="true">
+            <svg
+              width="16"
+              height="10"
+              viewBox="0 0 16 10"
+              fill="none"
+              aria-hidden="true"
+            >
+              <rect x="0" y="0" width="16" height="1.67" fill="currentColor" />
+              <rect x="0" y="4.17" width="16" height="1.67" fill="currentColor" />
+              <rect x="0" y="8.33" width="16" height="1.67" fill="currentColor" />
+            </svg>
+          </span>
+        </button>
+      </div>
     </div>
   </div>
   <div class="mega" id="product-menu" inert>
     <div class="mega-layout">
       <a class="mega-tile mega-a" href="#workspace">
-        <div class="tile-art">
-          <div class="stack-icon">
-            {Array.from({ length: 6 }, () => (
-              <i />
-            ))}
-          </div>
-        </div>
-        <strong>
-          Arrange layers
-          <br />
-          with LazyGrid
-        </strong>
-        <span>Open manager →</span>
+        <span class="mega-tile-inner">
+          <span class="tile-art">
+            <span class="stack-icon">
+              {Array.from({ length: 6 }, () => (
+                <i />
+              ))}
+            </span>
+          </span>
+          <strong>
+            Arrange layers
+            <br />
+            with LazyGrid
+          </strong>
+          <span class="mega-tile-cta">Open manager →</span>
+        </span>
       </a>
       <a class="mega-tile mega-b" href="#ecosystem">
-        <div class="tile-art">
-          <img src="/studio/plugins/lazyecho.svg" alt="" />
-        </div>
-        <strong>
-          Explore the
-          <br />
-          plugin suite
-        </strong>
-        <span>View ecosystem →</span>
+        <span class="mega-tile-inner">
+          <span class="tile-art">
+            <img src="/studio/plugins/lazyecho.svg" alt="" />
+          </span>
+          <strong>
+            Explore the
+            <br />
+            plugin suite
+          </strong>
+          <span class="mega-tile-cta">View ecosystem →</span>
+        </span>
       </a>
       <div class="mega-pair">
         <a class="mega-tile" href="#process">
-          <strong>
-            Shape your
-            <br />
-            workflow
-          </strong>
-          <span>See how →</span>
+          <span class="mega-tile-inner">
+            <strong>
+              Shape your
+              <br />
+              workflow
+            </strong>
+            <span class="mega-tile-cta">See how →</span>
+          </span>
         </a>
         <button class="mega-tile" data-dialog="release-dialog">
-          <strong>
-            LazyGrid for
-            <br />
-            After Effects
-          </strong>
-          <span>Product details →</span>
+          <span class="mega-tile-inner">
+            <strong>
+              LazyGrid for
+              <br />
+              After Effects
+            </strong>
+            <span class="mega-tile-cta">Product details →</span>
+          </span>
         </button>
       </div>
       <div class="mega-aside">

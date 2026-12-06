@@ -66,17 +66,25 @@ byId<HTMLFormElement>('signup').onsubmit = (e) => {
 
 // 3. Desktop Product Mega Menu (CSS transitions + keyboard accessibility)
 const mast = byId('mast');
+const mastBackdrop = byId('mast-backdrop');
 const productTrigger = byId<HTMLButtonElement>('product-trigger');
 const productMenu = byId('product-menu');
 
+let navDownAnchorY = Math.max(0, window.scrollY);
+
 function showProductMenu(open: boolean) {
   const visible =
-    open && desktopNav.matches && !mast.classList.contains('compact');
+    open && desktopNav.matches && !mast.classList.contains('is-minimized');
   productTrigger.setAttribute('aria-expanded', String(visible));
   productMenu.inert = !visible;
   mast.classList.toggle('expanded', visible);
+  mastBackdrop.classList.toggle('is-open', visible);
+  if (!visible) {
+    navDownAnchorY = Math.max(0, window.scrollY);
+  }
 }
 
+mastBackdrop.addEventListener('click', () => showProductMenu(false));
 productTrigger.addEventListener('pointerenter', (e) => {
   if (e.pointerType === 'mouse') showProductMenu(true);
 });
@@ -261,7 +269,15 @@ function closeCurtainMenu(afterClose?: () => void) {
   curtainTl.timeScale(1.22).reverse();
 }
 
-navTrigger.addEventListener('click', () => {
+navTrigger.addEventListener('click', (event) => {
+  if (desktopNav.matches) {
+    if (desktopNavState === 'minimized') {
+      navDownAnchorY = Math.max(0, window.scrollY);
+      navLastDir = 'none';
+      syncDesktopNav('sticky', event.detail === 0);
+    }
+    return;
+  }
   if (menuOpen) closeCurtainMenu();
   else openCurtainMenu();
 });
@@ -333,184 +349,130 @@ reduce.addEventListener('change', () => {
   if (!menuOpen) buildCurtainTimeline();
 });
 
-// 5. Navbar Hide & Compact Floating Actions Entry (ScrollTrigger + Flip + Timeline)
+// 5. Desktop 3-State Navbar & Mobile Sticky State Machine (Top / Minimized / Floating Sticky Pill)
 const mastLogo = mast.querySelector<HTMLElement>('.mast-logo')!;
-const mastLinkItems = Array.from(
-  mast.querySelectorAll<HTMLElement>('.mast-links > *'),
-);
+const mastLinksNav = mast.querySelector<HTMLElement>('.mast-links')!;
 const mastHelp = mast.querySelector<HTMLElement>('.mast-help')!;
-const mastRelease = mast.querySelector<HTMLElement>('.mast-actions .mast-demo')!;
-const mastManager = mast.querySelector<HTMLElement>('.mast-actions .mast-news')!;
-const hidingParts = [mastLogo, ...mastLinkItems, mastHelp];
-const floatingPills = [mastRelease, mastManager];
+const mastBurgerWrap = mast.querySelector<HTMLElement>('.mast-burger-wrap')!;
 
-let isCompactState = false;
-let navTransitionTl: gsap.core.Timeline | null = null;
+type DesktopNavState = 'top' | 'minimized' | 'sticky';
+let desktopNavState: DesktopNavState = 'top';
+let wasSticky = false;
+let navLastY = Math.max(0, window.scrollY);
+let navLastDir: 'none' | 'down' | 'up' = 'none';
+let navUpAnchorY = navLastY;
 
-function syncNavbarCompact(compact: boolean, immediate = false) {
-  if (compact === isCompactState && !immediate) return;
-  isCompactState = compact;
+function syncMobileNav(scrolled: boolean) {
+  desktopNavState = 'top';
+  wasSticky = false;
+  mast.classList.toggle('is-sticky', scrolled);
+  mast.classList.toggle('is-minimized', scrolled);
+  mast.classList.remove('show-bg', 'was-sticky');
+  mastLogo.inert = false;
+  mastLinksNav.inert = false;
+  mastHelp.inert = false;
+  mastBurgerWrap.inert = false;
+}
 
-  navTransitionTl?.kill();
-  gsap.killTweensOf([...hidingParts, ...floatingPills, navTrigger]);
+function syncDesktopNav(nextState: DesktopNavState, focusNav = false) {
+  if (!desktopNav.matches) return;
 
-  if (compact && !productMenu.inert) showProductMenu(false);
-  mast.classList.toggle('compact', compact);
-
-  const isDesktop = desktopNav.matches;
-
-  // Instant / reduced-motion path (no movement, clean opacity/visibility)
-  if (immediate || reduce.matches || !isDesktop) {
-    hidingParts.forEach((el) => {
-      gsap.set(el, {
-        clearProps: 'transform',
-        opacity: compact ? 0 : 1,
-        visibility: compact ? 'hidden' : 'visible',
-        pointerEvents: compact ? 'none' : '',
-      });
-    });
-    if (isDesktop) {
-      navTrigger.style.display = compact ? 'grid' : 'none';
-      gsap.set(navTrigger, {
-        clearProps: 'transform',
-        opacity: compact ? 1 : 0,
-      });
-    } else {
-      navTrigger.style.display = '';
-      gsap.set(navTrigger, { clearProps: 'transform,opacity' });
-    }
-    gsap.set(floatingPills, { clearProps: 'transform,opacity' });
-    return;
+  desktopNavState = nextState;
+  if (nextState === 'sticky') {
+    wasSticky = true;
+  } else if (nextState === 'top') {
+    wasSticky = false;
   }
 
-  if (compact) {
-    // 1. Navbar parts hide smoothly upward with crisp stagger
-    const tl = gsap.timeline();
-    tl.to(
-      hidingParts,
-      {
-        y: -14,
-        opacity: 0,
-        duration: 0.18,
-        stagger: 0.018,
-        ease: EASE.out,
-        overwrite: 'auto',
-        onComplete: () => {
-          hidingParts.forEach((el) => {
-            el.style.visibility = 'hidden';
-            el.style.pointerEvents = 'none';
-          });
-        },
-      },
-      0,
-    );
+  const isSticky = nextState !== 'top';
+  const isMinimized = nextState === 'minimized';
+  const showBg = nextState === 'sticky';
 
-    // 2. Flip Release status & Open manager smoothly leftward as Hamburger enters
-    tl.add(() => {
-      const state = Flip.getState(floatingPills);
-      navTrigger.style.display = 'grid';
-      Flip.from(state, {
-        duration: 0.26,
-        ease: EASE.out,
-        overwrite: 'auto',
-        onComplete: () => {
-          gsap.set(floatingPills, { clearProps: 'transform' });
-        },
-      });
-      gsap.fromTo(
-        floatingPills,
-        { y: -4 },
-        {
-          y: 0,
-          duration: 0.24,
-          stagger: 0.03,
-          ease: EASE.out,
-          overwrite: 'auto',
-          clearProps: 'transform',
-        },
-      );
-      gsap.fromTo(
-        navTrigger,
-        { opacity: 0, scale: 0.86, x: 14 },
-        {
-          opacity: 1,
-          scale: 1,
-          x: 0,
-          duration: 0.24,
-          delay: 0.04,
-          ease: EASE.out,
-          overwrite: 'auto',
-          clearProps: 'transform',
-        },
-      );
-    }, 0.06);
+  if (isMinimized && !productMenu.inert) showProductMenu(false);
 
-    navTransitionTl = tl;
-  } else {
-    // Restore full navbar smoothly when scrolling back to top
-    const tl = gsap.timeline();
-    tl.to(
-      navTrigger,
-      {
-        opacity: 0,
-        scale: 0.88,
-        x: 10,
-        duration: 0.15,
-        ease: EASE.out,
-        overwrite: 'auto',
-        onComplete: () => {
-          const state = Flip.getState(floatingPills);
-          navTrigger.style.display = 'none';
-          Flip.from(state, {
-            duration: 0.24,
-            ease: EASE.out,
-            overwrite: 'auto',
-            onComplete: () => {
-              gsap.set(floatingPills, { clearProps: 'transform' });
-            },
-          });
-        },
-      },
-      0,
-    );
+  mast.classList.toggle('is-sticky', isSticky);
+  mast.classList.toggle('is-minimized', isMinimized);
+  mast.classList.toggle('show-bg', showBg);
+  mast.classList.toggle('was-sticky', wasSticky);
 
-    tl.add(() => {
-      hidingParts.forEach((el) => {
-        el.style.visibility = 'visible';
-        el.style.pointerEvents = '';
-      });
-    }, 0.05);
+  mastLogo.inert = isMinimized;
+  mastLinksNav.inert = isMinimized;
+  mastHelp.inert = isMinimized;
+  mastBurgerWrap.inert = !isMinimized;
 
-    tl.fromTo(
-      hidingParts,
-      { y: -12, opacity: 0 },
-      {
-        y: 0,
-        opacity: 1,
-        duration: 0.22,
-        stagger: 0.02,
-        ease: EASE.out,
-        overwrite: 'auto',
-        clearProps: 'transform',
-      },
-      0.06,
-    );
-
-    navTransitionTl = tl;
+  if (focusNav && !isMinimized) {
+    productTrigger.focus({ preventScroll: true });
   }
 }
 
-syncNavbarCompact(window.scrollY > 150, true);
-desktopNav.addEventListener('change', () =>
-  syncNavbarCompact(window.scrollY > 150, true),
-);
+function handleNavScroll() {
+  const y = Math.max(0, window.scrollY);
+  if (!desktopNav.matches) {
+    syncMobileNav(y > 150);
+    navLastY = y;
+    return;
+  }
 
-ScrollTrigger.create({
-  start: 150,
-  end: 'max',
-  onEnter: () => syncNavbarCompact(true),
-  onLeaveBack: () => syncNavbarCompact(false),
+  if (y <= 150) {
+    navLastDir = 'none';
+    navDownAnchorY = y;
+    navUpAnchorY = y;
+    if (desktopNavState !== 'top') {
+      syncDesktopNav('top');
+    }
+    navLastY = y;
+    return;
+  }
+
+  const delta = y - navLastY;
+  if (delta > 0) {
+    if (navLastDir !== 'down') {
+      navLastDir = 'down';
+      navDownAnchorY = navLastY;
+    }
+    if (desktopNavState === 'top') {
+      syncDesktopNav('minimized');
+    } else if (
+      desktopNavState === 'sticky' &&
+      productMenu.inert &&
+      y - navDownAnchorY >= 10
+    ) {
+      syncDesktopNav('minimized');
+    }
+  } else if (delta < 0) {
+    if (navLastDir !== 'up') {
+      navLastDir = 'up';
+      navUpAnchorY = navLastY;
+    }
+    if (desktopNavState === 'minimized' && navUpAnchorY - y >= 6) {
+      syncDesktopNav('sticky');
+    }
+  } else if (desktopNavState === 'top') {
+    syncDesktopNav('minimized');
+  }
+
+  navLastY = y;
+}
+
+if (desktopNav.matches) {
+  syncDesktopNav(window.scrollY > 150 ? 'minimized' : 'top');
+} else {
+  syncMobileNav(window.scrollY > 150);
+}
+
+desktopNav.addEventListener('change', () => {
+  navLastDir = 'none';
+  navDownAnchorY = Math.max(0, window.scrollY);
+  navUpAnchorY = navDownAnchorY;
+  if (desktopNav.matches) {
+    if (menuOpen) closeCurtainMenu();
+    syncDesktopNav(window.scrollY > 150 ? 'minimized' : 'top');
+  } else {
+    syncMobileNav(window.scrollY > 150);
+  }
 });
+
+window.addEventListener('scroll', handleNavScroll, { passive: true });
 
 // 6. Smooth anchor jump to Product Manager (#workspace)
 for (const link of document.querySelectorAll<HTMLAnchorElement>(
@@ -691,12 +653,6 @@ mm.add('(prefers-reduced-motion: no-preference)', () => {
       });
     }
   };
-  const onMarqueeFocusIn = () => {
-    marqueeTween?.timeScale(0);
-  };
-  const onMarqueeFocusOut = () => {
-    marqueeTween?.timeScale(1);
-  };
 
   if (marksTrack && studyMarks) {
     gsap.set(marksTrack, { xPercent: 0 });
@@ -708,31 +664,34 @@ mm.add('(prefers-reduced-motion: no-preference)', () => {
     });
     studyMarks.addEventListener('pointerenter', onMarqueeEnter);
     studyMarks.addEventListener('pointerleave', onMarqueeLeave);
-    studyMarks.addEventListener('focusin', onMarqueeFocusIn);
-    studyMarks.addEventListener('focusout', onMarqueeFocusOut);
   }
 
-  // 7c. Scroll-scrubbed reading highlight on .intro h2
+  // 7c. Spotify-lyrics-style scroll-scrubbed reading highlight on .intro h2
   let introSplit: SplitText | undefined;
   if (introHeading) {
     introSplit = SplitText.create(introHeading, {
       type: 'words',
-      autoSplit: true,
       aria: 'auto',
       onSplit(self) {
-        gsap.set(self.words, { color: '#aaa8af' });
-        return gsap.to(self.words, {
-          color: '#19171c',
-          stagger: 0.06,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: introHeading,
-            start: 'top 84%',
-            end: 'bottom 44%',
-            scrub: 0.35,
-            invalidateOnRefresh: true,
+        gsap.set(self.words, { color: '#c6c4cc' });
+        return gsap.fromTo(
+          self.words,
+          { color: '#c6c4cc' },
+          {
+            color: '#19171c',
+            duration: 0.14,
+            stagger: 0.1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: introHeading,
+              start: 'top 78%',
+              end: 'bottom 36%',
+              scrub: 0.2,
+              invalidateOnRefresh: true,
+              refreshPriority: -1,
+            },
           },
-        });
+        );
       },
     });
   }
@@ -745,8 +704,6 @@ mm.add('(prefers-reduced-motion: no-preference)', () => {
     if (studyMarks) {
       studyMarks.removeEventListener('pointerenter', onMarqueeEnter);
       studyMarks.removeEventListener('pointerleave', onMarqueeLeave);
-      studyMarks.removeEventListener('focusin', onMarqueeFocusIn);
-      studyMarks.removeEventListener('focusout', onMarqueeFocusOut);
     }
   };
 });
@@ -836,6 +793,7 @@ if (workflow && workflowPin && stage) {
         end: '+=115%',
         anticipatePin: 1,
         invalidateOnRefresh: true,
+        refreshPriority: -2,
         onUpdate: (self) => {
           const idx = Math.min(2, Math.floor(self.progress * 3));
           showStep(idx, true);
@@ -849,9 +807,13 @@ if (workflow && workflowPin && stage) {
   );
 }
 
-// Refresh ScrollTrigger once custom fonts settle
-document.fonts?.ready.then(() => {
+// Sort and refresh ScrollTriggers once custom fonts and page assets settle
+const refreshScrollTriggers = () => {
+  ScrollTrigger.sort();
   ScrollTrigger.refresh();
-});
+};
+ScrollTrigger.sort();
+document.fonts?.ready.then(refreshScrollTriggers);
+window.addEventListener('load', refreshScrollTriggers, { once: true });
 
 void ScrollToPlugin;

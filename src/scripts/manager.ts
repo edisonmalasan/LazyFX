@@ -32,14 +32,10 @@ const titles: Record<View, string> = {
 };
 
 const storageKey = 'lazyfx.manager.preview.v1';
-const owned = new Set<Tool>();
 const guides = element<HTMLInputElement>('pm-guides');
 
 try {
   const saved = JSON.parse(localStorage.getItem(storageKey) || '{}');
-  for (const key of Object.keys(products) as Tool[]) {
-    if (saved.owned?.includes(key)) owned.add(key);
-  }
   guides.checked = saved.guides !== false;
 } catch {
   /* Private browsing uses in-memory state. */
@@ -49,7 +45,7 @@ function save() {
   try {
     localStorage.setItem(
       storageKey,
-      JSON.stringify({ owned: [...owned], guides: guides.checked }),
+      JSON.stringify({ guides: guides.checked }),
     );
   } catch {
     /* Keep session usable without storage. */
@@ -70,17 +66,7 @@ let view: View = 'browse';
 let tool: Tool = 'grid';
 let active: Tool = 'grid';
 let demo = false;
-let purchasing = false;
-let purchaseTimeline: gsap.core.Timeline | null = null;
-let pendingPurchaseAnnouncement: (() => void) | null = null;
 
-const dialog = element<HTMLDialogElement>('pm-detail');
-const action = element<HTMLButtonElement>('pm-action');
-const actionLabel = action.querySelector<HTMLElement>('.pm-action-label')!;
-const detailArt = dialog.querySelector<HTMLElement>('.pm-detail-art')!;
-const detailImg = element<HTMLImageElement>('pm-art');
-const seal = dialog.querySelector<HTMLElement>('.pm-seal')!;
-const checkPath = dialog.querySelector<SVGPathElement>('.pm-check-path')!;
 const countBadge = element('pm-count');
 const navPill = root.querySelector<HTMLElement>('.pm-nav-pill')!;
 const viewPanel = element('pm-view-panel');
@@ -122,18 +108,18 @@ function showView(next: View, animate = true) {
           ? 'Turn a stack of layers into a perfectly spaced composition.'
           : 'Build a moving trail from a selection of layers.';
 
+  const totalTools = cards.length;
   element('pm-title').textContent = titles[view];
   element('pm-sub').textContent =
     view === 'browse'
       ? '02 tools'
       : view === 'library'
-        ? owned.size + ' owned'
+        ? totalTools + ' ready'
         : 'Studio profile';
-  countBadge.textContent = String(owned.size);
+  countBadge.textContent = String(totalTools);
 
   element('pm-settings').hidden = view !== 'settings';
   element('pm-list').hidden = view === 'settings';
-  element('pm-empty').hidden = view !== 'library' || owned.size > 0;
 
   root
     .querySelectorAll<HTMLButtonElement>('.pm-bar [data-view]')
@@ -145,14 +131,11 @@ function showView(next: View, animate = true) {
 
   const visibleCards: HTMLElement[] = [];
   cards.forEach((b) => {
-    const has = owned.has(b.dataset.tool as Tool);
-    b.hidden = view === 'library' && !has;
-    b.dataset.owned = String(has);
-    b.querySelector('b')!.textContent = has ? '✓' : '↗';
+    b.hidden = false;
+    b.querySelector('b')!.textContent = '↗';
     b.querySelector('small')!.textContent =
-      (b.dataset.tool === 'grid' ? 'Layout' : 'Motion') +
-      (has ? ' · Owned' : '');
-    if (!b.hidden && view !== 'settings') visibleCards.push(b);
+      b.dataset.tool === 'grid' ? 'Layout' : 'Motion';
+    if (view !== 'settings') visibleCards.push(b);
   });
 
   if (animate) {
@@ -195,224 +178,17 @@ function showView(next: View, animate = true) {
   }
 }
 
-function settlePurchaseEffects(announce = true) {
-  if (purchaseTimeline) {
-    purchaseTimeline.kill();
-    purchaseTimeline = null;
-  }
-  if (announce && pendingPurchaseAnnouncement) {
-    const runAnnouncement = pendingPurchaseAnnouncement;
-    pendingPurchaseAnnouncement = null;
-    runAnnouncement();
-  } else if (!announce) {
-    pendingPurchaseAnnouncement = null;
-  }
-  gsap.killTweensOf([
-    detailArt,
-    detailImg,
-    seal,
-    checkPath,
-    actionLabel,
-    countBadge,
-  ]);
-  gsap.set(countBadge, { clearProps: 'transform' });
-  purchasing = false;
-  action.disabled = false;
-}
-
-function populateDetails() {
-  settlePurchaseEffects();
-  const product = products[tool];
-  const has = owned.has(tool);
-  dialog.dataset.ready = String(has);
-  detailImg.src = product.art;
-  element('pm-detail-name').textContent = product.name;
-  element('pm-description').textContent = product.description;
-  element('pm-status').textContent = has
-    ? '✓ OWNED · READY TO USE'
-    : 'PRODUCT PREVIEW';
-  actionLabel.textContent = has ? 'Launch demo →' : 'Simulate purchase';
-  element('pm-note').textContent = has
-    ? 'Available in your library on this browser.'
-    : 'Demo purchase only. No payment required.';
-
-  gsap.set(detailArt, { backgroundColor: has ? '#d8edc4' : '#d9cbff' });
-  gsap.set(detailImg, { y: 0, rotation: has ? -3 : -6 });
-  gsap.set(seal, { opacity: has ? 1 : 0, scale: has ? 1 : 0.88 });
-  gsap.set(checkPath, { drawSVG: has ? '0% 100%' : '0% 0%' });
-  gsap.set(actionLabel, { opacity: 1, filter: 'blur(0px)' });
-}
-
-dialog.addEventListener('close', () => {
-  const wasPurchasing = purchasing || purchaseTimeline !== null;
-  settlePurchaseEffects();
-  if (wasPurchasing) {
-    showView(view, false);
-  }
-});
-
-reduced.addEventListener('change', () => {
-  const wasPurchasing = purchasing || purchaseTimeline !== null;
-  settlePurchaseEffects();
-  if (wasPurchasing) {
-    showView(view, false);
-  }
-  if (dialog.open) {
-    populateDetails();
-  }
-});
-
 root.querySelectorAll<HTMLButtonElement>('[data-tool]').forEach((b) => {
   b.onclick = () => {
     launchOrigin = b;
     tool = b.dataset.tool as Tool;
-    populateDetails();
-    dialog.showModal();
+    launch();
   };
 });
 
 root
   .querySelectorAll<HTMLButtonElement>('button[data-view]')
   .forEach((b) => (b.onclick = () => showView(b.dataset.view as View)));
-
-function runPurchaseTransition() {
-  if (purchasing) return;
-  settlePurchaseEffects();
-  const purchasedTool = tool;
-  purchasing = true;
-  action.disabled = true;
-
-  owned.add(purchasedTool);
-  save();
-
-  const announcePurchase = () => {
-    pendingPurchaseAnnouncement = null;
-    element('pm-message').textContent =
-      products[purchasedTool].name + ' added to your library.';
-  };
-
-  if (reduced.matches) {
-    showView(view, false);
-    populateDetails();
-    announcePurchase();
-    return;
-  }
-  pendingPurchaseAnnouncement = announcePurchase;
-
-  const tl = gsap.timeline({
-    onComplete: () => {
-      if (purchaseTimeline === tl) {
-        purchaseTimeline = null;
-      }
-      action.disabled = false;
-      purchasing = false;
-    },
-  });
-  purchaseTimeline = tl;
-
-  // 1. Brief tactile confirm beat
-  tl.to(actionLabel, {
-    opacity: 0.45,
-    filter: 'blur(2px)',
-    duration: 0.12,
-    ease: 'power2.in',
-    onComplete: () => {
-      if (dialog.open && tool === purchasedTool) {
-        actionLabel.textContent = 'Confirming…';
-      }
-    },
-  });
-
-  // 2. Ownership surface shift + crisp artwork settle
-  tl.to(
-    detailArt,
-    {
-      backgroundColor: '#d8edc4',
-      duration: 0.34,
-      ease: 'power2.out',
-    },
-    '+=0.04',
-  )
-    .to(
-      detailImg,
-      {
-        y: -7,
-        rotation: -2,
-        duration: 0.18,
-        ease: EASE.out,
-      },
-      '<',
-    )
-    .to(detailImg, {
-      y: 0,
-      rotation: -3,
-      duration: 0.24,
-      ease: EASE.snap,
-    })
-    // 3. Seal appears from scale 0.88 + DrawSVG checkmark stroke
-    .to(
-      seal,
-      {
-        opacity: 1,
-        scale: 1,
-        duration: 0.22,
-        ease: EASE.snap,
-      },
-      '-=0.22',
-    )
-    .fromTo(
-      checkPath,
-      { drawSVG: '0% 0%' },
-      {
-        drawSVG: '0% 100%',
-        duration: 0.28,
-        ease: 'power3.out',
-      },
-      '-=0.14',
-    )
-    // 4. Sync library state + Library count badge micro-pop
-    .add(() => {
-      showView(view, false);
-      if (dialog.open && tool === purchasedTool) {
-        dialog.dataset.ready = 'true';
-        element('pm-status').textContent = '✓ OWNED · READY TO USE';
-        element('pm-note').textContent =
-          'Available in your library on this browser.';
-      }
-      announcePurchase();
-      gsap.fromTo(
-        countBadge,
-        { scale: 1 },
-        {
-          scale: 1.24,
-          duration: 0.14,
-          yoyo: true,
-          repeat: 1,
-          ease: EASE.out,
-        },
-      );
-    }, '-=0.12')
-    // 5. Morph CTA into Launch demo with blur bridge
-    .add(() => {
-      if (dialog.open && tool === purchasedTool) {
-        actionLabel.textContent = 'Launch demo →';
-      }
-    })
-    .to(actionLabel, {
-      opacity: 1,
-      filter: 'blur(0px)',
-      duration: 0.18,
-      ease: EASE.out,
-    });
-}
-
-action.onclick = () => {
-  if (owned.has(tool)) {
-    launch();
-    return;
-  }
-  runPurchaseTransition();
-};
 
 // Live composition engine
 const composition = root.querySelector<SVGSVGElement>('#composition')!;
@@ -623,7 +399,6 @@ composition.addEventListener('pointercancel', () => {
 
 function launch() {
   const state = Flip.getState(composition);
-  dialog.close();
   demo = true;
   active = tool;
   root.dataset.view = 'demo';
