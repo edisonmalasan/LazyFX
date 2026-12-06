@@ -199,6 +199,7 @@ function setupGallery(section: HTMLElement) {
           scrub: 0.6,
           invalidateOnRefresh: true,
           anticipatePin: 1,
+          refreshPriority: 0,
           onRefreshInit: () => {
             applyMosaicPositions();
           },

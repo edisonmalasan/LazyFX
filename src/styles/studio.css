@@ -20,7 +20,7 @@
   color: var(--ink);
   background: var(--paper);
   font: 16px/1.45 var(--ui);
-  scroll-padding-top: 80px;
+  scroll-padding-top: 104px;
 }
 * {
   box-sizing: border-box;
@@ -132,15 +132,14 @@ img {
 .menu {
   display: grid;
   place-content: center;
-  gap: 4px;
-  width: 41px;
-  height: 41px;
+  width: 50px;
+  height: 50px;
   border-radius: 50%;
 }
-.menu i {
-  width: 14px;
-  height: 1.5px;
-  background: currentColor;
+.menu-inner {
+  display: grid;
+  place-items: center;
+  line-height: 0;
 }
 .hero {
   text-align: center;
@@ -194,7 +193,6 @@ img {
   padding: 13px 23px;
   margin-top: 24px;
 }
-.pill:active,
 .rail-actions button:active {
   scale: 0.97;
 }
@@ -726,16 +724,11 @@ dialog::backdrop {
   font: 650 28px var(--display);
 }
 @media (hover: hover) {
-  .pill:hover,
-  .menu:hover {
-    filter: brightness(1.15);
-  }
   .reel a:hover img {
     scale: 1.035;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .pill,
   .reel img {
     transition: scale 0.22s ease-out;
   }
