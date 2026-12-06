@@ -1,0 +1,84 @@
+---
+import '../../styles/curtain-menu.css';
+
+const navLinks = [
+  { num: '01', label: 'Plugin suite', href: '#ecosystem' },
+  { num: '02', label: 'Product Manager', href: '#workspace' },
+  { num: '03', label: 'Workflow', href: '#process' },
+  { num: '04', label: 'Form studies', href: '#studies' },
+];
+
+const dialogLinks = [
+  { num: '05', label: 'Release status', dialog: 'release-dialog' },
+  { num: '06', label: 'Documentation', dialog: 'docs-dialog' },
+  { num: '07', label: 'Support', dialog: 'support-dialog' },
+];
+---
+
+<aside
+  id="navigation"
+  class="curtain-menu"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Site navigation"
+  hidden
+>
+  <div class="curtain-backdrop" data-curtain-close aria-hidden="true"></div>
+  <div class="curtain-stage">
+    <div class="curtain-layer curtain-layer--1" aria-hidden="true"></div>
+    <div class="curtain-layer curtain-layer--2" aria-hidden="true"></div>
+    <div class="curtain-panel">
+      <div class="curtain-top">
+        <img
+          class="curtain-brand"
+          src="/studio/wordmark-ink.svg"
+          alt="LazyFX"
+        />
+        <button
+          type="button"
+          class="curtain-close"
+          data-curtain-close
+          aria-label="Close navigation"
+        >
+          <span aria-hidden="true">×</span>
+        </button>
+      </div>
+
+      <nav class="curtain-nav" aria-label="Menu links">
+        {navLinks.map((item) => (
+          <a class="curtain-item" href={item.href}>
+            <span class="curtain-num" aria-hidden="true">
+              {item.num}
+            </span>
+            <span class="curtain-label">{item.label}</span>
+            <span class="curtain-arrow" aria-hidden="true">
+              ↗
+            </span>
+          </a>
+        ))}
+        {dialogLinks.map((item) => (
+          <button
+            type="button"
+            class="curtain-item"
+            data-curtain-dialog={item.dialog}
+          >
+            <span class="curtain-num" aria-hidden="true">
+              {item.num}
+            </span>
+            <span class="curtain-label">{item.label}</span>
+            <span class="curtain-arrow" aria-hidden="true">
+              →
+            </span>
+          </button>
+        ))}
+      </nav>
+
+      <div class="curtain-foot">
+        <span class="curtain-meta">LazyFX Studio · After Effects</span>
+        <a href="#workspace" class="curtain-cta">
+          Open manager →
+        </a>
+      </div>
+    </div>
+  </div>
+</aside>

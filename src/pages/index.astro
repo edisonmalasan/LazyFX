@@ -1,4 +1,5 @@
 ---
+import CurtainMenu from '../components/studio/CurtainMenu.astro';
 import FeatureStory from '../components/studio/FeatureStory.astro';
 import PluginEcosystemGallery from '../components/studio/PluginEcosystemGallery.astro';
 import ProductManager from '../components/studio/ProductManager.astro';
@@ -198,19 +199,7 @@ const reel = ['Fold', 'Index', 'Phase', 'Relay', 'Echo', 'Field'];
       </dialog>
     ))}
 
-    <dialog id="navigation" aria-label="Navigation">
-      <img class="drawer-brand" src="/studio/wordmark-ink.svg" alt="LazyFX" />
-      <form method="dialog">
-        <button aria-label="Close navigation">×</button>
-      </form>
-      <nav>
-        <a href="#ecosystem">Plugin suite</a>
-        <a href="#workspace">Product Manager</a>
-        <a href="#process">Workflow</a>
-        <a href="#studies">Form studies</a>
-        <button data-dialog="support-dialog">Support</button>
-      </nav>
-    </dialog>
+    <CurtainMenu />
 
     <script>
       import '../scripts/studio';
