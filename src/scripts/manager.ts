@@ -290,26 +290,14 @@ function runPurchaseTransition() {
     element('pm-message').textContent =
       products[purchasedTool].name + ' added to your library.';
   };
-  pendingPurchaseAnnouncement = announcePurchase;
-
-  const finishState = () => {
-    showView(view, false);
-    if (dialog.open && tool === purchasedTool) {
-      dialog.dataset.ready = 'true';
-      element('pm-status').textContent = '✓ OWNED · READY TO USE';
-      element('pm-note').textContent =
-        'Available in your library on this browser.';
-    }
-    announcePurchase();
-    action.disabled = false;
-    purchasing = false;
-  };
 
   if (reduced.matches) {
+    showView(view, false);
     populateDetails();
-    finishState();
+    announcePurchase();
     return;
   }
+  pendingPurchaseAnnouncement = announcePurchase;
 
   const tl = gsap.timeline({
     onComplete: () => {

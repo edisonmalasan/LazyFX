@@ -1,10 +1,10 @@
 # State
 
-Updated: 2026-12-06 · Branch: `feat/gsap-motion-and-plugin-gallery`
+Updated: 2026-12-07
 
 ## Now
 
-GSAP (`^3.15.1`) is integrated as the primary motion library for complex storefront animations. The repurposed, reusable `PluginEcosystemGallery` showcases six LazyFX plugin identities between the Hero and the standalone `ProductManager`. Ready for user review before PR/merge.
+GSAP (`^3.15.1`) is integrated as the primary motion library for complex storefront animations. The repurposed, reusable `PluginEcosystemGallery` showcases six LazyFX plugin identities between the Hero and the standalone `ProductManager`.
 
 ## Done this session
 
