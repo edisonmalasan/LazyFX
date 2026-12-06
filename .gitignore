@@ -1,7 +1,9 @@
-# Project-local agent skills (restored via skills-lock.json)
+# Project-local agent skills (restored via skills-lock.json; gsap-skills is tracked in Git)
+.agents/skills/accessibility/
 .agents/skills/emil-design-eng/
-.agents/skills/gsap-core/
-.agents/skills/gsap-timeline/
+.agents/skills/find-animation-opportunities/
+.agents/skills/performance/
+.agents/skills/playwright-best-practices/
 
 # Dependencies and build output
 node_modules/
