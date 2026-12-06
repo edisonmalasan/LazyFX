@@ -27,7 +27,7 @@ This document defines the frontend skills used when planning, building, or audit
 - **Consolidated project skill:** `.agents/skills/gsap-skills/SKILL.md` (with its 8 nested sub-skills) is tracked directly in Git so it is always available in every checkout without re-merging.
 - **Restore and lock verification command:** From the repository root, run:
   `npx skills experimental_install --agent codex antigravity --frozen-lockfile`
-  Because the five pinned skill directories are tracked in Git, this confirms they are installed against `skills-lock.json` without modifying tracked files (and restores any missing local copy).
+  The installer keeps skill files that match `skills-lock.json` and restores missing or modified copies from the pinned source.
 - **No global dependency:** Do not rely on global skill installations; always verify and restore at the project level.
 
 ## Verification
