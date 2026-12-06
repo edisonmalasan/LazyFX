@@ -30,8 +30,9 @@ At `>= 850px` width, `>= 600px` height, and `prefers-reduced-motion: no-preferen
 | `40–78%` | Editorial horizontal pan across all six plugin identity cards with subtle inner emblem parallax (`xPercent: -3 → 3`). |
 | `78–100%` | Settle into a balanced six-card ecosystem lockup (`scale <= 0.56`) and reveal the centered editorial heading (`autoAlpha: 0 → 1, y: 18 → 0`). |
 
-- Clicking **Try in Product Manager ↗** on `LazyGrid` or `LazyEcho` scrolls smoothly via `ScrollToPlugin` to `#workspace` and dispatches `lazyfx:select-tool` to highlight that plugin.
-- Narrow viewports and `prefers-reduced-motion: reduce` render a non-pinned horizontal scroll-snap rail with accessible `←` / `→` controls.
+- Clicking **Try in Product Manager ↗** on `LazyGrid` or `LazyEcho`, or **Open Product Manager ↓**, shares the `#workspace` anchor handler (preserving modified clicks), scrolls smoothly via `ScrollToPlugin`, dispatches `lazyfx:select-tool`, and moves focus to the selected destination in the Product Manager.
+- Focused card actions stay horizontally visible inside the viewport across gallery pin/pan, including when scrolling while a card action is focused.
+- Narrow viewports and `prefers-reduced-motion: reduce` render a non-pinned horizontal scroll-snap rail with accessible `←` / `→` controls; at `<= 650px`, hero study wordmarks use a static, natively scrollable rail without auto-looping.
 
 ## 2. Standalone Interactive Product Manager (`ProductManager.astro`)
 
