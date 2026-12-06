@@ -4,23 +4,22 @@ Updated: 2026-12-07
 
 ## Now
 
-GSAP (`^3.15.1`) is integrated as the primary motion library for complex storefront animations. The repurposed, reusable `PluginEcosystemGallery` showcases six LazyFX plugin identities between the Hero and the standalone `ProductManager`.
+Both the GSAP motion system with `PluginEcosystemGallery` (PR #11, `3e9a683`) and the follow-up motion polish pass (PR #12, `e0a9322`) are merged on `main`. The static storefront is not yet deployed.
 
 ## Done this session
 
-- Audited storefront animation opportunities (`$find-animation-opportunities` + `emil-design-eng`) and got user approval on the GSAP migration plan.
+- Audited storefront animation opportunities (`$find-animation-opportunities` + `emil-design-eng`) and shipped the GSAP migration and `PluginEcosystemGallery` in PR #11 (`3e9a683`).
 - Designed 6 original LazyFX plugin identity SVGs (`LazyGrid`, `LazyEcho`, `LazySnap`, `LazyEase`, `LazyStagger`, `LazyMask`) in `public/studio/plugins/` and typed metadata in `src/data/plugins.ts`.
 - Built isolated, reusable `PluginEcosystemGallery.astro` (`pluginGallery.ts`, `plugin-gallery.css`) between Hero and Product Manager using GSAP `Timeline` + `ScrollTrigger` (`pin`, `scrub: 0.6`, `matchMedia`).
 - Decoupled `ProductManager.astro` from page scroll and upgraded it with GSAP `Flip` (sliding tab pill, Launch/Exit Demo), `Timeline` + `DrawSVGPlugin` (simulated purchase checkmark & confirmation), smooth discrete layer swaps, drag-lift drop targets, and CSS `:active` / `@starting-style` polish.
-- Migrated Hero entrance and `.intro h2` scroll-reading to `SplitText` + `ScrollTrigger`, Workflow Story to `Flip` + `ScrollTrigger`, and compact masthead to `ScrollTrigger` (eliminating raw `scroll` listeners and layout-thrashing `top`/`left`/`width` transitions).
-- Fixed PR #11 accessibility and focus regressions: kept focused gallery card actions visible across pin/pan and scroll, consolidated `#workspace` keyboard activation (moving focus to the selected destination and preserving modified clicks), fixed `runPurchaseTransition` close/motion-change race, switched `<=650px` study wordmarks to a static scrollable rail, and reconciled `docs/studio/DESIGN.md` with the approved layout.
-- Verified build, typecheck, Chromium desktop (`1280x800`), mobile (`390x844`), and reduced-motion checks, and updated `MOTION.md` and `docs/studio/DESIGN.md`.
+- Fixed PR #11 accessibility and focus regressions before merging: kept focused gallery card actions visible across pin/pan and scroll, consolidated `#workspace` keyboard activation, fixed `runPurchaseTransition` close/motion-change race, and reconciled `docs/studio/DESIGN.md`.
+- Shipped and merged PR #12 (`e0a9322`, head `0cccacd`) adding the hero `SplitText` word-by-word headline choreography, hero/nav hover and press states, layered `CurtainMenu.astro` side navigation, full-viewport-width infinite plugin logo marquee, and `ScrollTrigger` + `Flip` compact navbar transitions, plus updated `MOTION.md`.
+- Deleted the merged remote `feat/hero-curtain-marquee-nav-motion` branch and synced local `main` to `origin/main`.
 
 ## Next
 
-1. Review the live storefront and walkthrough recording on `feat/gsap-motion-and-plugin-gallery`.
-2. Open a PR to `main` once approved.
-3. Confirm plugin compatibility, signed installation, and release details with the plugins lead before publication.
+1. Confirm LazyGrid compatibility, signed installation, and release details with the plugins lead before publication.
+2. Decide on hosting, deployment, and commercial rollout details recorded in `docs/DECISIONS.md`.
 
 ## Blockers
 
