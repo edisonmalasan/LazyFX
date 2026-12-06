@@ -71,6 +71,8 @@ let tool: Tool = 'grid';
 let active: Tool = 'grid';
 let demo = false;
 let purchasing = false;
+let purchaseTimeline: gsap.core.Timeline | null = null;
+let pendingPurchaseAnnouncement: (() => void) | null = null;
 
 const dialog = element<HTMLDialogElement>('pm-detail');
 const action = element<HTMLButtonElement>('pm-action');
@@ -193,7 +195,33 @@ function showView(next: View, animate = true) {
   }
 }
 
+function settlePurchaseEffects(announce = true) {
+  if (purchaseTimeline) {
+    purchaseTimeline.kill();
+    purchaseTimeline = null;
+  }
+  if (announce && pendingPurchaseAnnouncement) {
+    const runAnnouncement = pendingPurchaseAnnouncement;
+    pendingPurchaseAnnouncement = null;
+    runAnnouncement();
+  } else if (!announce) {
+    pendingPurchaseAnnouncement = null;
+  }
+  gsap.killTweensOf([
+    detailArt,
+    detailImg,
+    seal,
+    checkPath,
+    actionLabel,
+    countBadge,
+  ]);
+  gsap.set(countBadge, { clearProps: 'transform' });
+  purchasing = false;
+  action.disabled = false;
+}
+
 function populateDetails() {
+  settlePurchaseEffects();
   const product = products[tool];
   const has = owned.has(tool);
   dialog.dataset.ready = String(has);
@@ -208,13 +236,31 @@ function populateDetails() {
     ? 'Available in your library on this browser.'
     : 'Demo purchase only. No payment required.';
 
-  gsap.killTweensOf([detailArt, detailImg, seal, checkPath, actionLabel]);
   gsap.set(detailArt, { backgroundColor: has ? '#d8edc4' : '#d9cbff' });
   gsap.set(detailImg, { y: 0, rotation: has ? -3 : -6 });
   gsap.set(seal, { opacity: has ? 1 : 0, scale: has ? 1 : 0.88 });
   gsap.set(checkPath, { drawSVG: has ? '0% 100%' : '0% 0%' });
   gsap.set(actionLabel, { opacity: 1, filter: 'blur(0px)' });
 }
+
+dialog.addEventListener('close', () => {
+  const wasPurchasing = purchasing || purchaseTimeline !== null;
+  settlePurchaseEffects();
+  if (wasPurchasing) {
+    showView(view, false);
+  }
+});
+
+reduced.addEventListener('change', () => {
+  const wasPurchasing = purchasing || purchaseTimeline !== null;
+  settlePurchaseEffects();
+  if (wasPurchasing) {
+    showView(view, false);
+  }
+  if (dialog.open) {
+    populateDetails();
+  }
+});
 
 root.querySelectorAll<HTMLButtonElement>('[data-tool]').forEach((b) => {
   b.onclick = () => {
@@ -231,20 +277,30 @@ root
 
 function runPurchaseTransition() {
   if (purchasing) return;
+  settlePurchaseEffects();
+  const purchasedTool = tool;
   purchasing = true;
   action.disabled = true;
 
-  owned.add(tool);
+  owned.add(purchasedTool);
   save();
+
+  const announcePurchase = () => {
+    pendingPurchaseAnnouncement = null;
+    element('pm-message').textContent =
+      products[purchasedTool].name + ' added to your library.';
+  };
+  pendingPurchaseAnnouncement = announcePurchase;
 
   const finishState = () => {
     showView(view, false);
-    dialog.dataset.ready = 'true';
-    element('pm-status').textContent = '✓ OWNED · READY TO USE';
-    element('pm-note').textContent =
-      'Available in your library on this browser.';
-    element('pm-message').textContent =
-      products[tool].name + ' added to your library.';
+    if (dialog.open && tool === purchasedTool) {
+      dialog.dataset.ready = 'true';
+      element('pm-status').textContent = '✓ OWNED · READY TO USE';
+      element('pm-note').textContent =
+        'Available in your library on this browser.';
+    }
+    announcePurchase();
     action.disabled = false;
     purchasing = false;
   };
@@ -257,10 +313,14 @@ function runPurchaseTransition() {
 
   const tl = gsap.timeline({
     onComplete: () => {
+      if (purchaseTimeline === tl) {
+        purchaseTimeline = null;
+      }
       action.disabled = false;
       purchasing = false;
     },
   });
+  purchaseTimeline = tl;
 
   // 1. Brief tactile confirm beat
   tl.to(actionLabel, {
@@ -269,7 +329,9 @@ function runPurchaseTransition() {
     duration: 0.12,
     ease: 'power2.in',
     onComplete: () => {
-      actionLabel.textContent = 'Confirming…';
+      if (dialog.open && tool === purchasedTool) {
+        actionLabel.textContent = 'Confirming…';
+      }
     },
   });
 
@@ -323,12 +385,13 @@ function runPurchaseTransition() {
     // 4. Sync library state + Library count badge micro-pop
     .add(() => {
       showView(view, false);
-      dialog.dataset.ready = 'true';
-      element('pm-status').textContent = '✓ OWNED · READY TO USE';
-      element('pm-note').textContent =
-        'Available in your library on this browser.';
-      element('pm-message').textContent =
-        products[tool].name + ' added to your library.';
+      if (dialog.open && tool === purchasedTool) {
+        dialog.dataset.ready = 'true';
+        element('pm-status').textContent = '✓ OWNED · READY TO USE';
+        element('pm-note').textContent =
+          'Available in your library on this browser.';
+      }
+      announcePurchase();
       gsap.fromTo(
         countBadge,
         { scale: 1 },
@@ -343,7 +406,9 @@ function runPurchaseTransition() {
     }, '-=0.12')
     // 5. Morph CTA into Launch demo with blur bridge
     .add(() => {
-      actionLabel.textContent = 'Launch demo →';
+      if (dialog.open && tool === purchasedTool) {
+        actionLabel.textContent = 'Launch demo →';
+      }
     })
     .to(actionLabel, {
       opacity: 1,

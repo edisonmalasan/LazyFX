@@ -1,4 +1,4 @@
-import { EASE, ScrollToPlugin, ScrollTrigger, gsap, initGsap } from './gsapConfig';
+import { EASE, ScrollTrigger, gsap, initGsap } from './gsapConfig';
 
 initGsap();
 
@@ -8,6 +8,7 @@ function setupGallery(section: HTMLElement) {
   const shell = section.querySelector<HTMLElement>('.pg-frame-shell')!;
   const header = section.querySelector<HTMLElement>('.pg-header')!;
   const viewport = section.querySelector<HTMLElement>('.pg-viewport')!;
+  const track = section.querySelector<HTMLElement>('.pg-track')!;
   const cards = Array.from(section.querySelectorAll<HTMLElement>('.pg-card'));
   const emblems = cards.map((card) => card.querySelector<HTMLElement>('.pg-emblem')!);
   const metas = cards.map((card) => card.querySelector<HTMLElement>('.pg-card-meta')!);
@@ -39,50 +40,20 @@ function setupGallery(section: HTMLElement) {
     updateArrows();
   }
 
-  // Clicking an interactive plugin link jumps smoothly to the Product Manager and selects it
-  section
-    .querySelectorAll<HTMLAnchorElement>('[data-launch-plugin]')
-    .forEach((link) => {
-      link.addEventListener('click', (event) => {
-        const tool = link.dataset.launchPlugin;
-        const workspace = document.getElementById('workspace');
-        if (!tool || !workspace) return;
-        event.preventDefault();
-        const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-        window.dispatchEvent(
-          new CustomEvent('lazyfx:select-tool', { detail: { tool } }),
-        );
-        if (reduced) {
-          workspace.scrollIntoView({ behavior: 'instant', block: 'start' });
-        } else {
-          gsap.to(window, {
-            duration: 0.72,
-            ease: EASE.inOut,
-            scrollTo: { y: workspace, offsetY: 72 },
-          });
-        }
-      });
-    });
-
-  // Smooth jump for gallery CTA
-  const cta = section.querySelector<HTMLAnchorElement>('.pg-cta');
-  if (cta) {
-    cta.addEventListener('click', (event) => {
-      const targetId = cta.getAttribute('href')?.replace(/^#/, '');
-      const target = targetId ? document.getElementById(targetId) : null;
-      if (!target) return;
-      event.preventDefault();
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        target.scrollIntoView({ behavior: 'instant', block: 'start' });
-      } else {
-        gsap.to(window, {
-          duration: 0.72,
-          ease: EASE.inOut,
-          scrollTo: { y: target, offsetY: 72 },
-        });
-      }
-    });
-  }
+  // Keep non-pinned horizontal rail focus visible within scroll viewport
+  viewport.addEventListener('focusin', (event) => {
+    if (section.classList.contains('is-cinematic')) return;
+    const card = (event.target as Element | null)?.closest<HTMLElement>('.pg-card');
+    if (!card) return;
+    const vpRect = viewport.getBoundingClientRect();
+    const cardRect = card.getBoundingClientRect();
+    const margin = 16;
+    if (cardRect.left < vpRect.left + margin) {
+      viewport.scrollLeft += cardRect.left - (vpRect.left + margin);
+    } else if (cardRect.right > vpRect.right - margin) {
+      viewport.scrollLeft += cardRect.right - (vpRect.right - margin);
+    }
+  });
 
   // Responsive GSAP matchMedia: cinematic pinned scroll on desktop, clean rail on mobile/reduced motion
   const mm = gsap.matchMedia();
@@ -91,6 +62,62 @@ function setupGallery(section: HTMLElement) {
     '(min-width: 850px) and (min-height: 600px) and (prefers-reduced-motion: no-preference)',
     () => {
       section.classList.add('is-cinematic');
+      let focusedCard: HTMLElement | null = null;
+
+      const syncFocusedCard = (animateReset = false) => {
+        if (!section.classList.contains('is-cinematic')) return;
+        if (!focusedCard || !viewport.contains(document.activeElement)) {
+          focusedCard = null;
+          if (animateReset) {
+            gsap.to(track, {
+              x: 0,
+              duration: 0.22,
+              ease: EASE.out,
+              overwrite: 'auto',
+            });
+          } else {
+            gsap.killTweensOf(track);
+            gsap.set(track, { x: 0 });
+          }
+          return;
+        }
+
+        const vw = window.innerWidth;
+        const margin = Math.min(32, vw * 0.04);
+        const currentTrackX = Number(gsap.getProperty(track, 'x')) || 0;
+        const cardRect = focusedCard.getBoundingClientRect();
+        const unshiftedLeft = cardRect.left - currentTrackX;
+        const unshiftedRight = cardRect.right - currentTrackX;
+
+        let targetTrackX = 0;
+        if (unshiftedLeft < margin) {
+          targetTrackX = margin - unshiftedLeft;
+        } else if (unshiftedRight > vw - margin) {
+          targetTrackX = vw - margin - unshiftedRight;
+        }
+
+        gsap.killTweensOf(track);
+        gsap.set(track, { x: targetTrackX });
+      };
+
+      const onViewportFocusIn = (event: FocusEvent) => {
+        const card = (event.target as Element | null)?.closest<HTMLElement>('.pg-card');
+        if (!card) return;
+        focusedCard = card;
+        syncFocusedCard(false);
+      };
+
+      const onViewportFocusOut = () => {
+        queueMicrotask(() => {
+          if (!viewport.contains(document.activeElement)) {
+            focusedCard = null;
+            syncFocusedCard(true);
+          }
+        });
+      };
+
+      viewport.addEventListener('focusin', onViewportFocusIn);
+      viewport.addEventListener('focusout', onViewportFocusOut);
 
       const getMetrics = () => {
         const vw = window.innerWidth;
@@ -161,6 +188,9 @@ function setupGallery(section: HTMLElement) {
 
       const tl = gsap.timeline({
         defaults: { ease: 'none' },
+        onUpdate: () => {
+          syncFocusedCard(false);
+        },
         scrollTrigger: {
           trigger: section,
           pin,
@@ -171,6 +201,9 @@ function setupGallery(section: HTMLElement) {
           anticipatePin: 1,
           onRefreshInit: () => {
             applyMosaicPositions();
+          },
+          onRefresh: () => {
+            syncFocusedCard(false);
           },
           onUpdate: (self) => {
             if (progressBar) {
@@ -308,8 +341,10 @@ function setupGallery(section: HTMLElement) {
       tl.to({}, { duration: 0.04 });
 
       return () => {
+        viewport.removeEventListener('focusin', onViewportFocusIn);
+        viewport.removeEventListener('focusout', onViewportFocusOut);
         section.classList.remove('is-cinematic');
-        gsap.set([cards, emblems, metas, shell, backdrop, header], {
+        gsap.set([track, cards, emblems, metas, shell, backdrop, header], {
           clearProps: 'all',
         });
       };
@@ -317,7 +352,6 @@ function setupGallery(section: HTMLElement) {
   );
 
   // Guard against late plugin reference elimination
-  void ScrollToPlugin;
   void ScrollTrigger;
 }
 

@@ -313,11 +313,11 @@
   justify-content: space-between;
   gap: 20px;
 }
-.marks-repeat { display: none; }
 .lettermark {
   font: 750 clamp(18px, 1.6vw, 24px)/1 var(--display);
   letter-spacing: -0.055em;
   white-space: nowrap;
+  scroll-margin-inline: 16px;
   transition: opacity 160ms ease, transform 160ms var(--ease-out);
 }
 .lettermark:active {
@@ -764,15 +764,20 @@
   }
   .study-marks {
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
     margin-inline: -16px;
+    padding-inline: 16px;
+  }
+  .study-marks::-webkit-scrollbar {
+    display: none;
   }
   .marks-track { display: flex; width: max-content; }
-  .marks-group, .marks-repeat {
+  .marks-group {
     display: flex;
     align-items: center;
-    gap: 42px;
-    padding: 4px 28px 4px 14px;
+    gap: 28px;
+    padding: 4px 16px 4px 0;
   }
   .lettermark {
     font-size: 23px;
@@ -823,16 +828,6 @@
     line-height: 18px;
     padding: 5.5px 20px;
   }
-}
-@media (max-width: 650px) and (prefers-reduced-motion: no-preference) {
-  .marks-track { animation: study-wordmarks 22s linear infinite; }
-  .study-marks:hover .marks-track,
-  body:has(.reel-section[data-motion='off']) .marks-track { animation-play-state: paused; }
-  .study-marks:focus-within .marks-track { animation: none; }
-  @keyframes study-wordmarks { to { transform: translateX(-50%); } }
-}
-@media (prefers-reduced-motion: reduce) {
-  .marks-repeat { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .mast,

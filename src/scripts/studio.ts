@@ -142,26 +142,54 @@ ScrollTrigger.create({
 
 // 5. Smooth anchor jump to Product Manager (#workspace)
 for (const link of document.querySelectorAll<HTMLAnchorElement>(
-  'a[href="#workspace"]:not([data-launch-plugin])',
+  'a[href="#workspace"]',
 )) {
   link.addEventListener('click', (event) => {
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
+      return;
+    }
     const target = document.getElementById('workspace');
     if (!target) return;
     event.preventDefault();
+    const launchTool = link.dataset.launchPlugin;
+    if (launchTool) {
+      window.dispatchEvent(
+        new CustomEvent('lazyfx:select-tool', {
+          detail: { tool: launchTool },
+        }),
+      );
+    }
     const focusManager = () => {
-      (
+      const destination = launchTool
+        ? document.querySelector<HTMLElement>(
+            `#workspace .pm-card[data-tool="${launchTool}"]:not([hidden])`,
+          )
+        : null;
+      const focusTarget =
+        destination ??
         document.querySelector<HTMLButtonElement>(
           '#pm-demo:not([hidden]) #pm-exit',
         ) ??
         document.querySelector<HTMLButtonElement>(
           '.pm-bar [aria-pressed="true"]',
-        )
-      )?.focus({ preventScroll: true });
+        );
+      if (!focusTarget) return;
+      const rect = focusTarget.getBoundingClientRect();
+      const outOfView = rect.top < 72 || rect.bottom > window.innerHeight;
+      focusTarget.focus({ preventScroll: !outOfView });
     };
     if (reduce.matches) {
       target.scrollIntoView({ behavior: 'instant', block: 'start' });
       focusManager();
     } else {
+      gsap.killTweensOf(window);
       gsap.to(window, {
         duration: 0.7,
         ease: EASE.inOut,

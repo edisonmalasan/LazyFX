@@ -170,6 +170,8 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  scroll-margin-top: 96px;
+  scroll-margin-bottom: 48px;
   transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), color 160ms ease;
 }
 
@@ -241,6 +243,8 @@
   color: #ffffff;
   font: 600 14px/1.2 var(--ui);
   letter-spacing: -0.02em;
+  scroll-margin-top: 96px;
+  scroll-margin-bottom: 48px;
   transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 160ms ease;
 }
 
