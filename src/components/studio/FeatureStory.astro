@@ -1,0 +1,93 @@
+---
+const steps = [
+  {
+    name: 'Select',
+    heading: 'Start with your layers.',
+    body: 'Six independent layers, each with its own form and motion.',
+  },
+  {
+    name: 'Arrange',
+    heading: 'Give them a rhythm.',
+    body: 'Bring the selection into a grid and set the space between layers.',
+  },
+  {
+    name: 'Reflow',
+    heading: 'Change the composition.',
+    body: 'Switch columns while the same six layers keep their animation.',
+  },
+];
+const forms = ['phase', 'index', 'relay', 'fold', 'echo', 'field'];
+---
+
+<section id="process" class="feature-intro wrap">
+  <span class="eyebrow">Layer workflow</span>
+  <h2>
+    From selection
+    <br />
+    to composition.
+  </h2>
+  <p>Arrange and reflow animated layers in a single panel.</p>
+</section>
+<div class="workflow-story">
+  <div class="workflow-pin">
+    <div class="workflow-stage wrap" data-step="0">
+      <div class="stage-info">
+        <div class="step-choices" aria-label="Workflow steps">
+          {steps.map((s, i) => (
+            <button data-step-choice={i} aria-pressed={i === 0}>
+              {s.name}
+            </button>
+          ))}
+        </div>
+        {steps.map((s, i) => (
+          <div class="step-text" hidden={i !== 0}>
+            <h3>{s.heading}</h3>
+            <p>{s.body}</p>
+          </div>
+        ))}
+      </div>
+      <div class="step-poster" aria-hidden="true">
+        {forms.map((f, i) => (
+          <img src={'/studio/' + f + '.svg'} alt="" style={'--i:' + i} />
+        ))}
+      </div>
+    </div>
+  </div>
+</div>
+<section class="details wrap">
+  <div class="feature-intro">
+    <span class="eyebrow">Inside the panel</span>
+    <h2>
+      Tools for the
+      <br />
+      way you move.
+    </h2>
+    <p>Set the layout, inspect a frame, then play the composition.</p>
+    <a class="mast-news" href="#workspace">
+      Explore Product Manager
+    </a>
+  </div>
+  <div class="detail-pair">
+    <a href="#workspace">
+      <div class="detail-art grid-art">
+        {forms.map((f) => (
+          <img src={'/studio/' + f + '.svg'} alt="" />
+        ))}
+      </div>
+      <h3>Spacing and columns</h3>
+      <p>Fine-tune the distance between layers in the live viewer.</p>
+    </a>
+    <a href="#workspace">
+      <div class="detail-art frame-art">
+        <div class="film-word">
+          Frame
+          <br />
+          by frame.
+        </div>
+        <div class="film-track"></div>
+      </div>
+      <h3>Motion preview</h3>
+      <p>Play the study and see your arrangement move in real time.</p>
+    </a>
+  </div>
+</section>

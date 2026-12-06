@@ -30,7 +30,8 @@ npm run preview
 
 ## Structure
 
-- `src/pages/index.astro`: Storefront entry route assembling the ticker, header, hero layer study, workflow concept demo, toolbox rail, footer, and informational dialogs.
+- `src/pages/index.astro`: Approved LazyFX storefront entry route with the studio navigation, hero, interactive Product Manager, scroll-driven composition gallery, and footer.
+- `src/pages/studio.astro`: Redirect route to `/` for previous review links.
 - `src/layouts/BaseLayout.astro`: Document shell, metadata, SVG sprite, skip link, stylesheets, and client script entry.
 - `src/components/`: Section and UI components (`AnnouncementTicker`, `SiteHeader`, `HeroSection`, `WorkflowSection`, `ToolboxSection`, `SiteFooter`, `InfoDialogs`, `BrandMark`, `IconSprite`, `CursorRing`).
 - `src/data/storefront.ts`: Typed copy, tile motifs, layout demo coordinates, toolbox cards, and dialog content.
@@ -45,3 +46,7 @@ npm run preview
 - **Input-aware motion**: Workflow layout transitions animate only on pointer clicks (`event.detail > 0`); keyboard activations apply immediately. Decorative hover, float, glitch, and cursor-ring effects require `(hover: hover) and (pointer: fine)` and `(prefers-reduced-motion: no-preference)`.
 - **Concept boundaries**: The announcement bar includes a pause/resume control, dialogs state that host compatibility and installation steps await verification, and the newsletter form confirms locally without network requests or storage.
 - **Narrow viewport fit**: At `<= 395px` (verified at `320x720`), the sticky header wordmark, action button, and nav link padding tighten so all controls remain inside the bordered bar while keeping `44px` minimum touch targets.
+
+## Storefront design system
+
+See [DESIGN.md](DESIGN.md), [docs/studio/DESIGN.md](docs/studio/DESIGN.md), [MOTION.md](MOTION.md), and the [studio iteration notes](docs/STUDIO-ITERATION.md). The previous baseline storefront remains recoverable at commit `8ca7932`.
