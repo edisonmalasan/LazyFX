@@ -592,7 +592,7 @@ mm.add('(prefers-reduced-motion: no-preference)', () => {
           );
         });
 
-        // Subtle non-reflowing violet-to-ink accent sweep on emphasized words ("layers.", "one.")
+        // Subtle non-reflowing violet-to-ink accent sweep on emphasized words ("repetition.", "motion.")
         const emWords = Array.from(
           heroHeading.querySelectorAll<HTMLElement>('em .hero-word'),
         );
