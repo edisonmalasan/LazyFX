@@ -557,6 +557,217 @@
   display: inline-block;
   transform-origin: center bottom;
 }
+
+/* Hero kinetic intro (MOTION.md §3). The intro faces are subset to the
+   headline's glyphs and are requested only by the intro script, never under
+   reduced motion or without JavaScript. */
+@font-face {
+  font-family: 'LazyFX Hero Wet Paint';
+  src: url('/fonts/hero-rubik-wet-paint.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'LazyFX Hero Inline';
+  src: url('/fonts/hero-intro-inline.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'LazyFX Hero Crisis';
+  src: url('/fonts/hero-climate-crisis.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'LazyFX Hero Rampart';
+  src: url('/fonts/hero-rampart-one.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'LazyFX Hero Shrikhand';
+  src: url('/fonts/hero-shrikhand.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'LazyFX Hero Bagel';
+  src: url('/fonts/hero-bagel-fat-one.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'LazyFX Hero Dela';
+  src: url('/fonts/dela-gothic-one.woff2') format('woff2');
+  font-display: swap;
+}
+/* Spring entrance of the clean headline, from first paint and without
+   JavaScript. The kinetic burst joins at the bottom of the squeeze (35%,
+   350 ms; see HERO_SQUEEZE_MS in studio.ts). Never opacity 0, so the
+   headline counts as the LCP at first paint. */
+@keyframes hk-spring {
+  0% {
+    transform: scale(1.25);
+    opacity: 0.3;
+    animation-timing-function: cubic-bezier(0.3, 0.3, 0.6, 0.9);
+  }
+  11% {
+    transform: scale(1);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.2, 0.5, 0.4, 1);
+  }
+  39% {
+    transform: scale(0.82);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.35, 1);
+  }
+  80% {
+    transform: scale(1.025);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.4, 1);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero h1 {
+    transform-origin: 50% 50%;
+    animation: hk-spring 900ms;
+  }
+  /* The 125% start must not widen the page on narrow screens. */
+  .hero {
+    overflow-x: clip;
+  }
+}
+.hero h1.is-kinetic .hero-line {
+  overflow: visible;
+}
+.hero h1.is-kinetic .hero-word,
+.hero h1.is-kinetic .hero-char {
+  position: relative;
+}
+.hero h1.is-kinetic .hero-char {
+  -webkit-text-fill-color: transparent;
+}
+.hero h1 .hk-g {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  white-space: pre;
+  -webkit-text-fill-color: currentColor;
+  transform: translateX(-50%) scaleX(var(--hk-fit, 1));
+  pointer-events: none;
+}
+.hero h1 .hk-g:is([data-face='wet'], [data-face='inline'], [data-face='crisis'], [data-face='melt'], [data-face='rampart'], [data-face='shrikhand'], [data-face='bagel'], [data-face='dela']) {
+  font-weight: 400;
+  font-synthesis: none;
+  letter-spacing: 0;
+}
+.hero h1 .hk-g[data-face='wet'] { font-family: 'LazyFX Hero Wet Paint', var(--display); }
+.hero h1 .hk-g[data-face='inline'] { font-family: 'LazyFX Hero Inline', var(--display); }
+.hero h1 .hk-g[data-face='crisis'] { font-family: 'LazyFX Hero Crisis', var(--display); font-variation-settings: 'YEAR' 1979; }
+.hero h1 .hk-g[data-face='melt'] { font-family: 'LazyFX Hero Crisis', var(--display); font-variation-settings: 'YEAR' 2000; }
+.hero h1 .hk-g[data-face='rampart'] { font-family: 'LazyFX Hero Rampart', var(--display); }
+.hero h1 .hk-g[data-face='shrikhand'] { font-family: 'LazyFX Hero Shrikhand', var(--display); }
+.hero h1 .hk-g[data-face='bagel'] { font-family: 'LazyFX Hero Bagel', var(--display); }
+.hero h1 .hk-g[data-face='dela'] { font-family: 'LazyFX Hero Dela', var(--display); }
+.hero h1 .hk-probe {
+  display: inline-block;
+  width: 0;
+  height: 0;
+  vertical-align: baseline;
+}
+.hero h1 .hk-art,
+.hero h1 .hk-emblem,
+.hero h1 .hk-mark,
+.hero h1 .hk-streaks {
+  position: absolute;
+  pointer-events: none;
+}
+.hero h1 .hk-art {
+  left: -1em;
+  right: -1em;
+  display: flex;
+  justify-content: center;
+  opacity: 0;
+  transform-origin: 50% 100%;
+}
+.hero h1 .hk-art img {
+  display: block;
+  width: auto;
+  height: 100%;
+}
+.hero h1 .hk-art[data-box='cap'] {
+  top: calc(var(--hk-base) - 0.73em);
+  height: 0.73em;
+}
+.hero h1 .hk-art[data-box='stem'] {
+  top: calc(var(--hk-base) - 0.76em);
+  height: 0.76em;
+}
+.hero h1 .hk-art[data-box='desc'] {
+  top: calc(var(--hk-base) - 0.55em);
+  height: 0.76em;
+}
+.hero h1 .hk-emblem {
+  left: 50%;
+  top: calc(var(--hk-base) - 0.58em);
+  width: 0.6em;
+  height: 0.6em;
+  margin-left: -0.3em;
+  border: 0.075em solid #19171c;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #fff;
+  opacity: 0;
+}
+.hero h1 .hk-emblem img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.hero h1 .hk-mark {
+  opacity: 0;
+}
+.hero h1 .hk-mark svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.hero h1 .hk-spark {
+  left: 50%;
+  top: calc(var(--hk-base) - 1.13em);
+  width: 0.36em;
+  height: 0.36em;
+  margin-left: -0.18em;
+}
+.hero h1 .hk-starburst {
+  left: 50%;
+  top: calc(var(--hk-base) - 0.77em);
+  width: 1em;
+  height: 1em;
+  margin-left: -0.5em;
+}
+.hero h1 .hk-squiggle {
+  left: 0;
+  width: 100%;
+  top: calc(var(--hk-word-base) + 0.05em);
+  height: 0.2em;
+}
+.hero h1 .hk-streaks {
+  right: calc(100% + 0.08em);
+  top: calc(var(--hk-word-base) - 0.6em);
+  width: 1.4em;
+  height: 0.5em;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.hero h1 .hk-streaks i {
+  display: block;
+  height: 0.07em;
+  border-radius: 1em;
+  transform: scaleX(0);
+}
+.hero h1 .hk-streaks i:nth-child(1) { background: #00afff; margin-right: 0.3em; }
+.hero h1 .hk-streaks i:nth-child(2) { background: #783fed; }
+.hero h1 .hk-streaks i:nth-child(3) { background: #19171c; margin-right: 0.5em; }
 .hero .primary {
   height: 60px;
   min-width: 245px;

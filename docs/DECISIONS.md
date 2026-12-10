@@ -49,3 +49,11 @@ The [storefront design system](../DESIGN.md) defines the visual rules and review
 - Locked by user (2026-12-06). Approved the redesigned storefront and authorized promoting `/studio/` to `/` and merging `design/motion-studio-review` into `main` via PR. The previous storefront remains recoverable at `8ca7932`.
 - Locked by user for the fidelity pass. The rendered reference takes precedence over the supplied specification where their appearance differs. Retain the proposed logo and preserve the earlier film’s editor-to-gallery transition.
 - Decided on delegation. Use original study titles in the opening wordmark strip. They link to the six editable layers and make the purpose of the strip clear without implying customer relationships.
+
+## 2026-12-10 · Hero headline kinetic typography intro
+
+- Locked by user (2026-12-10). Approved [Part A revision 4](SPEC.md#feature-hero-headline-kinetic-typography-intro): an expressive, once-per-load kinetic-type intro for the hero `<h1>` that resolves into today's headline within about 2.6 s. It is built in code, not as a video. Every letter stays readable in every frame.
+- Locked by user (2026-12-10). The intro uses the technique of expressive kinetic type with original LazyFX material only: plugin emblems, LazyFX characters from the image role, and OFL typefaces. No other company's name, links, assets or footage go into the repository (AGENTS.md rule 4).
+- Decided on delegation. Candidate typefaces are Rubik Wet Paint, Monoton, Climate Crisis, Rampart One, Shrikhand and Bagel Fat One, plus the bundled Dela Gothic One. The design pass may swap any of them. Change the set in the spec's Visual ingredients table.
+- Decided on delegation. The added fonts and art share a 120 KB budget, and the burst is skipped if its assets are not ready within 1.5 s of navigation (revision 5; was 800 ms). Change these in the spec's acceptance criteria.
+- Locked by user (2026-12-10), one-time exception to AGENTS.md rule 5. The hero intro build (plan task 3) runs as a Claude subagent from the Claude Code lead session, because the configured implementation worker is reachable only through T3 Code. The character art still goes to the image role.
