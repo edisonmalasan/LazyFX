@@ -10,6 +10,16 @@ import '../styles/studio.css';
 import '../styles/presentation.css';
 
 const reel = ['Fold', 'Index', 'Phase', 'Relay', 'Echo', 'Field'];
+// Keep in sync with the hero intro @font-face rules in presentation.css.
+const heroIntroFonts = [
+  '/fonts/hero-rubik-wet-paint.woff2',
+  '/fonts/hero-intro-inline.woff2',
+  '/fonts/hero-climate-crisis.woff2',
+  '/fonts/hero-rampart-one.woff2',
+  '/fonts/hero-shrikhand.woff2',
+  '/fonts/hero-bagel-fat-one.woff2',
+  '/fonts/dela-gothic-one.woff2',
+];
 ---
 
 <!doctype html>
@@ -22,6 +32,20 @@ const reel = ['Fold', 'Index', 'Phase', 'Relay', 'Echo', 'Field'];
       content="Explore LazyFX motion design plugins and the interactive Product Manager for Adobe After Effects."
     />
     <link rel="icon" href="/studio/mark-ink.svg" />
+    {
+      /* Hero kinetic intro faces: preloaded only when motion is allowed, so
+         reduced-motion visits never fetch them. */
+      heroIntroFonts.map((href) => (
+        <link
+          rel="preload"
+          as="font"
+          type="font/woff2"
+          href={href}
+          crossorigin
+          media="(prefers-reduced-motion: no-preference)"
+        />
+      ))
+    }
     <title>LazyFX — Tools for motion designers</title>
   </head>
   <body>
@@ -38,7 +62,7 @@ const reel = ['Fold', 'Index', 'Phase', 'Relay', 'Echo', 'Field'];
         <h1>
           <span>
             Less <em>repetition.</em>
-          </span>
+          </span>{' '}
           <span>
             More <em>motion.</em>
           </span>
