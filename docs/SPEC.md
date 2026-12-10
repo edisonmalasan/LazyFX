@@ -69,13 +69,13 @@ The discovery phase will inform the first plugin, launch audience, host, and sup
 
 # Feature: Hero headline kinetic typography intro
 
-Status: Part A revision 4, approved by the user on 2026-12-10. History, all on 2026-12-10: revision 1 used single-font style swaps (balanced). Revision 2 moved to an expressive version at the user's request. Revision 3 added the legibility rule after the sketch preview hid whole letters. Revision 4 adds more expressive motion, a new typeface mix, and more swaps and art.
+Status: Part A revision 5, approved by the user on 2026-12-10 (spring entrance with the burst at the squeeze, picked from a side-by-side mock). History, all on 2026-12-10: revision 1 used single-font style swaps (balanced). Revision 2 moved to an expressive version at the user's request. Revision 3 added the legibility rule after the sketch preview hid whole letters. Revision 4 adds more expressive motion, a new typeface mix, and more swaps and art. Revision 5 opens with a spring scale entrance of the clean headline and bursts the letters at the bottom of the squeeze, which also keeps LCP early.
 
 ## Part A · Plain language
 
 ### What changes for the visitor
 
-On page load, the hero headline "Less repetition. More motion." plays an expressive kinetic-typography intro. Letters fly in from scattered positions, oversized and tilted, in a loud mix of display typefaces. Several letters are replaced in turn by LazyFX plugin emblems and hand-drawn LazyFX characters shaped like those letters. Graphic marks burst around them. Then a resolve wave snaps everything into today's clean, bold headline. The intro plays once and finishes within about 2.6 seconds.
+On page load, the clean hero headline "Less repetition. More motion." springs in: it appears oversized and faint, contracts below its normal size, then expands back and settles. At the bottom of that squeeze, its letters burst apart into an expressive kinetic-typography intro: scattered, oversized and tilted, in a loud mix of display typefaces. Several letters are replaced in turn by LazyFX plugin emblems and hand-drawn LazyFX characters shaped like those letters. Graphic marks burst around them. Then a resolve wave snaps everything into today's clean, bold headline. The intro plays once and finishes within about 2.8 seconds.
 
 The headline stays a real `<h1>` text element. It is not a video.
 
@@ -99,11 +99,13 @@ Every word stays readable in every frame. A letter may change typeface or be rep
 
 | Time | What the visitor sees |
 | --- | --- |
-| 0.00–0.55 s | The chip fades in. Letters fly in from scattered positions (up to about half a letter-height off the line), scaled 0.4 to 1.6 and tilted up to 25°, with a springy overshoot. Line 1 starts first, and line 2 overlaps it. The "L" character leans in. Speed streaks whip behind "More". |
+| 0.00–0.35 s | Spring entrance, from the first paint. The whole clean headline appears at 125 % scale and about 30 % opacity, reaches full opacity by about 0.1 s, and contracts to about 82 % at 0.35 s. The chip fades in. |
+| 0.35–0.60 s | The burst, at the bottom of the squeeze. Letters burst apart from the line in a quick left-to-right ripple (about 0.15 s across the headline), landing scattered up to about half a letter-height off the line, scaled 0.6 to 1.5, tilted up to 25°, each in a display typeface. Speed streaks whip behind "More". Meanwhile, the headline as a whole springs back past full size to about 102 %. |
+| 0.60–0.90 s | The headline block settles at 100 % while the scattered letters ease into the first wave. |
 | 0.34 s | The CTA rises in on its current timing, so the call to action is not delayed. |
-| 0.55–1.55 s | Three coordinated typeface waves, about 8 swaps per second, each wave rolling through the line. Letters bob on uneven baselines and a few flip. Substitutions take turns within each word: in "repetition." the "p" character, then the spark and starburst; in "More" the "M" character, then the emblem "o"; in "motion." the emblem "o", then the "i" character. |
-| 1.55–2.30 s | The resolve wave runs left to right. Each letter drops onto the baseline with a squash into the clean Studio Display 800 style. Characters hop out and emblems shrink away as their letters return. The squiggle draws under "motion." and then fades. |
-| 2.30–2.60 s | The final settle. "repetition." and "motion." run the existing violet-to-Ink sweep, and the headline is identical to today's resting design. |
+| 0.60–1.60 s | Three coordinated typeface waves, about 8 swaps per second, each wave rolling through the line. Letters bob on uneven baselines and a few flip. Substitutions take turns within each word: in "repetition." the "p" character, then the spark and starburst; in "More" the "M" character, then the emblem "o"; in "motion." the emblem "o", then the "i" character. |
+| 1.60–2.35 s | The resolve wave runs left to right. Each letter drops onto the baseline with a squash into the clean Studio Display 800 style. Characters hop out and emblems shrink away as their letters return. The squiggle draws under "motion." and then fades. |
+| 2.35–2.80 s | The final settle. "repetition." and "motion." run the existing violet-to-Ink sweep, and the headline is identical to today's resting design. |
 
 ### Scope
 
@@ -124,19 +126,22 @@ The image role runs through Codex, which this Claude Code session cannot reach. 
 
 ### Risks
 
-- Extra fonts and art add weight. Each font is subset to about ten glyphs, and the intro is skipped if its assets are not ready within 800 ms.
+- Extra fonts and art add weight. Each font is subset to about ten glyphs and preloaded only when motion is allowed. The burst waits for its assets, and if they are not ready within 1.5 s of navigation, the visitor sees only the spring entrance.
 - This much motion on the page's most important line can feel noisy. Design review may cut ingredients. The ceiling is three typeface waves and six substitutions in total.
 - Each letter keeps its final width to prevent layout shift. Wide display glyphs are scaled to fit their slot, so some typefaces look compressed during the intro.
 - If a character is late, rejected, or does not read as its letter, that substitution is dropped and the rest of the intro ships.
 
 ### How done is judged
 
-- **Given** a visitor with full motion, **when** the page loads, **then** the letters appear in at least five typefaces, two plugin emblems and at least three graphic marks take part, and the headline matches today's resting design by 2.6 s.
+- **Given** a visitor with full motion, **when** the page loads, **then** the letters appear in at least five typefaces, two plugin emblems and at least three graphic marks take part, and the headline matches today's resting design by 2.8 s.
 - **Given** any frame of the intro, **when** a viewer reads the headline, **then** every letter is present and recognisable, whether as a typeface variant, an emblem or a character shaped like that letter, and no word has more than one substituted letter.
 - **Given** the intro plays, **when** it reaches 0.34 s, **then** the CTA has started its usual entrance, unchanged from today.
 - **Given** a visitor with full motion, **when** the intro plays, **then** the headline box, chip, CTA and content below do not move (no layout shift from the hero).
 - **Given** a visitor with `prefers-reduced-motion: reduce`, **when** the page loads, **then** the headline renders static and no intro assets are downloaded.
-- **Given** the fonts or art have not loaded within 800 ms, **when** the intro would start, **then** it is skipped and the static headline shows.
+- **Given** a visitor with full motion, **when** the page first paints, **then** the clean headline is visible (spring entrance at 125 % and fading in), it contracts to about 82 % by 0.35 s, and it settles at 100 % by about 0.9 s with one small overshoot. This happens even if JavaScript fails.
+- **Given** the script and intro assets are ready by the bottom of the squeeze, **when** the spring reaches about 82 %, **then** the letters burst from that point.
+- **Given** the script or assets are ready later than the squeeze but within 1.5 s of navigation, **when** they become ready, **then** the burst starts from the settled headline. Later than 1.5 s, there is no burst, only the spring entrance.
+- **Given** a visitor with full motion on a fast connection, **when** the page loads, **then** LCP is the first paint of the clean headline (well under 2.5 s), and the intro's end does not create a later LCP entry.
 - **Given** a screen reader user, **when** they reach the headline, **then** it is announced once as "Less repetition. More motion.", and emblems, characters and marks are hidden from assistive technology.
 - **Given** JavaScript is disabled or fails, **when** the page loads, **then** the headline is plain, readable text in its final style.
 - **Given** the intro plays, **when** colour elements appear and leave, **then** no region changes between light and dark more than three times in any second.
@@ -148,7 +153,7 @@ The image role runs through Codex, which this Claude Code session cannot reach. 
 ### Standards applied
 
 - WCAG 2.2 AA: 1.1.1 Non-text Content (decorative art hidden), 1.3.1 Info and Relationships (real heading text), 2.3.1 Three Flashes or Below Threshold, 2.2.2 Pause, Stop, Hide (the intro ends under 5 s), and reduced-motion support per DESIGN.md. [W3C WCAG 2.2](https://www.w3.org/TR/WCAG22/)
-- Core Web Vitals: CLS of 0.1 or less, and LCP not delayed, because the final text paints first and the intro never blocks on assets. [web.dev CLS](https://web.dev/articles/cls), [web.dev LCP](https://web.dev/articles/lcp)
+- Core Web Vitals: CLS of 0.1 or less, and LCP not delayed, because the clean headline paints at first paint (the spring is CSS) and the intro never blocks it. [web.dev CLS](https://web.dev/articles/cls), [web.dev LCP](https://web.dev/articles/lcp)
 - Fonts: self-hosted, subset `.woff2` files, loaded on demand, with licence notices kept beside them. [web.dev font best practices](https://web.dev/articles/font-best-practices), [SIL Open Font License](https://openfontlicense.org/)
 - Motion: animate `transform` and `opacity`; typeface swaps are class changes inside fixed-size boxes. [web.dev animations guide](https://web.dev/articles/animations-guide)
 - Originality: AGENTS.md rule 4, and Agent-kit's image rule (characters come from the image role; never drawn by the lead).
@@ -157,7 +162,9 @@ The image role runs through Codex, which this Claude Code session cannot reach. 
 
 - `src/scripts/studio.ts`, hero block (inside the existing `prefers-reduced-motion: no-preference` `matchMedia`): extend `SplitText` to `type: 'lines, words, chars'` with `charsClass: 'hero-char'`, keeping `aria: 'auto'` and the descender-safe mask.
 - Lock each `.hero-char` to its measured final width. Glyph variants render inside it, centred, with `scaleX` to fit when wider. Scattered entrances and bobbing use transforms only; lift the line mask (`overflow: clip`) during the intro and restore it after, keeping all motion inside the hero section.
-- Add `@font-face` rules for the intro faces under a `hero-kinetic` scope. Load them only from the intro path with `document.fonts.load` and race the art decode against an 800 ms timeout. On timeout, skip the intro.
+- Spring entrance: a CSS `@keyframes` animation on `.hero h1` inside `@media (prefers-reduced-motion: no-preference)`, running from first paint without JavaScript: `scale(1.25)` with `opacity 0.3` → `scale(1)` with `opacity 1` at about 11 % → `scale(0.82)` at about 39 % (0.35 s) → `scale(1.025)` at about 80 % → `scale(1)` at 900 ms. Use eased segments, keep `transform-origin` centred, and never hide the headline with `opacity: 0` (it must count for LCP at first paint).
+- Burst timing: the script reads the spring's `currentTime` from `getAnimations()` and starts the burst at 350 ms of the spring if assets are ready. Otherwise it starts the burst when ready, up to 1.5 s after navigation (`performance.now()`), and skips it after that. Remove the old `hk-pending` hide. The chip and CTA keep their timings.
+- Add `@font-face` rules for the intro faces under a `hero-kinetic` scope, preloaded with `media="(prefers-reduced-motion: no-preference)"`, and await them with `document.fonts.load` within the timing above.
 - Put substitution layers (emblem `<img>`, character art, inline SVG marks) as `aria-hidden` absolutely positioned children of their char slot, so the text flow never changes. A substitution layer and its letter crossfade, so the letter is never absent.
 - Use one GSAP timeline: scattered pop-in, three swap waves (class toggles on a step), turn-taking substitutions, resolve wave, then the existing `em .hero-word` colour sweep. The chip and CTA keep their timings. Draw the squiggle with `DrawSVGPlugin`, which the site already uses.
 - `autoSplit` re-runs `onSplit` on resize and font load: guard with a played-once flag so a re-split builds the settled state without replaying.
