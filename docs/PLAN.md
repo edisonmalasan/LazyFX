@@ -23,3 +23,17 @@ The storefront repo keeps the shared spec and plan. Each repo keeps its own inst
 - [x] Check both commits, the spec references, and both walkthroughs. Confirm the decision logs agree about ownership, the first product, and publication approval. Bring the result to the user in this thread.
 
 Foundation commits were `bcbe680` in `LazyFX` and `16bb620` in `LazyFX-plugins`. The support walkthrough kept the reply with the storefront lead. The release walkthrough kept the untested system marked unverified and reserved publication approval for the user.
+
+---
+
+# Hero headline kinetic typography intro plan
+
+**Spec.** [Hero headline kinetic typography intro](SPEC.md#feature-hero-headline-kinetic-typography-intro). Part A revision 4 was approved on 2026-12-10. Branch: `feat/hero-kinetic-type`.
+
+Tasks 1 and 2 can run in parallel. Task 3 can start before task 2 finishes, because it ships with marked placeholders for characters that are not ready yet.
+
+- [ ] **1. Design pass (Designer).** Confirm the typeface set against the spec's personality list, the substitution map and the storyboard timings. Check the licence and subset size of each face. Record any change as a specific spec revision for the user. Verify: a written note on the DESIGN.md review dimensions, and each font's subset size listed.
+- [ ] **2. Character art (Image role).** Produce the four letter-shaped characters from [the image brief](briefs/hero-kinetic-image.md). At most two revision rounds. Verify: the lead views every file, checks that each one reads as its letter at 64 px, and checks size and transparency.
+- [ ] **3. Build (Implementation worker).** Implement Part B from [the implementation brief](briefs/hero-kinetic-implementation.md). Verify: `npm run typecheck` and `npm run build` pass, and the worker returns screenshots at 1440, 1080 and 390 px plus a reduced-motion run.
+- [ ] **4. Verification (Lead).** Check each Given/When/Then in the spec against the running build: frame captures for legibility, the CTA start time, CLS from a performance trace, reduced motion, no-JS, the 800 ms skip, and screen-reader output. Run the `anti-slop` check on the diff. Verify: pasted command output and captures in the PR.
+- [ ] **5. Review and PR.** Run the DESIGN.md review, update `MOTION.md` and `docs/studio/DESIGN.md`, and open a PR per [the GitHub workflow](GITHUB-WORKFLOW.md). Merging needs the user's specific approval.

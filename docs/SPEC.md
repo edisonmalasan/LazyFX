@@ -64,3 +64,103 @@ The discovery phase will inform the first plugin, launch audience, host, and sup
 - Use the Agent-Kit Web playbook for storefront planning. The plugin lead will select host-specific development and testing guidance once discovery identifies a feasible plugin format.
 - Use a simple versioned release record alongside the corresponding product. The storefront can publish the customer-facing fields manually at first. Evaluate automation when release volume makes it worthwhile.
 - The foundation checks use sample records and a support walkthrough. When commerce design starts, assess checkout, refunds, license handling, privacy, and payment security against the chosen provider and markets before implementation.
+
+---
+
+# Feature: Hero headline kinetic typography intro
+
+Status: Part A revision 4, approved by the user on 2026-12-10. History, all on 2026-12-10: revision 1 used single-font style swaps (balanced). Revision 2 moved to an expressive version at the user's request. Revision 3 added the legibility rule after the sketch preview hid whole letters. Revision 4 adds more expressive motion, a new typeface mix, and more swaps and art.
+
+## Part A · Plain language
+
+### What changes for the visitor
+
+On page load, the hero headline "Less repetition. More motion." plays an expressive kinetic-typography intro. Letters fly in from scattered positions, oversized and tilted, in a loud mix of display typefaces. Several letters are replaced in turn by LazyFX plugin emblems and hand-drawn LazyFX characters shaped like those letters. Graphic marks burst around them. Then a resolve wave snaps everything into today's clean, bold headline. The intro plays once and finishes within about 2.6 seconds.
+
+The headline stays a real `<h1>` text element. It is not a video.
+
+Everything is original to LazyFX: our own plugin emblems, characters drawn for LazyFX, and openly licensed typefaces. The intro follows the general technique of expressive kinetic type. It does not copy any other site's letterforms, characters, choreography or timing (AGENTS.md rule 4).
+
+### Visual ingredients
+
+| Ingredient | Source |
+| --- | --- |
+| Typefaces | Six openly licensed (OFL) display faces, each subset to the headline's letters only. Candidates: Rubik Wet Paint (dripping), Monoton (inline multi-stroke), Climate Crisis (melting, variable), Rampart One (3D outline), Shrikhand (heavy retro italic) and Bagel Fat One (fat rounded), plus the bundled Dela Gothic One. The design pass confirms the set. |
+| Experimental letterforms | Variable-axis extremes (Climate Crisis melt), skews, stretches, and per-letter flips around the vertical axis. |
+| Glyph substitutions | Plugin emblem tiles from `public/studio/plugins/` replace the "o" in "More" and the first "o" in "motion.". |
+| Hand-drawn illustrations | Four small LazyFX characters, each drawn so its body forms its letter: the "L" in "Less" (a character leaning back on its heels), the "p" in "repetition." (stem and round belly), the "M" in "More" (arms raised in a stretch), and the "i" in "motion." (body as stem, head as dot). The image role produces them from a written brief. |
+| Graphic marks | A spark that pops off the dot of the "i" in "repetition.", a starburst that collapses into its "o", a hand-drawn squiggle that underlines "motion.", and speed streaks behind "More". These are simple vector shapes in plugin colours. |
+
+### Legibility rule
+
+Every word stays readable in every frame. A letter may change typeface or be replaced by an emblem or character only when the replacement still reads as that letter. No letter disappears or is left as an empty gap, and at most one letter per word is substituted at a time. Substitutions in the same word take turns.
+
+### Storyboard
+
+| Time | What the visitor sees |
+| --- | --- |
+| 0.00–0.55 s | The chip fades in. Letters fly in from scattered positions (up to about half a letter-height off the line), scaled 0.4 to 1.6 and tilted up to 25°, with a springy overshoot. Line 1 starts first, and line 2 overlaps it. The "L" character leans in. Speed streaks whip behind "More". |
+| 0.34 s | The CTA rises in on its current timing, so the call to action is not delayed. |
+| 0.55–1.55 s | Three coordinated typeface waves, about 8 swaps per second, each wave rolling through the line. Letters bob on uneven baselines and a few flip. Substitutions take turns within each word: in "repetition." the "p" character, then the spark and starburst; in "More" the "M" character, then the emblem "o"; in "motion." the emblem "o", then the "i" character. |
+| 1.55–2.30 s | The resolve wave runs left to right. Each letter drops onto the baseline with a squash into the clean Studio Display 800 style. Characters hop out and emblems shrink away as their letters return. The squiggle draws under "motion." and then fades. |
+| 2.30–2.60 s | The final settle. "repetition." and "motion." run the existing violet-to-Ink sweep, and the headline is identical to today's resting design. |
+
+### Scope
+
+In: the intro above on desktop, tablet and phone; up to six subset display typefaces; reuse of the six plugin emblems; four new LazyFX character illustrations from the image role; vector graphic marks; reduced-motion, no-JavaScript and slow-loading fallbacks; updates to `MOTION.md` and `docs/studio/DESIGN.md`.
+
+Out: changes to the headline copy, chip, CTA or marquee; replaying the intro on hover or scroll; sound; a video version.
+
+### Size and order of work
+
+This is larger than balanced: about 3 to 4 days of build and review, plus the image role's turnaround for the four characters.
+
+1. Design pass: typeface set, substitution map, frame storyboard, then DESIGN.md review.
+2. Image role: four LazyFX characters from a written brief, with at most two revision rounds.
+3. Implementation worker: build to this spec.
+4. Verification and design review, then a PR.
+
+The image role runs through Codex, which this Claude Code session cannot reach. Until the art exists, the build uses marked placeholders, and the intro ships without characters.
+
+### Risks
+
+- Extra fonts and art add weight. Each font is subset to about ten glyphs, and the intro is skipped if its assets are not ready within 800 ms.
+- This much motion on the page's most important line can feel noisy. Design review may cut ingredients. The ceiling is three typeface waves and six substitutions in total.
+- Each letter keeps its final width to prevent layout shift. Wide display glyphs are scaled to fit their slot, so some typefaces look compressed during the intro.
+- If a character is late, rejected, or does not read as its letter, that substitution is dropped and the rest of the intro ships.
+
+### How done is judged
+
+- **Given** a visitor with full motion, **when** the page loads, **then** the letters appear in at least five typefaces, two plugin emblems and at least three graphic marks take part, and the headline matches today's resting design by 2.6 s.
+- **Given** any frame of the intro, **when** a viewer reads the headline, **then** every letter is present and recognisable, whether as a typeface variant, an emblem or a character shaped like that letter, and no word has more than one substituted letter.
+- **Given** the intro plays, **when** it reaches 0.34 s, **then** the CTA has started its usual entrance, unchanged from today.
+- **Given** a visitor with full motion, **when** the intro plays, **then** the headline box, chip, CTA and content below do not move (no layout shift from the hero).
+- **Given** a visitor with `prefers-reduced-motion: reduce`, **when** the page loads, **then** the headline renders static and no intro assets are downloaded.
+- **Given** the fonts or art have not loaded within 800 ms, **when** the intro would start, **then** it is skipped and the static headline shows.
+- **Given** a screen reader user, **when** they reach the headline, **then** it is announced once as "Less repetition. More motion.", and emblems, characters and marks are hidden from assistive technology.
+- **Given** JavaScript is disabled or fails, **when** the page loads, **then** the headline is plain, readable text in its final style.
+- **Given** the intro plays, **when** colour elements appear and leave, **then** no region changes between light and dark more than three times in any second.
+- **Given** the intro has finished, **when** the window is resized or a font loads late, **then** the intro does not replay.
+- **Given** widths of 1440, 1080 and 390 px, **when** the intro plays and settles, **then** nothing clips outside the hero and the final line breaks match today's design.
+- **Given** the change is built, **when** typecheck and production build run, **then** both pass, and the added fonts and art total no more than 120 KB.
+- **Given** the repository, **when** the change is reviewed, **then** it contains no other company's name, link, assets or captured footage.
+
+### Standards applied
+
+- WCAG 2.2 AA: 1.1.1 Non-text Content (decorative art hidden), 1.3.1 Info and Relationships (real heading text), 2.3.1 Three Flashes or Below Threshold, 2.2.2 Pause, Stop, Hide (the intro ends under 5 s), and reduced-motion support per DESIGN.md. [W3C WCAG 2.2](https://www.w3.org/TR/WCAG22/)
+- Core Web Vitals: CLS of 0.1 or less, and LCP not delayed, because the final text paints first and the intro never blocks on assets. [web.dev CLS](https://web.dev/articles/cls), [web.dev LCP](https://web.dev/articles/lcp)
+- Fonts: self-hosted, subset `.woff2` files, loaded on demand, with licence notices kept beside them. [web.dev font best practices](https://web.dev/articles/font-best-practices), [SIL Open Font License](https://openfontlicense.org/)
+- Motion: animate `transform` and `opacity`; typeface swaps are class changes inside fixed-size boxes. [web.dev animations guide](https://web.dev/articles/animations-guide)
+- Originality: AGENTS.md rule 4, and Agent-kit's image rule (characters come from the image role; never drawn by the lead).
+
+## Part B · Technical notes
+
+- `src/scripts/studio.ts`, hero block (inside the existing `prefers-reduced-motion: no-preference` `matchMedia`): extend `SplitText` to `type: 'lines, words, chars'` with `charsClass: 'hero-char'`, keeping `aria: 'auto'` and the descender-safe mask.
+- Lock each `.hero-char` to its measured final width. Glyph variants render inside it, centred, with `scaleX` to fit when wider. Scattered entrances and bobbing use transforms only; lift the line mask (`overflow: clip`) during the intro and restore it after, keeping all motion inside the hero section.
+- Add `@font-face` rules for the intro faces under a `hero-kinetic` scope. Load them only from the intro path with `document.fonts.load` and race the art decode against an 800 ms timeout. On timeout, skip the intro.
+- Put substitution layers (emblem `<img>`, character art, inline SVG marks) as `aria-hidden` absolutely positioned children of their char slot, so the text flow never changes. A substitution layer and its letter crossfade, so the letter is never absent.
+- Use one GSAP timeline: scattered pop-in, three swap waves (class toggles on a step), turn-taking substitutions, resolve wave, then the existing `em .hero-word` colour sweep. The chip and CTA keep their timings. Draw the squiggle with `DrawSVGPlugin`, which the site already uses.
+- `autoSplit` re-runs `onSplit` on resize and font load: guard with a played-once flag so a re-split builds the settled state without replaying.
+- Fonts go in `public/fonts/` with OFL notices. Character art goes in `public/studio/hero/` as WebP or SVG with transparency.
+- Update the hero headline entry in `MOTION.md` and the hero row in `docs/studio/DESIGN.md`. Run the DESIGN.md review before merge.
+- Implementation goes to the implementation worker (AGENTS.md rule 5). The brief includes the project skill restore and verification commands from rule 6, and contains no other company's name or links.
