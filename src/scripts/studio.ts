@@ -548,9 +548,12 @@ const marksTrack = document.querySelector<HTMLElement>('.marks-track');
 // typography intro"). Letters fly in through a mix of OFL display faces, take
 // turns with plugin emblems, LazyFX characters and vector marks, then resolve
 // into the resting Studio Display headline. Every letter stays readable.
-const HERO_ASSET_BUDGET_MS = 800;
+// The CSS spring (presentation.css, hk-spring) reaches the bottom of its
+// squeeze at 350 ms; the burst starts there when the assets are ready, or
+// when they become ready, up to 1.5 s after navigation.
+const HERO_SQUEEZE_MS = 350;
+const HERO_BURST_DEADLINE_MS = 1500;
 const HERO_GLYPHS = 'LesrpitonMm.';
-const heroClock = performance.now();
 let heroIntroPlayed = false;
 
 // Face ids match the [data-face] rules in presentation.css.
@@ -627,29 +630,31 @@ type HeroSub =
     };
 
 // Substitution map. Words: 0 "Less", 1 "repetition.", 2 "More", 3 "motion.".
+// Times are seconds on the intro timeline, which starts with the burst
+// (0.35 s into the spring when the assets are ready in time).
 // Substitutions in the same word take turns.
 // Characters stay off (`ready: false`) until their art is approved: an off
 // character is never requested. To switch one on, add its file to
 // public/studio/hero/ (for example char-L.webp) and set `ready: true` on its
 // row. A switched-on character whose file then fails to load is skipped.
 const HERO_SUBS: HeroSub[] = [
-  { kind: 'character', word: 0, char: 0, letter: 'L', src: '/studio/hero/char-L.webp', ready: false, box: 'cap', at: 0.12, until: 'resolve', lean: true },
-  { kind: 'wordmark', mark: 'streaks', word: 2, at: 0.14, until: 0.55 },
-  { kind: 'character', word: 1, char: 2, letter: 'p', src: '/studio/hero/char-p.webp', ready: false, box: 'desc', at: 0.62, until: 0.9 },
-  { kind: 'character', word: 2, char: 0, letter: 'M', src: '/studio/hero/char-M.webp', ready: false, box: 'cap', at: 0.62, until: 0.9 },
-  { kind: 'emblem', word: 3, char: 1, letter: 'o', src: '/studio/plugins/lazygrid.svg', at: 0.62, until: 0.9 },
-  { kind: 'mark', mark: 'spark', word: 1, char: 5, letter: 'i', at: 1.04, until: 1.3 },
-  { kind: 'emblem', word: 2, char: 1, letter: 'o', src: '/studio/plugins/lazysnap.svg', at: 1.06, until: 'resolve' },
-  { kind: 'character', word: 3, char: 3, letter: 'i', src: '/studio/hero/char-i.webp', ready: false, box: 'stem', at: 1.06, until: 'resolve' },
-  { kind: 'mark', mark: 'starburst', word: 1, char: 8, letter: 'o', at: 1.18, until: 1.46 },
-  { kind: 'wordmark', mark: 'squiggle', word: 3, at: 1.7, until: 2.28 },
+  { kind: 'character', word: 0, char: 0, letter: 'L', src: '/studio/hero/char-L.webp', ready: false, box: 'cap', at: 0.08, until: 'resolve', lean: true },
+  { kind: 'wordmark', mark: 'streaks', word: 2, at: 0.02, until: 0.3 },
+  { kind: 'character', word: 1, char: 2, letter: 'p', src: '/studio/hero/char-p.webp', ready: false, box: 'desc', at: 0.32, until: 0.6 },
+  { kind: 'character', word: 2, char: 0, letter: 'M', src: '/studio/hero/char-M.webp', ready: false, box: 'cap', at: 0.32, until: 0.6 },
+  { kind: 'emblem', word: 3, char: 1, letter: 'o', src: '/studio/plugins/lazygrid.svg', at: 0.32, until: 0.6 },
+  { kind: 'mark', mark: 'spark', word: 1, char: 5, letter: 'i', at: 0.74, until: 1.0 },
+  { kind: 'emblem', word: 2, char: 1, letter: 'o', src: '/studio/plugins/lazysnap.svg', at: 0.76, until: 'resolve' },
+  { kind: 'character', word: 3, char: 3, letter: 'i', src: '/studio/hero/char-i.webp', ready: false, box: 'stem', at: 0.76, until: 'resolve' },
+  { kind: 'mark', mark: 'starburst', word: 1, char: 8, letter: 'o', at: 0.88, until: 1.16 },
+  { kind: 'wordmark', mark: 'squiggle', word: 3, at: 1.4, until: 1.98 },
 ];
 // Letters that swing around the vertical axis during the typeface waves.
 const HERO_FLIPS = [
-  { word: 1, char: 7, at: 0.72 },
-  { word: 3, char: 5, at: 0.9 },
-  { word: 1, char: 4, at: 1.2 },
-  { word: 3, char: 4, at: 1.32 },
+  { word: 1, char: 7, at: 0.42 },
+  { word: 3, char: 5, at: 0.6 },
+  { word: 1, char: 4, at: 0.9 },
+  { word: 3, char: 4, at: 1.02 },
 ];
 
 const HERO_MARK_SVG = {
@@ -698,9 +703,9 @@ function heroBaseline(host: HTMLElement) {
   return top;
 }
 
-// Resolves with the character files that exist, or null when the fonts or
-// emblems miss the 800 ms budget (the intro is then skipped).
-function loadHeroIntroAssets(): Promise<Set<string> | null> {
+// Resolves with the character files that loaded, or null when a font or
+// emblem fails.
+async function loadHeroIntroAssets(): Promise<Set<string> | null> {
   const decode = (src: string) => {
     const img = new Image();
     img.src = src;
@@ -728,18 +733,67 @@ function loadHeroIntroAssets(): Promise<Set<string> | null> {
       ? [decode(sub.src).then((ok) => (ok ? sub.src : ''))]
       : [],
   );
-  const ready = Promise.all([...fonts, ...emblems])
-    .then(() => Promise.all(characters))
-    .then((found) => new Set(found.filter(Boolean)))
-    .catch(() => null);
-  const remaining = Math.max(
-    0,
-    HERO_ASSET_BUDGET_MS - (performance.now() - heroClock),
-  );
-  const timeout = new Promise<null>((resolve) =>
-    setTimeout(() => resolve(null), remaining),
-  );
-  return Promise.race([ready, timeout]);
+  try {
+    await Promise.all([...fonts, ...emblems]);
+    return new Set((await Promise.all(characters)).filter(Boolean));
+  } catch {
+    return null;
+  }
+}
+
+function heroSpring(heading: HTMLElement) {
+  return heading
+    .getAnimations()
+    .find(
+      (a): a is CSSAnimation =>
+        a instanceof CSSAnimation && a.animationName === 'hk-spring',
+    );
+}
+
+// True once the clean headline has been reported as a largest contentful
+// paint. Splitting it before then would make the end-of-intro revert the
+// page's LCP. Browsers without the LCP API do not wait.
+let heroHeadlinePainted = !PerformanceObserver.supportedEntryTypes?.includes(
+  'largest-contentful-paint',
+);
+if (!heroHeadlinePainted && heroHeading) {
+  new PerformanceObserver((list, observer) => {
+    const painted = list
+      .getEntries()
+      .some((e) => {
+        const el = (e as PerformanceEntry & { element?: Element | null })
+          .element;
+        return !!el && heroHeading.contains(el);
+      });
+    if (painted) {
+      heroHeadlinePainted = true;
+      observer.disconnect();
+    }
+  }).observe({ type: 'largest-contentful-paint', buffered: true });
+}
+
+// Calls start() at the bottom of the spring's squeeze, or at once if the
+// squeeze has passed, once the clean headline has painted; never after the
+// 1.5 s deadline.
+function atHeroSqueeze(heading: HTMLElement, start: () => void, skip: () => void) {
+  const tick = () => {
+    if (performance.now() > HERO_BURST_DEADLINE_MS) {
+      skip();
+      return;
+    }
+    if (!heroHeadlinePainted) {
+      requestAnimationFrame(tick);
+      return;
+    }
+    const spring = heroSpring(heading);
+    const t = spring ? Number(spring.currentTime ?? 0) : Infinity;
+    if (spring && spring.playState !== 'finished' && t < HERO_SQUEEZE_MS) {
+      requestAnimationFrame(tick);
+      return;
+    }
+    start();
+  };
+  tick();
 }
 
 function buildHeroIntro(
@@ -785,16 +839,22 @@ function buildHeroIntro(
   if (!slots.length) return tl;
 
   // Lock each slot to its final width so no swap can shift the layout.
-  const widths = slots.map((s) => s.el.getBoundingClientRect().width);
+  // The heading may be mid-spring, so undo its scale from measured boxes.
+  const unscale =
+    heading.offsetWidth / (heading.getBoundingClientRect().width || 1) || 1;
+  const widths = slots.map((s) => s.el.getBoundingClientRect().width * unscale);
   slots.forEach((s, i) => {
     s.el.style.width = widths[i] + 'px';
     s.glyph = heroLayer('span', 'hk-g', s.el);
     s.glyph.textContent = s.el.firstChild?.textContent ?? '';
+    // Explicit start value, so a timeline that is synced or sought backwards
+    // restores full width rather than scaleX(0).
+    s.glyph.style.setProperty('--hk-fit', '1');
   });
   HERO_FACES.forEach((face) => {
     slots.forEach((s) => s.glyph.setAttribute('data-face', face));
     slots.forEach((s, i) => {
-      const w = s.glyph.getBoundingClientRect().width;
+      const w = s.glyph.getBoundingClientRect().width * unscale;
       s.fits[face] = w > widths[i] ? widths[i] / w : 1;
     });
   });
@@ -828,33 +888,52 @@ function buildHeroIntro(
     0,
   );
 
-  // 0.00–0.55 s: scattered, oversized, tilted pop-in in a mix of faces.
+  // Burst (spring time 0.35–0.60 s): the clean letters burst apart in a
+  // 0.15 s left-to-right ripple into scattered, scaled, tilted display-face
+  // letters, then ease back onto the line as the first wave begins. These
+  // transforms sit inside the heading's CSS spring scale and compose with it.
   slots.forEach((s, i) => {
-    const t = 0.02 + s.line * 0.04 + s.col * 0.1;
-    showFace(s, HERO_FACES[(i * 3) % HERO_FACES.length], 0);
-    tl.from(
+    const t = s.col * 0.15 + s.line * 0.02;
+    showFace(s, HERO_FACES[(i * 3) % HERO_FACES.length], t);
+    tl.to(
       s.el,
       {
-        x: em((heroRand(i, 1) - 0.5) * 0.8),
-        yPercent: (heroRand(i, 2) - 0.5) * 100,
-        scale: 0.4 + heroRand(i, 3) * 1.2,
-        rotation: (heroRand(i, 4) - 0.5) * 50,
-        duration: 0.32,
-        ease: 'back.out(2.2)',
+        // Small sideways scatter keeps letter order, so words stay readable.
+        x: em((heroRand(i, 1) - 0.5) * 0.2),
+        yPercent: (heroRand(i, 2) - 0.5) * 50,
+        // Larger and smaller letters alternate, kept within 0.8–1.3 so a big
+        // letter never covers its neighbour (legibility rule).
+        scale:
+          i % 2 ? 1.1 + heroRand(i, 3) * 0.2 : 0.8 + heroRand(i, 3) * 0.2,
+        rotation: (heroRand(i, 4) - 0.5) * 30,
+        duration: 0.2,
+        ease: 'back.out(1.8)',
       },
       t,
     );
-    tl.from(s.el, { opacity: 0, duration: 0.06, ease: 'none' }, t);
+    tl.to(
+      s.el,
+      {
+        x: 0,
+        yPercent: 0,
+        scale: 1,
+        rotation: 0,
+        duration: 0.24,
+        ease: 'power3.inOut',
+      },
+      t + 0.22,
+    );
   });
 
-  // 0.55–1.55 s: three typeface waves (about 8 swaps per second), bobbing.
+  // Spring time 0.60–1.60 s: three typeface waves (about 8 swaps per
+  // second), bobbing.
   HERO_WAVES.forEach((set, w) => {
     set.forEach((_, step) => {
       slots.forEach((s, i) => {
         showFace(
           s,
           set[(step + i) % set.length],
-          0.55 + w * 0.33 + step * 0.11 + s.col * 0.12,
+          0.25 + w * 0.33 + step * 0.11 + s.col * 0.12,
         );
       });
     });
@@ -869,7 +948,7 @@ function buildHeroIntro(
         yoyo: true,
         repeat: 3,
       },
-      0.58,
+      0.28,
     );
   });
   HERO_FLIPS.forEach(({ word, char, at }) => {
@@ -888,9 +967,10 @@ function buildHeroIntro(
     }
   });
 
-  // 1.55–2.30 s: resolve wave, left to right, with a squash onto the baseline.
+  // Spring time 1.60–2.35 s: resolve wave, left to right, with a squash onto
+  // the baseline.
   slots.forEach((s) => {
-    const t = 1.55 + s.col * 0.3 + s.line * 0.02;
+    const t = 1.25 + s.col * 0.3 + s.line * 0.02;
     s.resolveAt = t;
     tl.set(s.glyph, { attr: { 'data-face': '' }, '--hk-fit': 1 }, t);
     tl.to(s.el, { y: em(-0.2), duration: 0.08, ease: 'power2.out' }, t - 0.08);
@@ -1060,7 +1140,7 @@ function buildHeroIntro(
     tl.to(slot.glyph, { opacity: 1, duration: 0.14, ease: 'none' }, until);
   });
 
-  // 2.30–2.60 s: the existing violet-to-Ink accent sweep, compressed.
+  // Spring time 2.35–2.80 s: the existing violet-to-Ink accent sweep.
   const emWords = Array.from(
     heading.querySelectorAll<HTMLElement>('em .hero-word'),
   );
@@ -1068,8 +1148,8 @@ function buildHeroIntro(
     tl.fromTo(
       emWords,
       { color: '#783fed' },
-      { color: '#19171c', duration: 0.24, stagger: 0.06, ease: 'power2.out' },
-      2.3,
+      { color: '#19171c', duration: 0.35, stagger: 0.1, ease: 'power2.out' },
+      2.0,
     );
   }
 
@@ -1109,48 +1189,55 @@ mm.add('(prefers-reduced-motion: no-preference)', () => {
     );
   }
 
-  // Headline intro: the static headline is the fallback for slow assets,
-  // and a played-once guard keeps autoSplit re-splits from replaying it.
+  // Headline intro: the CSS spring plays from first paint with the clean
+  // headline; the burst joins at the squeeze when the assets are ready, or
+  // later up to the 1.5 s deadline. A played-once guard keeps autoSplit
+  // re-splits from replaying it.
   let heroSplit: SplitText | undefined;
   let heroActive = true;
   const clearHeroIntro = () => {
     heroSplit?.revert();
     heroSplit = undefined;
     if (heroHeading) {
-      heroHeading.classList.remove('hk-pending', 'is-kinetic');
+      heroHeading.classList.remove('is-kinetic');
       heroHeading.style.removeProperty('--hk-base');
       heroHeading.style.removeProperty('--hk-word-base');
     }
     heroSection?.classList.remove('is-kinetic');
   };
+  const skipHeroIntro = () => {
+    heroIntroPlayed = true;
+    clearHeroIntro();
+  };
+  const burstHeroIntro = (characters: Set<string>) => {
+    if (!heroActive || !heroHeading || heroIntroPlayed) return;
+    heroSplit = SplitText.create(heroHeading, {
+      type: 'lines, words, chars',
+      autoSplit: true,
+      aria: 'auto',
+      linesClass: 'hero-line',
+      wordsClass: 'hero-word',
+      charsClass: 'hero-char',
+      onSplit(self) {
+        if (heroIntroPlayed) return;
+        return buildHeroIntro(self, heroHeading, characters, () => {
+          heroIntroPlayed = true;
+          // Restore the original markup once settled (exact resting design).
+          requestAnimationFrame(() => {
+            if (heroActive) clearHeroIntro();
+          });
+        });
+      },
+    });
+  };
   if (heroHeading && !heroIntroPlayed) {
-    heroHeading.classList.add('hk-pending');
     loadHeroIntroAssets().then((characters) => {
       if (!heroActive) return;
       if (!characters) {
-        heroIntroPlayed = true;
-        clearHeroIntro();
+        skipHeroIntro();
         return;
       }
-      heroSplit = SplitText.create(heroHeading, {
-        type: 'lines, words, chars',
-        autoSplit: true,
-        aria: 'auto',
-        linesClass: 'hero-line',
-        wordsClass: 'hero-word',
-        charsClass: 'hero-char',
-        onSplit(self) {
-          if (heroIntroPlayed) return;
-          return buildHeroIntro(self, heroHeading, characters, () => {
-            heroIntroPlayed = true;
-            // Restore the original markup once settled (exact resting design).
-            requestAnimationFrame(() => {
-              if (heroActive) clearHeroIntro();
-            });
-          });
-        },
-      });
-      heroHeading.classList.remove('hk-pending');
+      atHeroSqueeze(heroHeading, () => burstHeroIntro(characters), skipHeroIntro);
     });
   }
 
