@@ -537,97 +537,614 @@ for (const link of document.querySelectorAll<HTMLAnchorElement>(
 
 // 7. Hero Headline Animation, Infinite Plugin Marquee, & Scroll-Reading Statement
 const heroHeading = document.querySelector<HTMLElement>('.hero h1');
+const heroSection = heroHeading?.closest<HTMLElement>('.hero') ?? null;
 const heroChip = document.querySelector<HTMLElement>('.hero .chip');
 const heroPrimary = document.querySelector<HTMLElement>('.hero .primary');
 const introHeading = document.querySelector<HTMLElement>('.intro h2');
 const studyMarks = document.querySelector<HTMLElement>('.study-marks');
 const marksTrack = document.querySelector<HTMLElement>('.marks-track');
 
+// 7a. Hero kinetic typography intro (docs/SPEC.md, "Hero headline kinetic
+// typography intro"). Letters fly in through a mix of OFL display faces, take
+// turns with plugin emblems, LazyFX characters and vector marks, then resolve
+// into the resting Studio Display headline. Every letter stays readable.
+const HERO_ASSET_BUDGET_MS = 800;
+const HERO_GLYPHS = 'LesrpitonMm.';
+const heroClock = performance.now();
+let heroIntroPlayed = false;
+
+// Face ids match the [data-face] rules in presentation.css.
+const HERO_FONTS = [
+  'LazyFX Hero Wet Paint',
+  'LazyFX Hero Inline',
+  'LazyFX Hero Crisis',
+  'LazyFX Hero Rampart',
+  'LazyFX Hero Shrikhand',
+  'LazyFX Hero Bagel',
+  'LazyFX Hero Dela',
+];
+const HERO_FACES = [
+  'wet',
+  'inline',
+  'crisis',
+  'rampart',
+  'shrikhand',
+  'bagel',
+  'dela',
+  'melt',
+];
+// A face that must be squeezed below this to fit its slot is swapped for a
+// roomier one, so no letter is compressed past recognition.
+const HERO_MIN_FIT = 0.7;
+const HERO_ROOMY_FACES = ['bagel', 'shrikhand', 'wet', 'rampart', 'dela'];
+// Glyphs a face draws too loosely to read in place (the inline period).
+const HERO_FACE_SKIP: Record<string, string> = { inline: '.' };
+// Three coordinated waves, three steps each, rolling left to right.
+const HERO_WAVES = [
+  ['wet', 'bagel', 'shrikhand'],
+  ['inline', 'rampart', 'crisis'],
+  ['dela', 'melt', 'bagel'],
+];
+
+type HeroWhen = number | 'resolve';
+type HeroSub =
+  | {
+      kind: 'character';
+      word: number;
+      char: number;
+      letter: string;
+      src: string;
+      box: 'cap' | 'stem' | 'desc';
+      at: number;
+      until: HeroWhen;
+      lean?: boolean;
+    }
+  | {
+      kind: 'emblem';
+      word: number;
+      char: number;
+      letter: string;
+      src: string;
+      at: number;
+      until: HeroWhen;
+    }
+  | {
+      kind: 'mark';
+      mark: 'spark' | 'starburst';
+      word: number;
+      char: number;
+      letter: string;
+      at: number;
+      until: number;
+    }
+  | {
+      kind: 'wordmark';
+      mark: 'streaks' | 'squiggle';
+      word: number;
+      at: number;
+      until: number;
+    };
+
+// Substitution map. Words: 0 "Less", 1 "repetition.", 2 "More", 3 "motion.".
+// Substitutions in the same word take turns; a character whose file is
+// missing from public/studio/hero/ is skipped.
+const HERO_SUBS: HeroSub[] = [
+  { kind: 'character', word: 0, char: 0, letter: 'L', src: '/studio/hero/char-L.webp', box: 'cap', at: 0.12, until: 'resolve', lean: true },
+  { kind: 'wordmark', mark: 'streaks', word: 2, at: 0.14, until: 0.55 },
+  { kind: 'character', word: 1, char: 2, letter: 'p', src: '/studio/hero/char-p.webp', box: 'desc', at: 0.62, until: 0.9 },
+  { kind: 'character', word: 2, char: 0, letter: 'M', src: '/studio/hero/char-M.webp', box: 'cap', at: 0.62, until: 0.9 },
+  { kind: 'emblem', word: 3, char: 1, letter: 'o', src: '/studio/plugins/lazygrid.svg', at: 0.62, until: 0.9 },
+  { kind: 'mark', mark: 'spark', word: 1, char: 5, letter: 'i', at: 1.04, until: 1.3 },
+  { kind: 'emblem', word: 2, char: 1, letter: 'o', src: '/studio/plugins/lazysnap.svg', at: 1.06, until: 'resolve' },
+  { kind: 'character', word: 3, char: 3, letter: 'i', src: '/studio/hero/char-i.webp', box: 'stem', at: 1.06, until: 'resolve' },
+  { kind: 'mark', mark: 'starburst', word: 1, char: 8, letter: 'o', at: 1.18, until: 1.46 },
+  { kind: 'wordmark', mark: 'squiggle', word: 3, at: 1.7, until: 2.28 },
+];
+// Letters that swing around the vertical axis during the typeface waves.
+const HERO_FLIPS = [
+  { word: 1, char: 7, at: 0.72 },
+  { word: 3, char: 5, at: 0.9 },
+  { word: 1, char: 4, at: 1.2 },
+  { word: 3, char: 4, at: 1.32 },
+];
+
+const HERO_MARK_SVG = {
+  spark:
+    '<svg viewBox="-50 -50 100 100"><path d="M0-48C5-14 14-5 48 0C14 5 5 14 0 48C-5 14-14 5-48 0C-14-5-5-14 0-48Z" fill="#783fed"/></svg>',
+  starburst:
+    '<svg viewBox="-50 -50 100 100">' +
+    Array.from({ length: 12 }, (_, i) => {
+      const a = (i * Math.PI) / 6;
+      const p = (r: number) =>
+        `${(Math.cos(a) * r).toFixed(1)} ${(Math.sin(a) * r).toFixed(1)}`;
+      return `<path d="M${p(34)}L${p(46)}" stroke="#00afff" stroke-width="5" stroke-linecap="round"/>`;
+    }).join('') +
+    '</svg>',
+  squiggle:
+    '<svg viewBox="0 0 200 24" preserveAspectRatio="none"><path d="M4 14C20 2 32 2 44 12S68 24 84 12 112 0 124 12 152 24 164 12 188 2 196 10" fill="none" stroke="#783fed" stroke-width="7" stroke-linecap="round"/></svg>',
+};
+
+type HeroSlot = {
+  el: HTMLElement;
+  glyph: HTMLElement;
+  line: number;
+  col: number;
+  resolveAt: number;
+  fits: Record<string, number>;
+};
+
+// Deterministic scatter, so a re-split rebuilds the same intro.
+function heroRand(i: number, salt: number) {
+  const x = Math.sin(i * 12.9898 + salt * 78.233) * 43758.5453;
+  return x - Math.floor(x);
+}
+
+function heroLayer(tag: string, className: string, parent: HTMLElement) {
+  const el = document.createElement(tag);
+  el.className = className;
+  el.setAttribute('aria-hidden', 'true');
+  parent.appendChild(el);
+  return el;
+}
+
+function heroBaseline(host: HTMLElement) {
+  const probe = heroLayer('span', 'hk-probe', host);
+  const top = probe.offsetTop;
+  probe.remove();
+  return top;
+}
+
+// Resolves with the character files that exist, or null when the fonts or
+// emblems miss the 800 ms budget (the intro is then skipped).
+function loadHeroIntroAssets(): Promise<Set<string> | null> {
+  const decode = (src: string) => {
+    const img = new Image();
+    img.src = src;
+    return img.decode().then(
+      () => true,
+      () => false,
+    );
+  };
+  const fonts = HERO_FONTS.map((family) =>
+    document.fonts.load(`1em "${family}"`, HERO_GLYPHS).then((faces) => {
+      if (!faces.length) throw new Error('Hero intro font unavailable');
+    }),
+  );
+  const emblems = HERO_SUBS.flatMap((sub) =>
+    sub.kind === 'emblem'
+      ? [
+          decode(sub.src).then((ok) => {
+            if (!ok) throw new Error('Hero intro emblem unavailable');
+          }),
+        ]
+      : [],
+  );
+  const characters = HERO_SUBS.flatMap((sub) =>
+    sub.kind === 'character'
+      ? [decode(sub.src).then((ok) => (ok ? sub.src : ''))]
+      : [],
+  );
+  const ready = Promise.all([...fonts, ...emblems])
+    .then(() => Promise.all(characters))
+    .then((found) => new Set(found.filter(Boolean)))
+    .catch(() => null);
+  const remaining = Math.max(
+    0,
+    HERO_ASSET_BUDGET_MS - (performance.now() - heroClock),
+  );
+  const timeout = new Promise<null>((resolve) =>
+    setTimeout(() => resolve(null), remaining),
+  );
+  return Promise.race([ready, timeout]);
+}
+
+function buildHeroIntro(
+  split: SplitText,
+  heading: HTMLElement,
+  characters: Set<string>,
+  onDone: () => void,
+) {
+  const tl = gsap.timeline({ onComplete: onDone });
+  const fontSize = parseFloat(getComputedStyle(heading).fontSize) || 80;
+  const em = (n: number) => n * fontSize;
+  const words = split.words as HTMLElement[];
+
+  heading.classList.add('is-kinetic');
+  heroSection?.classList.add('is-kinetic');
+  // One announcement with a space between the lines ("Less repetition. More
+  // motion."); SplitText's label would join the block lines without one.
+  heading.setAttribute(
+    'aria-label',
+    (split.lines as HTMLElement[])
+      .map((line) => (line.textContent ?? '').trim())
+      .join(' ')
+      .replace(/\s+/g, ' '),
+  );
+
+  // Slots in reading order, with line index and column (0..1) for waves.
+  const slots: HeroSlot[] = [];
+  (split.lines as HTMLElement[]).forEach((line, lineIdx) => {
+    const lineChars = Array.from(
+      line.querySelectorAll<HTMLElement>('.hero-char'),
+    );
+    lineChars.forEach((el, i) => {
+      slots.push({
+        el,
+        glyph: el,
+        line: lineIdx,
+        col: lineChars.length > 1 ? i / (lineChars.length - 1) : 0,
+        resolveAt: 0,
+        fits: {},
+      });
+    });
+  });
+  if (!slots.length) return tl;
+
+  // Lock each slot to its final width so no swap can shift the layout.
+  const widths = slots.map((s) => s.el.getBoundingClientRect().width);
+  slots.forEach((s, i) => {
+    s.el.style.width = widths[i] + 'px';
+    s.glyph = heroLayer('span', 'hk-g', s.el);
+    s.glyph.textContent = s.el.firstChild?.textContent ?? '';
+  });
+  HERO_FACES.forEach((face) => {
+    slots.forEach((s) => s.glyph.setAttribute('data-face', face));
+    slots.forEach((s, i) => {
+      const w = s.glyph.getBoundingClientRect().width;
+      s.fits[face] = w > widths[i] ? widths[i] / w : 1;
+    });
+  });
+  slots.forEach((s) => s.glyph.setAttribute('data-face', ''));
+  const faceFor = (s: HeroSlot, face: string) =>
+    s.fits[face] >= HERO_MIN_FIT &&
+    !HERO_FACE_SKIP[face]?.includes(s.glyph.textContent ?? '')
+      ? face
+      : (HERO_ROOMY_FACES.find((f) => s.fits[f] >= HERO_MIN_FIT) ?? '');
+  const showFace = (s: HeroSlot, wanted: string, at: number) => {
+    const face = faceFor(s, wanted);
+    tl.set(
+      s.glyph,
+      { attr: { 'data-face': face }, '--hk-fit': face ? s.fits[face] : 1 },
+      at,
+    );
+  };
+  heading.style.setProperty('--hk-base', heroBaseline(slots[0].el) + 'px');
+  heading.style.setProperty('--hk-word-base', heroBaseline(words[0]) + 'px');
+
+  const slotOf = (word: number, char: number, letter?: string) => {
+    const el = words[word]?.querySelectorAll<HTMLElement>('.hero-char')[char];
+    const slot = slots.find((s) => s.el === el);
+    if (!slot || (letter && slot.glyph.textContent !== letter)) return null;
+    return slot;
+  };
+
+  tl.set(
+    slots.map((s) => s.el),
+    { transformOrigin: '50% 80%', transformPerspective: 600 },
+    0,
+  );
+
+  // 0.00–0.55 s: scattered, oversized, tilted pop-in in a mix of faces.
+  slots.forEach((s, i) => {
+    const t = 0.02 + s.line * 0.04 + s.col * 0.1;
+    showFace(s, HERO_FACES[(i * 3) % HERO_FACES.length], 0);
+    tl.from(
+      s.el,
+      {
+        x: em((heroRand(i, 1) - 0.5) * 0.8),
+        yPercent: (heroRand(i, 2) - 0.5) * 100,
+        scale: 0.4 + heroRand(i, 3) * 1.2,
+        rotation: (heroRand(i, 4) - 0.5) * 50,
+        duration: 0.32,
+        ease: 'back.out(2.2)',
+      },
+      t,
+    );
+    tl.from(s.el, { opacity: 0, duration: 0.06, ease: 'none' }, t);
+  });
+
+  // 0.55–1.55 s: three typeface waves (about 8 swaps per second), bobbing.
+  HERO_WAVES.forEach((set, w) => {
+    set.forEach((_, step) => {
+      slots.forEach((s, i) => {
+        showFace(
+          s,
+          set[(step + i) % set.length],
+          0.55 + w * 0.33 + step * 0.11 + s.col * 0.12,
+        );
+      });
+    });
+  });
+  slots.forEach((s, i) => {
+    tl.to(
+      s.el,
+      {
+        y: em((heroRand(i, 5) - 0.5) * 0.16),
+        duration: 0.235,
+        ease: 'sine.inOut',
+        yoyo: true,
+        repeat: 3,
+      },
+      0.58,
+    );
+  });
+  HERO_FLIPS.forEach(({ word, char, at }) => {
+    const slot = slotOf(word, char);
+    if (slot) {
+      // A swing, not a full turn: the letter never goes edge-on or mirrored.
+      tl.to(
+        slot.el,
+        {
+          keyframes: { rotationY: [0, 58, -58, 0] },
+          duration: 0.36,
+          ease: 'sine.inOut',
+        },
+        at,
+      );
+    }
+  });
+
+  // 1.55–2.30 s: resolve wave, left to right, with a squash onto the baseline.
+  slots.forEach((s) => {
+    const t = 1.55 + s.col * 0.3 + s.line * 0.02;
+    s.resolveAt = t;
+    tl.set(s.glyph, { attr: { 'data-face': '' }, '--hk-fit': 1 }, t);
+    tl.to(s.el, { y: em(-0.2), duration: 0.08, ease: 'power2.out' }, t - 0.08);
+    tl.to(s.el, { y: 0, duration: 0.14, ease: 'power2.in' }, t);
+    tl.to(
+      s.el,
+      { scaleX: 1.12, scaleY: 0.82, duration: 0.06, ease: 'power1.out' },
+      t + 0.14,
+    );
+    tl.to(
+      s.el,
+      { scaleX: 1, scaleY: 1, duration: 0.18, ease: 'back.out(3)' },
+      t + 0.2,
+    );
+  });
+
+  // Substitutions and marks. A layer crossfades with its letter.
+  HERO_SUBS.forEach((sub) => {
+    if (sub.kind === 'wordmark') {
+      const word = words[sub.word];
+      if (!word) return;
+      if (sub.mark === 'streaks') {
+        const box = heroLayer('span', 'hk-streaks', word);
+        const bars = [0, 1, 2].map(() => heroLayer('i', '', box));
+        tl.fromTo(
+          bars,
+          { scaleX: 0, transformOrigin: '0% 50%' },
+          {
+            scaleX: 1,
+            duration: 0.14,
+            stagger: 0.03,
+            ease: 'power3.out',
+            immediateRender: false,
+          },
+          sub.at,
+        );
+        tl.to(
+          bars,
+          {
+            scaleX: 0,
+            transformOrigin: '100% 50%',
+            duration: 0.16,
+            stagger: 0.03,
+            ease: 'power2.in',
+          },
+          sub.until - 0.22,
+        );
+      } else {
+        const svgHost = heroLayer('span', 'hk-mark hk-squiggle', word);
+        svgHost.innerHTML = HERO_MARK_SVG.squiggle;
+        const path = svgHost.querySelector('path');
+        tl.set(svgHost, { opacity: 1 }, sub.at);
+        if (path) {
+          tl.fromTo(
+            path,
+            { drawSVG: '0%' },
+            {
+              drawSVG: '100%',
+              duration: 0.4,
+              ease: 'power2.inOut',
+              immediateRender: false,
+            },
+            sub.at,
+          );
+        }
+        tl.to(svgHost, { opacity: 0, duration: 0.2 }, sub.until - 0.2);
+      }
+      return;
+    }
+
+    const slot = slotOf(sub.word, sub.char, sub.letter);
+    if (!slot) return;
+
+    if (sub.kind === 'mark') {
+      const mark = heroLayer('span', 'hk-mark hk-' + sub.mark, slot.el);
+      mark.innerHTML = HERO_MARK_SVG[sub.mark];
+      if (sub.mark === 'spark') {
+        tl.fromTo(
+          mark,
+          { opacity: 1, scale: 0, rotation: -45 },
+          {
+            scale: 1.25,
+            rotation: 0,
+            duration: 0.12,
+            ease: 'back.out(3)',
+            immediateRender: false,
+          },
+          sub.at,
+        );
+        tl.to(
+          mark,
+          {
+            y: em(-0.35),
+            scale: 0,
+            opacity: 0,
+            rotation: 90,
+            duration: 0.18,
+            ease: 'power2.in',
+          },
+          sub.until - 0.18,
+        );
+      } else {
+        tl.fromTo(
+          mark,
+          { opacity: 0, scale: 1.7, rotation: -30 },
+          {
+            opacity: 1,
+            scale: 1.1,
+            rotation: 0,
+            duration: 0.1,
+            ease: 'power2.out',
+            immediateRender: false,
+          },
+          sub.at,
+        );
+        tl.to(
+          mark,
+          { opacity: 0, scale: 0.15, rotation: 40, duration: 0.2, ease: 'power3.in' },
+          sub.until - 0.2,
+        );
+      }
+      return;
+    }
+
+    if (sub.kind === 'character' && !characters.has(sub.src)) return;
+    const until = sub.until === 'resolve' ? slot.resolveAt : sub.until;
+    let layer: HTMLElement;
+    if (sub.kind === 'emblem') {
+      layer = heroLayer('span', 'hk-emblem', slot.el);
+    } else {
+      layer = heroLayer('span', 'hk-art', slot.el);
+      layer.dataset.box = sub.box;
+    }
+    const img = document.createElement('img');
+    img.src = sub.src;
+    img.alt = '';
+    img.decoding = 'async';
+    layer.appendChild(img);
+
+    tl.fromTo(
+      layer,
+      {
+        opacity: 0,
+        scale: 0.6,
+        rotation: sub.kind === 'character' && sub.lean ? -16 : 0,
+      },
+      {
+        opacity: 1,
+        scale: 1,
+        rotation: 0,
+        duration: 0.16,
+        ease: 'back.out(2)',
+        immediateRender: false,
+      },
+      sub.at,
+    );
+    tl.to(slot.glyph, { opacity: 0, duration: 0.14, ease: 'none' }, sub.at);
+    tl.to(
+      layer,
+      sub.kind === 'emblem'
+        ? { opacity: 0, scale: 0, duration: 0.14, ease: 'back.in(2)' }
+        : { opacity: 0, y: em(-0.35), duration: 0.14, ease: 'power2.in' },
+      until,
+    );
+    tl.to(slot.glyph, { opacity: 1, duration: 0.14, ease: 'none' }, until);
+  });
+
+  // 2.30–2.60 s: the existing violet-to-Ink accent sweep, compressed.
+  const emWords = Array.from(
+    heading.querySelectorAll<HTMLElement>('em .hero-word'),
+  );
+  if (emWords.length) {
+    tl.fromTo(
+      emWords,
+      { color: '#783fed' },
+      { color: '#19171c', duration: 0.24, stagger: 0.06, ease: 'power2.out' },
+      2.3,
+    );
+  }
+
+  return tl;
+}
+
 const mm = gsap.matchMedia();
 
 mm.add('(prefers-reduced-motion: no-preference)', () => {
-  // 7a. Hero typography choreography (SplitText lines + words, padded mask so descenders never clip)
-  let heroSplit: SplitText | undefined;
-  if (heroHeading) {
-    heroSplit = SplitText.create(heroHeading, {
-      type: 'lines, words',
-      autoSplit: true,
-      aria: 'auto',
-      linesClass: 'hero-line',
-      wordsClass: 'hero-word',
-      onSplit(self) {
-        const tl = gsap.timeline();
-        if (heroChip) {
-          tl.from(
-            heroChip,
-            {
-              y: 10,
-              opacity: 0,
-              duration: 0.44,
-              ease: EASE.out,
-              clearProps: 'transform,opacity',
-            },
-            0,
-          );
-        }
-
-        // Animate words line by line with rhythmic kinetic cadence
-        self.lines.forEach((line, lineIdx) => {
-          const lineWords = Array.from(
-            line.querySelectorAll<HTMLElement>('.hero-word'),
-          );
-          const startAt = 0.06 + lineIdx * 0.16;
-          tl.from(
-            lineWords,
-            {
-              yPercent: 112,
-              rotate: 1.8,
-              opacity: 0,
-              duration: 0.72,
-              stagger: 0.055,
-              ease: EASE.out,
-              clearProps: 'transform,opacity',
-            },
-            startAt,
-          );
-        });
-
-        // Subtle non-reflowing violet-to-ink accent sweep on emphasized words ("repetition.", "motion.")
-        const emWords = Array.from(
-          heroHeading.querySelectorAll<HTMLElement>('em .hero-word'),
-        );
-        if (emWords.length) {
-          tl.fromTo(
-            emWords,
-            { color: '#783fed' },
-            {
-              color: '#19171c',
-              duration: 0.65,
-              stagger: 0.14,
-              ease: 'power2.out',
-              clearProps: 'color',
-            },
-            0.34,
-          );
-        }
-
-        if (heroPrimary) {
-          tl.from(
-            heroPrimary,
-            {
-              y: 12,
-              scale: 0.96,
-              opacity: 0,
-              duration: 0.48,
-              ease: EASE.out,
-              clearProps: 'transform,opacity',
-            },
-            0.34,
-          );
-        }
-
-        return tl;
+  // 7a. Chip and CTA keep their entrance timing, independent of the headline.
+  const heroEntrance = gsap.timeline();
+  if (heroChip) {
+    heroEntrance.from(
+      heroChip,
+      {
+        y: 10,
+        opacity: 0,
+        duration: 0.44,
+        ease: EASE.out,
+        clearProps: 'transform,opacity',
       },
+      0,
+    );
+  }
+  if (heroPrimary) {
+    heroEntrance.from(
+      heroPrimary,
+      {
+        y: 12,
+        scale: 0.96,
+        opacity: 0,
+        duration: 0.48,
+        ease: EASE.out,
+        clearProps: 'transform,opacity',
+      },
+      0.34,
+    );
+  }
+
+  // Headline intro: the static headline is the fallback for slow assets,
+  // and a played-once guard keeps autoSplit re-splits from replaying it.
+  let heroSplit: SplitText | undefined;
+  let heroActive = true;
+  const clearHeroIntro = () => {
+    heroSplit?.revert();
+    heroSplit = undefined;
+    if (heroHeading) {
+      heroHeading.classList.remove('hk-pending', 'is-kinetic');
+      heroHeading.style.removeProperty('--hk-base');
+      heroHeading.style.removeProperty('--hk-word-base');
+    }
+    heroSection?.classList.remove('is-kinetic');
+  };
+  if (heroHeading && !heroIntroPlayed) {
+    heroHeading.classList.add('hk-pending');
+    loadHeroIntroAssets().then((characters) => {
+      if (!heroActive) return;
+      if (!characters) {
+        heroIntroPlayed = true;
+        clearHeroIntro();
+        return;
+      }
+      heroSplit = SplitText.create(heroHeading, {
+        type: 'lines, words, chars',
+        autoSplit: true,
+        aria: 'auto',
+        linesClass: 'hero-line',
+        wordsClass: 'hero-word',
+        charsClass: 'hero-char',
+        onSplit(self) {
+          if (heroIntroPlayed) return;
+          return buildHeroIntro(self, heroHeading, characters, () => {
+            heroIntroPlayed = true;
+            // Restore the original markup once settled (exact resting design).
+            requestAnimationFrame(() => {
+              if (heroActive) clearHeroIntro();
+            });
+          });
+        },
+      });
+      heroHeading.classList.remove('hk-pending');
     });
   }
 
@@ -697,7 +1214,8 @@ mm.add('(prefers-reduced-motion: no-preference)', () => {
   }
 
   return () => {
-    heroSplit?.revert();
+    heroActive = false;
+    clearHeroIntro();
     introSplit?.revert();
     marqueeTween?.kill();
     if (marksTrack) gsap.set(marksTrack, { clearProps: 'transform' });
