@@ -595,6 +595,7 @@ type HeroSub =
       letter: string;
       src: string;
       box: 'cap' | 'stem' | 'desc';
+      ready: boolean;
       at: number;
       until: HeroWhen;
       lean?: boolean;
@@ -626,17 +627,20 @@ type HeroSub =
     };
 
 // Substitution map. Words: 0 "Less", 1 "repetition.", 2 "More", 3 "motion.".
-// Substitutions in the same word take turns; a character whose file is
-// missing from public/studio/hero/ is skipped.
+// Substitutions in the same word take turns.
+// Characters stay off (`ready: false`) until their art is approved: an off
+// character is never requested. To switch one on, add its file to
+// public/studio/hero/ (for example char-L.webp) and set `ready: true` on its
+// row. A switched-on character whose file then fails to load is skipped.
 const HERO_SUBS: HeroSub[] = [
-  { kind: 'character', word: 0, char: 0, letter: 'L', src: '/studio/hero/char-L.webp', box: 'cap', at: 0.12, until: 'resolve', lean: true },
+  { kind: 'character', word: 0, char: 0, letter: 'L', src: '/studio/hero/char-L.webp', ready: false, box: 'cap', at: 0.12, until: 'resolve', lean: true },
   { kind: 'wordmark', mark: 'streaks', word: 2, at: 0.14, until: 0.55 },
-  { kind: 'character', word: 1, char: 2, letter: 'p', src: '/studio/hero/char-p.webp', box: 'desc', at: 0.62, until: 0.9 },
-  { kind: 'character', word: 2, char: 0, letter: 'M', src: '/studio/hero/char-M.webp', box: 'cap', at: 0.62, until: 0.9 },
+  { kind: 'character', word: 1, char: 2, letter: 'p', src: '/studio/hero/char-p.webp', ready: false, box: 'desc', at: 0.62, until: 0.9 },
+  { kind: 'character', word: 2, char: 0, letter: 'M', src: '/studio/hero/char-M.webp', ready: false, box: 'cap', at: 0.62, until: 0.9 },
   { kind: 'emblem', word: 3, char: 1, letter: 'o', src: '/studio/plugins/lazygrid.svg', at: 0.62, until: 0.9 },
   { kind: 'mark', mark: 'spark', word: 1, char: 5, letter: 'i', at: 1.04, until: 1.3 },
   { kind: 'emblem', word: 2, char: 1, letter: 'o', src: '/studio/plugins/lazysnap.svg', at: 1.06, until: 'resolve' },
-  { kind: 'character', word: 3, char: 3, letter: 'i', src: '/studio/hero/char-i.webp', box: 'stem', at: 1.06, until: 'resolve' },
+  { kind: 'character', word: 3, char: 3, letter: 'i', src: '/studio/hero/char-i.webp', ready: false, box: 'stem', at: 1.06, until: 'resolve' },
   { kind: 'mark', mark: 'starburst', word: 1, char: 8, letter: 'o', at: 1.18, until: 1.46 },
   { kind: 'wordmark', mark: 'squiggle', word: 3, at: 1.7, until: 2.28 },
 ];
@@ -720,7 +724,7 @@ function loadHeroIntroAssets(): Promise<Set<string> | null> {
       : [],
   );
   const characters = HERO_SUBS.flatMap((sub) =>
-    sub.kind === 'character'
+    sub.kind === 'character' && sub.ready
       ? [decode(sub.src).then((ok) => (ok ? sub.src : ''))]
       : [],
   );
@@ -1011,7 +1015,9 @@ function buildHeroIntro(
       return;
     }
 
-    if (sub.kind === 'character' && !characters.has(sub.src)) return;
+    if (sub.kind === 'character' && !(sub.ready && characters.has(sub.src))) {
+      return;
+    }
     const until = sub.until === 'resolve' ? slot.resolveAt : sub.until;
     let layer: HTMLElement;
     if (sub.kind === 'emblem') {
@@ -1183,7 +1189,7 @@ mm.add('(prefers-reduced-motion: no-preference)', () => {
     studyMarks.addEventListener('pointerleave', onMarqueeLeave);
   }
 
-  // 7c. Spotify-lyrics-style scroll-scrubbed reading highlight on .intro h2
+  // 7c. Word-by-word lyrics-style reading highlight on .intro h2, scrubbed by scroll
   let introSplit: SplitText | undefined;
   if (introHeading) {
     introSplit = SplitText.create(introHeading, {
