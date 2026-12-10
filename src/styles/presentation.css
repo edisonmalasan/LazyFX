@@ -1084,9 +1084,9 @@
     padding-top: 152px;
   }
   .hero h1 {
-    max-width: 320px;
-    font-size: 64px;
-    line-height: 0.84;
+    max-width: min(320px, 100%);
+    font-size: clamp(48px, 16.4vw, 64px);
+    line-height: 0.9;
     letter-spacing: -2.4px;
     margin-top: 40px;
   }
@@ -1113,7 +1113,7 @@
   .mast:not(.is-minimized) .mast-news { background: transparent; color: var(--ink); padding-inline: 0; }
   .mast:not(.is-minimized) .menu { width: 52px; height: 52px; background: var(--surface); color: var(--ink); }
   .hero h1 {
-    max-width: min(285px, 100%);
+    max-width: min(320px, 100%);
   }
   .hero-studies p {
     display: block;
