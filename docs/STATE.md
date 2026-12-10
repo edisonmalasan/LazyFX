@@ -1,12 +1,14 @@
 # State
 
-Updated: 2026-12-07
+Updated: 2026-12-10
 
 ## Now
 
 Both the GSAP motion system with `PluginEcosystemGallery` (PR #11, `3e9a683`) and the follow-up motion polish pass (PR #12, `e0a9322`) are merged on `main`. The static storefront is not yet deployed.
 
 ## Done this session
+
+- 2026-12-10: Built the hero headline kinetic typography intro on `feat/hero-kinetic-type` (spec Part A revision 5). The headline has a CSS spring entrance with a letter burst at the squeeze, six subset OFL display faces, plugin emblems and vector marks, and resolves into the resting headline by 2.8 s. It is static under reduced motion. The four LazyFX character substitutions are flagged off (`ready: false`) until the image role delivers art from `docs/briefs/hero-kinetic-image.md`. The build ran as a Claude subagent, a one-time rule 5 exception recorded in `docs/DECISIONS.md`.
 
 - Audited storefront animation opportunities (`$find-animation-opportunities` + `emil-design-eng`) and shipped the GSAP migration and `PluginEcosystemGallery` in PR #11 (`3e9a683`).
 - Designed 6 original LazyFX plugin identity SVGs (`LazyGrid`, `LazyEcho`, `LazySnap`, `LazyEase`, `LazyStagger`, `LazyMask`) in `public/studio/plugins/` and typed metadata in `src/data/plugins.ts`.
@@ -20,6 +22,9 @@ Both the GSAP motion system with `PluginEcosystemGallery` (PR #11, `3e9a683`) an
 - Verified typecheck, production build, and live Chromium stress/visual checks across desktop (`1440x900`, `1080x800`) and mobile (`390x844`), and updated `MOTION.md` and `docs/studio/DESIGN.md`.
 
 ## Next
+
+- Commission the four hero characters from the image role (Codex) with `docs/briefs/hero-kinetic-image.md`. Then set `ready: true` per character, check placement, and confirm that each one reads as its letter.
+- Test the hero intro with a screen reader and on real phones. Neither was tested in the build.
 
 1. Confirm LazyGrid compatibility, signed installation, and release details with the plugins lead before publication.
 2. Decide on hosting, deployment, and commercial rollout details recorded in `docs/DECISIONS.md`.
