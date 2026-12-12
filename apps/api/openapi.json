@@ -149,6 +149,154 @@
         "required": [
           "received"
         ]
+      },
+      "OwnedProductList": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OwnedProduct"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "OwnedProduct": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Ownership (entitlement) ID used by the device routes."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "pending_license"
+            ],
+            "description": "`pending_license` while the license is being provisioned."
+          },
+          "product": {
+            "type": "object",
+            "properties": {
+              "slug": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "slug",
+              "name"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "device": {
+            "$ref": "#/components/schemas/Device"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "product",
+          "createdAt",
+          "device"
+        ]
+      },
+      "Device": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "activatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "platform": {
+            "type": "string",
+            "example": "windows-x64"
+          },
+          "name": {
+            "type": "string",
+            "example": "Studio PC"
+          }
+        },
+        "required": [
+          "activatedAt",
+          "platform",
+          "name"
+        ],
+        "description": "The active device, or null if none. Fingerprints are never returned."
+      },
+      "ActivationRequest": {
+        "type": "object",
+        "properties": {
+          "fingerprint": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._:-]{16,128}$",
+            "description": "Stable machine fingerprint computed by the desktop app (16 to 128 of A-Z a-z 0-9 . _ : -). Stored only as a keyed hash.",
+            "example": "0f3c9a7e5b1d4c2a8e6f0b9d7c5a3e1f"
+          },
+          "platform": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,31}$",
+            "description": "Platform label, lowercase (for example `windows-x64`, `macos-arm64`).",
+            "example": "windows-x64"
+          },
+          "name": {
+            "type": "string",
+            "pattern": "^[\\p{L}\\p{N}][\\p{L}\\p{N} ._'()-]{0,63}$/u",
+            "description": "Device name shown to the customer (letters, digits, space and . _ ' ( ) -; up to 64).",
+            "example": "Studio PC"
+          }
+        },
+        "required": [
+          "fingerprint",
+          "platform",
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "MachineFile": {
+        "type": "object",
+        "properties": {
+          "certificate": {
+            "type": "string",
+            "description": "Keygen machine file (`-----BEGIN MACHINE FILE-----`, Ed25519 signed, includes the license). The verifier must check the signature, expiry, fingerprint and the product or policy of the included license."
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "certificate",
+          "expiresAt"
+        ]
+      },
+      "MachineFileRequest": {
+        "type": "object",
+        "properties": {
+          "fingerprint": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._:-]{16,128}$",
+            "description": "Stable machine fingerprint computed by the desktop app (16 to 128 of A-Z a-z 0-9 . _ : -). Stored only as a keyed hash.",
+            "example": "0f3c9a7e5b1d4c2a8e6f0b9d7c5a3e1f"
+          }
+        },
+        "required": [
+          "fingerprint"
+        ],
+        "additionalProperties": false
       }
     },
     "parameters": {}
@@ -471,6 +619,482 @@
           },
           "503": {
             "description": "Temporary failure (for example the license service). The provider should retry.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/entitlements": {
+      "get": {
+        "tags": [
+          "Devices"
+        ],
+        "summary": "List owned products",
+        "description": "The caller's own products (not revoked) with their active device, if any.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Owned products.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnedProductList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, expired or invalid access token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded. Retry after the number of seconds in Retry-After.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the window resets.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error. The body never contains internal details.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/entitlements/{id}/activation": {
+      "post": {
+        "tags": [
+          "Devices"
+        ],
+        "summary": "Activate on this device",
+        "description": "Binds the license to one device. Repeating the call with the active device's fingerprint returns it (200). A different fingerprint while a device is active returns 409; deactivate first to transfer.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Ownership (entitlement) ID."
+            },
+            "required": true,
+            "description": "Ownership (entitlement) ID.",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActivationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "This device was already the active device.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Device"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Device activated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Device"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, expired or invalid access token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The ownership was revoked.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No owned product with that ID (also for another account's ID). Nothing was changed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Another device is active, or the license is not provisioned yet.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body larger than the route's cap.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The ID or request body failed validation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded. Retry after the number of seconds in Retry-After.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the window resets.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error. The body never contains internal details.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The license service is unavailable. Nothing was changed; retry.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Devices"
+        ],
+        "summary": "Deactivate the active device (transfer)",
+        "description": "Removes the active device so another can be activated. Counts as a transfer: at most `TRANSFER_LIMIT_COUNT` per rolling `TRANSFER_LIMIT_WINDOW_DAYS` days per owned product (2 per 30 days by default). At the limit the API returns 429 with Retry-After (seconds until a transfer frees up) and removes nothing. Offline files already issued stay valid until they expire.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Ownership (entitlement) ID."
+            },
+            "required": true,
+            "description": "Ownership (entitlement) ID.",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Device deactivated."
+          },
+          "401": {
+            "description": "Missing, expired or invalid access token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No owned product with that ID (also for another account's ID). Nothing was changed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "No device is active.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The ID or request body failed validation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Transfer limit or rate limit reached. Nothing was changed.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the call can succeed.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error. The body never contains internal details.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The license service is unavailable. Nothing was changed; retry.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/entitlements/{id}/machine-file": {
+      "post": {
+        "tags": [
+          "Devices"
+        ],
+        "summary": "Get an offline file for the active device",
+        "description": "Returns a signed machine file for the active device, valid for `OFFLINE_FILE_TTL_DAYS` days (30 by default). The fingerprint must be the active device's.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Ownership (entitlement) ID."
+            },
+            "required": true,
+            "description": "Ownership (entitlement) ID.",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MachineFileRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Signed machine file.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MachineFile"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, expired or invalid access token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The ownership was revoked, or the fingerprint is not the active device's.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No owned product with that ID (also for another account's ID). Nothing was changed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "No device is active, or the license is not provisioned yet.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body larger than the route's cap.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The ID or request body failed validation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded. Retry after the number of seconds in Retry-After.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the window resets.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error. The body never contains internal details.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The license service is unavailable. Nothing was changed; retry.",
             "content": {
               "application/problem+json": {
                 "schema": {

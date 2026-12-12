@@ -12,11 +12,27 @@ const tables = async () =>
     .sort();
 
 describe("migrations", () => {
+  it("0004_devices rolls back and re-applies cleanly", async () => {
+    const migrator = createMigrator(db);
+    expect(await tables()).toContain("device_activations");
+    const down = await migrator.migrateDown();
+    expect(down.error).toBeUndefined();
+    expect(down.results?.[0]).toMatchObject({ migrationName: "0004_devices", status: "Success" });
+    expect(await tables()).not.toContain("device_activations");
+    expect(await tables()).toContain("entitlements");
+    const up = await migrator.migrateToLatest();
+    expect(up.error).toBeUndefined();
+    expect(await tables()).toContain("device_activations");
+  });
+
   it("0003_purchases rolls back and re-applies cleanly", async () => {
     const migrator = createMigrator(db);
     const purchaseTables = ["audit_events", "checkout_intents", "entitlements", "orders", "products", "releases", "webhook_events"];
     expect(await tables()).toEqual(expect.arrayContaining(purchaseTables));
 
+    // 0004 depends on 0003's tables, so roll both back.
+    const down4 = await migrator.migrateDown();
+    expect(down4.error).toBeUndefined();
     const down = await migrator.migrateDown();
     expect(down.error).toBeUndefined();
     expect(down.results?.[0]).toMatchObject({ migrationName: "0003_purchases", status: "Success" });

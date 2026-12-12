@@ -58,6 +58,12 @@ const envSchema = z.object({
   KEYGEN_ACCOUNT_ID: z.string().regex(/^[A-Za-z0-9-]{1,64}$/, "must be a Keygen account ID"),
   KEYGEN_PRODUCT_TOKEN: z.string().min(16, "must be at least 16 characters"),
   KEYGEN_TIMEOUT_MS: positiveInt(10_000),
+  // Devices. The pepper keys the HMAC that stores fingerprints; changing it orphans stored hashes.
+  FINGERPRINT_PEPPER: z.string().min(32, "must be at least 32 characters"),
+  RATE_LIMIT_DEVICE_MAX: positiveInt(10),
+  TRANSFER_LIMIT_COUNT: positiveInt(2),
+  TRANSFER_LIMIT_WINDOW_DAYS: positiveInt(30),
+  OFFLINE_FILE_TTL_DAYS: z.coerce.number().int().min(1).max(365).default(30),
 }).superRefine((env, ctx) => {
   // Outside development and test, issuer, key, checkout and Keygen URLs must be HTTPS. NODE_ENV defaults to production.
   if (env.NODE_ENV === "development" || env.NODE_ENV === "test") return;
@@ -109,6 +115,7 @@ export const INERT_SERVICE_ENV = {
   KEYGEN_URL: "https://keygen.invalid",
   KEYGEN_ACCOUNT_ID: "inert-account",
   KEYGEN_PRODUCT_TOKEN: "inert-placeholder-not-a-token",
+  FINGERPRINT_PEPPER: "inert-placeholder-not-a-pepper-0000000000",
 } as const;
 
 /** Narrow loader for scripts that only need the database (migrations). */

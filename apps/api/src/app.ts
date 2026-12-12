@@ -11,6 +11,7 @@ import { PostgresRateLimitStore, rateLimit } from "./http/rate-limit.js";
 import { requestId } from "./http/request-id.js";
 import { securityHeaders } from "./http/security-headers.js";
 import { registerAccountRoutes } from "./modules/accounts/routes.js";
+import { registerDeviceRoutes } from "./modules/devices/routes.js";
 import { registerHealthRoutes } from "./modules/health/routes.js";
 import { KeygenClient } from "./modules/licensing/keygen.js";
 import { LemonSqueezyProvider } from "./modules/payments/lemonsqueezy.js";
@@ -64,6 +65,7 @@ export function createApp(deps: AppDeps): App {
   const signinIpLimit = limit("signin-ip", config.RATE_LIMIT_SIGNIN_IP_MAX, (c) => `ip:${clientIp(c)}`);
   const accountLimit = limit("account", config.RATE_LIMIT_ACCOUNT_MAX, (c) => `account:${c.var.account.id}`);
   const checkoutLimit = limit("checkout", config.RATE_LIMIT_CHECKOUT_MAX, (c) => `account:${c.var.account.id}`);
+  const deviceLimit = limit("device", config.RATE_LIMIT_DEVICE_MAX, (c) => `account:${c.var.account.id}`);
   const webhookLimit = limit("webhook", config.RATE_LIMIT_WEBHOOK_MAX, (c) => `ip:${clientIp(c)}`);
 
   const paymentProvider =
@@ -89,6 +91,7 @@ export function createApp(deps: AppDeps): App {
   const auth = requireAccount(deps);
   registerAccountRoutes(app, { ipLimit: signinIpLimit, auth, accountLimit });
   registerPurchaseRoutes(app, { deps, provider: paymentProvider, licenses, ipLimit: signinIpLimit, auth, checkoutLimit, webhookLimit });
+  registerDeviceRoutes(app, { deps, licenses, ipLimit: signinIpLimit, auth, accountLimit, deviceLimit });
 
   app.notFound((c) => {
     const allowed = allowedMethods(app, c.req.path);

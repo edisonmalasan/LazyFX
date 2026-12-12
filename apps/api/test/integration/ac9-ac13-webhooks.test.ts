@@ -73,7 +73,7 @@ describe("AC9 rejects unverified or malformed webhooks", () => {
     expect(res.status).toBe(401);
     expect(res.headers.get("Content-Type")).toBe("application/problem+json");
     expect(await counts()).toEqual(empty);
-    expect(keygen.calls).toEqual({ find: 0, create: 0, suspend: 0 });
+    expect(keygen.totalCalls()).toBe(0);
     const log = loggedContent();
     expect(log).toContain('"event":"webhook.rejected"');
     expect(log).toContain('"reason":"bad_signature"');
@@ -328,7 +328,7 @@ describe("AC13 unknown intents", () => {
     expect(order).toMatchObject({ provider_order_id: "9001", status: "needs_review", account_id: null, intent_id: null });
     expect(await counts()).toEqual({ webhook_events: 1, orders: 1, entitlements: 0, audit_events: 1 });
     expect(await db.selectFrom("audit_events").select("kind").executeTakeFirstOrThrow()).toEqual({ kind: "order.needs_review" });
-    expect(keygen.calls).toEqual({ find: 0, create: 0, suspend: 0 });
+    expect(keygen.totalCalls()).toBe(0);
 
     // A redelivery stays a single review record.
     expect((await send(fakeOrderEvent({ orderId: 9001, ...(intentId === undefined ? {} : { intentId }) }))).status).toBe(200);
@@ -396,7 +396,7 @@ describe("test-mode events", () => {
     const res = await prod.app.request(WEBHOOK, signedWebhook(fakeOrderEvent({ orderId: 9201, intentId, testMode: true })));
     expect(res.status).toBe(200);
     expect(await counts()).toEqual(empty);
-    expect(keygen.calls).toEqual({ find: 0, create: 0, suspend: 0 });
+    expect(keygen.totalCalls()).toBe(0);
     expect(prod.logs.text()).toContain('"event":"webhook.test_mode_ignored"');
 
     const live = await prod.app.request(WEBHOOK, signedWebhook(fakeOrderEvent({ orderId: 9202, intentId, testMode: false })));
