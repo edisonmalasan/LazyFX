@@ -20,7 +20,7 @@ import '../../styles/motion-studies.css';
             placeholder="Email address"
             aria-label="Email address"
           />
-          <button type="submit" class="round" aria-label="Preview signup">
+          <button type="submit" class="round" data-sfx="tab" aria-label="Preview signup">
             <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M4 12H20M13 5L20 12L13 19" />
             </svg>
@@ -33,11 +33,11 @@ import '../../styles/motion-studies.css';
     </div>
 
     <nav class="links" aria-label="Footer navigation">
-      <button type="button" data-faq="0">Available demos</button>
-      <button type="button" data-faq="3">Release status</button>
-      <button type="button" data-faq="2">Compatibility</button>
-      <button type="button" data-faq="4">Support</button>
-      <button type="button" id="ms-top">Back to top ↑</button>
+      <button type="button" data-faq="0" data-sfx="tickOpen">Available demos</button>
+      <button type="button" data-faq="3" data-sfx="tickOpen">Release status</button>
+      <button type="button" data-faq="2" data-sfx="tickOpen">Compatibility</button>
+      <button type="button" data-faq="4" data-sfx="tickOpen">Support</button>
+      <button type="button" id="ms-top" data-sfx="tickOpen">Back to top ↑</button>
     </nav>
 
     <div class="signature">

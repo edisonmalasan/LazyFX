@@ -1,5 +1,5 @@
 ---
-import { LAZYFX_PLUGINS, type PluginIdentity } from '../../data/plugins';
+import { LAZYFX_PLUGINS, getPluginSfx, type PluginIdentity } from '../../data/plugins';
 import '../../styles/plugin-gallery.css';
 
 interface Props {
@@ -49,7 +49,9 @@ const {
 
     <div class="pg-viewport">
       <div class="pg-track" role="list">
-        {plugins.map((plugin, i) => (
+        {plugins.map((plugin, i) => {
+          const pluginSfx = getPluginSfx(plugin.id);
+          return (
           <article
             id={'plugin-' + plugin.id}
             class="pg-card"
@@ -57,6 +59,7 @@ const {
             data-index={i}
             data-plugin-id={plugin.id}
             data-demo-tool={plugin.demoTool ?? ''}
+            data-sfx={pluginSfx}
           >
             <div
               class="pg-art-frame"
@@ -83,6 +86,7 @@ const {
                   href={ctaHref}
                   class="pg-card-link"
                   data-launch-plugin={plugin.demoTool}
+                  data-sfx={pluginSfx}
                 >
                   Try in Product Manager ↗
                 </a>
@@ -91,23 +95,24 @@ const {
               )}
             </div>
           </article>
-        ))}
+          );
+        })}
       </div>
     </div>
 
     <div class="pg-footer">
       <div class="pg-mobile-controls">
-        <button type="button" class="pg-arrow" data-pg-prev aria-label="Previous plugin">
+        <button type="button" class="pg-arrow" data-pg-prev data-sfx="tab" aria-label="Previous plugin">
           ←
         </button>
-        <button type="button" class="pg-arrow" data-pg-next aria-label="Next plugin">
+        <button type="button" class="pg-arrow" data-pg-next data-sfx="tab" aria-label="Next plugin">
           →
         </button>
       </div>
       <div class="pg-progress-wrap" aria-hidden="true">
         <span class="pg-progress-bar"></span>
       </div>
-      <a href={ctaHref} class="pg-cta">
+      <a href={ctaHref} class="pg-cta" data-sfx="tickOpen">
         {ctaLabel}
       </a>
     </div>

@@ -66,3 +66,9 @@ The studies follow Product Manager in normal page flow. The active composition i
 - How it works exposes one parameter at a time. Afterimage uses a copy count, Tempo uses a grid gap, and Bloom uses a petal count. Redraw from the current frame as the slider moves so visitors can inspect a still or adjust a moving composition.
 - Keep the poster bounds stable through slide changes. Under reduced motion, allow direct navigation and explicit playback without automatic movement.
 - Keep the questions and newsletter accessible through ordinary scrolling. The signup confirmation stays local to the page.
+
+## 5. Click Sound Effects ([sfx.ts](src/scripts/sfx.ts))
+
+- **Web Audio synthesis:** All click sounds are synthesized live via the Web Audio API through a single master gain (`0.32`) with zero external audio files. The `AudioContext` is created and resumed lazily only inside direct user interactions (`click`, tap, `Enter`, or `Space`).
+- **Sound map & state binding:** Delegated listeners and `data-sfx` attributes bind the Hero primary CTA (`cta`), Product Manager tabs, tool pills, and step controls (`tab`), plugin cards and links keyed off plugin ID (`grid`, `echo`, `snap`, `ease`, `stagger`, `mask`), and layer drop-target landings (`snapDrop` in [manager.ts](src/scripts/manager.ts)). Paired open/close cues follow real component state (`aria-expanded` on `#product-trigger` for `tickOpen`/`tickClose`, curtain menu state for `menu`/`menuClose`, and native `<dialog>` `showModal()`/`close` for `whooshIn`/`whooshOut`).
+- **Restraint & mute persistence:** No sound triggers on hover, scroll, page load, the hero intro, or while `document.hidden` is true. Repeats of the same sound within `70ms` are skipped, and simultaneous voices are capped at `6`. Sound is on by default; `#sfx-mute` persists mute state in `localStorage` (`lazyfx-sfx-muted`), playing the `unmute` chirp on unmute and staying silent on mute.

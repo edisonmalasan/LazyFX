@@ -257,6 +257,45 @@
     transition: transform 100ms linear;
   }
 }
+.mast-mute {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #ffffff;
+  flex: none;
+  transform-origin: center center;
+  transition:
+    transform 0.55s var(--spring-hover),
+    background-color 180ms ease,
+    color 180ms ease,
+    box-shadow 0.25s var(--ease-out);
+}
+.mast-mute[aria-pressed='true'] {
+  background: var(--surface);
+  color: var(--ink);
+}
+.mast-mute[aria-pressed='true'] .sfx-wave {
+  display: none;
+}
+.mast-mute:not([aria-pressed='true']) .sfx-x {
+  display: none;
+}
+.mast-mute:active {
+  transform: scale(0.91);
+  transition: transform 100ms linear;
+}
+@media (hover: hover) and (pointer: fine) {
+  .mast-mute:hover {
+    transform: scale(1.05);
+  }
+  .mast-mute:active {
+    transform: scale(0.91);
+    transition: transform 100ms linear;
+  }
+}
 .mast.is-minimized {
   background: transparent;
   pointer-events: none;
@@ -264,11 +303,13 @@
 .mast.is-minimized .mast-actions {
   pointer-events: auto;
 }
-.mast.is-minimized .mast-demo {
+.mast.is-minimized .mast-demo,
+.mast.is-minimized .mast-mute[aria-pressed='true'] {
   box-shadow: 0 8px 20px rgba(25, 23, 28, 0.09);
 }
 .mast.is-minimized .mast-news,
-.mast.is-minimized .menu {
+.mast.is-minimized .menu,
+.mast.is-minimized .mast-mute {
   box-shadow: 0 10px 24px rgba(25, 23, 28, 0.18);
 }
 .mast.expanded {
@@ -1018,6 +1059,10 @@
   .mast-actions .mast-news {
     padding: 10px 17px;
   }
+  .mast-mute {
+    width: 44px;
+    height: 44px;
+  }
   .hero {
     padding-top: 152px;
   }
@@ -1076,6 +1121,13 @@
   }
   .mast-bar {
     width: calc(100% - 40px);
+    gap: 12px;
+  }
+  .mast-actions {
+    gap: 8px;
+  }
+  .mast-pills {
+    gap: 8px;
   }
   .reel-section {
     margin-top: 110px;
@@ -1123,6 +1175,7 @@
   .mast-demo,
   .mast-news,
   .mast .menu,
+  .mast-mute,
   .hero .primary,
   .hero .chip,
   .mega,
@@ -1142,6 +1195,8 @@
   .mast-news:active,
   .mast .menu:hover,
   .mast .menu:active,
+  .mast-mute:hover,
+  .mast-mute:active,
   .hero .primary:hover,
   .hero .primary:active,
   .mast .mega-aside .mast-demo:hover,

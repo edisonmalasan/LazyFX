@@ -1,3 +1,18 @@
+export type PluginSfx = 'grid' | 'echo' | 'snap' | 'ease' | 'stagger' | 'mask';
+
+export const PLUGIN_SFX: Record<string, PluginSfx> = {
+  lazygrid: 'grid',
+  lazyecho: 'echo',
+  lazysnap: 'snap',
+  lazyease: 'ease',
+  lazystagger: 'stagger',
+  lazymask: 'mask',
+};
+
+export function getPluginSfx(pluginId: string): PluginSfx | undefined {
+  return PLUGIN_SFX[pluginId];
+}
+
 export interface PluginIdentity {
   id: string;
   name: string;

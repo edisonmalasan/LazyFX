@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<style>
+.site{background:#ffffff;color:#19171c;border-radius:var(--radius);padding:16px;font-family:Inter,Arial,sans-serif}
+.bar{display:flex;align-items:center;gap:8px}
+.logo{font-weight:800;letter-spacing:-.03em;margin-right:auto}
+.pill{border:0;border-radius:999px;padding:9px 16px;font:600 13px/1 Inter,Arial,sans-serif;cursor:pointer;transition:transform .1s}
+.pill:active{transform:scale(.93)}
+.ink{background:#19171c;color:#fff}
+.lilac{background:#b79cff;color:#19171c;padding:13px 22px;font-size:14px}
+.round{width:36px;height:36px;padding:0;display:grid;place-items:center;border-radius:50%}
+.ghost{background:#f1eef7;color:#19171c}
+.mute[aria-pressed="true"]{background:#f1eef7;color:#19171c}
+.hero{text-align:center;padding:22px 0 18px}
+.hero h3{font:800 34px/0.95 Inter,Arial,sans-serif;letter-spacing:-.04em;margin:0 0 16px}
+.sec{border-top:1px solid #ece9f2;padding:14px 0 4px}
+.lab{font:600 11px/1 ui-monospace,Consolas,monospace;color:#6d6875;text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
+.tabs{display:inline-flex;background:#f1eef7;border-radius:999px;padding:3px;gap:2px}
+.tab{border:0;background:transparent;border-radius:999px;padding:7px 14px;font:600 12px/1 Inter,Arial,sans-serif;cursor:pointer;color:#19171c}
+.tab[aria-selected="true"]{background:#19171c;color:#fff}
+.dz{display:flex;gap:10px;align-items:center;margin-top:12px}
+.layer{border:0;background:#00afff;color:#fff;border-radius:8px;padding:9px 12px;font:600 12px/1 Inter,Arial,sans-serif;cursor:pointer;transition:transform .18s cubic-bezier(.3,1.6,.5,1)}
+.slot{flex:1;height:38px;border:2px dashed #c9c2d6;border-radius:8px;display:flex;align-items:center;padding-left:6px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.card{border:0;border-radius:10px;padding:14px 10px;text-align:left;font:700 13px/1.1 Inter,Arial,sans-serif;cursor:pointer;transition:transform .12s}
+.card small{display:block;font:500 11px/1.3 Inter,Arial,sans-serif;opacity:.8;margin-top:4px}
+.card:active{transform:scale(.95)}
+.status{font:500 12px/1 ui-monospace,Consolas,monospace;color:#6d6875;min-height:14px;margin-top:12px;text-align:center}
+.dlg{display:none;margin-top:10px;background:#19171c;color:#fff;border-radius:10px;padding:14px;align-items:center;gap:10px}
+.dlg.open{display:flex}
+.dlg p{margin:0;flex:1;font-size:13px}
+.note{font-size:12px;color:var(--muted-foreground);margin-top:10px}
+button:focus-visible{outline:2px solid #783fed;outline-offset:2px}
+</style></head><body>
+<div class="site">
+  <div class="bar">
+    <span class="logo">LazyFX</span>
+    <button class="pill ink" data-sfx="tickOpen" id="manager">Open manager</button>
+    <button class="pill round ink" data-sfx="menu" id="menu" aria-label="Open menu">≡</button>
+    <button class="pill round ink mute" id="mute" aria-pressed="false" aria-label="Mute sound effects" title="Sound on">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="w1" d="M16.5 8.5a5 5 0 0 1 0 7"/><path id="w2" d="M19 6a8.5 8.5 0 0 1 0 12"/><path id="x" d="M16 9l6 6M22 9l-6 6" style="display:none"/></svg>
+    </button>
+  </div>
+  <div class="hero">
+    <h3>Less repetition.<br>More motion.</h3>
+    <button class="pill lilac" data-sfx="cta">Explore Product Manager</button>
+  </div>
+  <div class="sec">
+    <div class="lab">Product Manager</div>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" data-sfx="tab">Layers</button>
+      <button class="tab" role="tab" aria-selected="false" data-sfx="tab">Grid</button>
+      <button class="tab" role="tab" aria-selected="false" data-sfx="tab">Echo</button>
+    </div>
+    <div class="dz"><button class="layer" id="layer">Layer 01</button><div class="slot" id="slot"></div></div>
+  </div>
+  <div class="sec">
+    <div class="lab">Plugin cards · one sound each</div>
+    <div class="cards">
+      <button class="card" style="background:#00afff;color:#fff" data-sfx="grid">LazyGrid<small>wood clack</small></button>
+      <button class="card" style="background:#783fed;color:#fff" data-sfx="echo">LazyEcho<small>blip with echoes</small></button>
+      <button class="card" style="background:#f4ff70;color:#19171c" data-sfx="snap">LazySnap<small>finger snap</small></button>
+      <button class="card" style="background:#dad0ff;color:#19171c" data-sfx="ease">LazyEase<small>eased glide up</small></button>
+      <button class="card" style="background:#28252b;color:#fff" data-sfx="stagger">LazyStagger<small>four staggered notes</small></button>
+      <button class="card" style="background:#f5f2eb;color:#19171c;box-shadow:inset 0 0 0 1px #e2ddd2" data-sfx="mask">LazyMask<small>muffled thump</small></button>
+    </div>
+  </div>
+  <div class="sec">
+    <div class="lab">Dialog</div>
+    <button class="pill ghost" id="openDlg">Release status</button>
+    <div class="dlg" id="dlg"><p>LazyGrid compatibility is being verified.</p><button class="pill lilac" style="padding:9px 14px" id="closeDlg">Close</button></div>
+  </div>
+  <div class="status" id="status">Click anything. Sound is on.</div>
+</div>
+<p class="note">Mockup: all sounds are synthesized live with the Web Audio API (no audio files). Keyboard Enter or Space plays the same sound. Rapid clicks are throttled.</p>
+<script>
+let ctx, master, muted=false; const last={};
+function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); master=ctx.createGain(); master.gain.value=0.32; master.connect(ctx.destination);} if(ctx.state==='suspended') ctx.resume(); return ctx; }
+function env(g,t,a,d,peak){ g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(peak,t+a); g.gain.exponentialRampToValueAtTime(0.0001,t+a+d); }
+function tone(type,f,t,a,d,peak,f2,dest){ const c=ac(),o=c.createOscillator(),g=c.createGain(); o.type=type; o.frequency.setValueAtTime(f,t); if(f2) o.frequency.exponentialRampToValueAtTime(f2,t+a+d); env(g,t,a,d,peak); o.connect(g).connect(dest||master); o.start(t); o.stop(t+a+d+0.02); }
+let nb; function noiseBuf(){ const c=ac(); if(!nb){ nb=c.createBuffer(1,c.sampleRate*0.5,c.sampleRate); const d=nb.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;} return nb; }
+function noise(t,dur,ftype,freq,q,peak,f2){ const c=ac(),s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain(); s.buffer=noiseBuf(); f.type=ftype; f.frequency.setValueAtTime(freq,t); if(f2) f.frequency.exponentialRampToValueAtTime(f2,t+dur); f.Q.value=q; env(g,t,0.003,dur,peak); s.connect(f).connect(g).connect(master); s.start(t); s.stop(t+dur+0.05); }
+const SFX={
+  cta:t=>{tone('sine',660,t,0.004,0.08,0.6);tone('sine',990,t+0.07,0.004,0.12,0.6);tone('triangle',1980,t+0.07,0.002,0.05,0.12);},
+  tickOpen:t=>{tone('sine',1250,t,0.002,0.035,0.45);noise(t,0.02,'highpass',3500,0.7,0.25);},
+  tickClose:t=>{tone('sine',820,t,0.002,0.04,0.45);noise(t,0.02,'highpass',2500,0.7,0.2);},
+  menu:t=>{tone('sine',520,t,0.003,0.05,0.4);tone('sine',780,t+0.045,0.003,0.06,0.35);},
+  menuClose:t=>{tone('sine',780,t,0.003,0.05,0.35);tone('sine',520,t+0.045,0.003,0.06,0.4);},
+  tab:t=>{tone('square',1800,t,0.001,0.018,0.12);noise(t,0.012,'bandpass',4000,2,0.2);},
+  snapDrop:t=>{noise(t,0.03,'bandpass',2200,3,0.7);tone('sine',420,t,0.002,0.07,0.5,110);},
+  grid:t=>{noise(t,0.035,'bandpass',1500,6,0.9);noise(t+0.07,0.035,'bandpass',1150,6,0.8);},
+  echo:t=>{[0,1,2,3].forEach(i=>tone('sine',880,t+i*0.1,0.003,0.07,0.5*Math.pow(0.5,i)));},
+  snap:t=>{noise(t,0.025,'highpass',2600,0.8,0.9);tone('sine',2100,t,0.001,0.03,0.25);},
+  ease:t=>{const c=ac(),o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueCurveAtTime(new Float32Array([300,320,380,480,570,600]),t,0.22);env(g,t,0.02,0.24,0.45);o.connect(g).connect(master);o.start(t);o.stop(t+0.3);},
+  stagger:t=>{[523,659,784,1047].forEach((f,i)=>tone('triangle',f,t+i*0.045,0.003,0.07,0.35));},
+  mask:t=>{const c=ac(),f=c.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(1600,t);f.frequency.exponentialRampToValueAtTime(180,t+0.18);f.connect(master);tone('triangle',220,t,0.004,0.18,0.7,140,f);},
+  whooshIn:t=>noise(t,0.2,'bandpass',300,1.2,0.35,2200),
+  whooshOut:t=>noise(t,0.2,'bandpass',2200,1.2,0.3,300),
+  unmute:t=>{tone('sine',700,t,0.003,0.05,0.4);tone('sine',1050,t+0.05,0.003,0.07,0.4);}
+};
+const NAMES={cta:'CTA pop',tickOpen:'tick (open)',tickClose:'tick (close)',menu:'menu open',menuClose:'menu close',tab:'tab click',snapDrop:'layer snap',grid:'LazyGrid clack',echo:'LazyEcho echo',snap:'LazySnap snap',ease:'LazyEase glide',stagger:'LazyStagger notes',mask:'LazyMask thump',whooshIn:'dialog whoosh in',whooshOut:'dialog whoosh out',unmute:'sound on'};
+const status=document.getElementById('status');
+function play(name){ if(muted&&name!=='unmute'){status.textContent='Muted: '+NAMES[name]+' (silent)';return;} const now=performance.now(); if(last[name]&&now-last[name]<70) return; last[name]=now; try{ const c=ac(); SFX[name](c.currentTime+0.005);}catch(e){} status.textContent='♪ '+NAMES[name]; }
+document.querySelectorAll('[data-sfx]').forEach(b=>b.addEventListener('click',()=>play(b.dataset.sfx)));
+let mgr=false; document.getElementById('manager').addEventListener('click',e=>{mgr=!mgr; e.currentTarget.dataset.sfx=mgr?'tickClose':'tickOpen'; e.currentTarget.textContent=mgr?'Close manager':'Open manager';},true);
+let menuOpen=false; document.getElementById('menu').addEventListener('click',e=>{menuOpen=!menuOpen; e.currentTarget.dataset.sfx=menuOpen?'menuClose':'menu'; e.currentTarget.textContent=menuOpen?'×':'≡';},true);
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===t))));
+const layer=document.getElementById('layer'),slot=document.getElementById('slot'),dz=layer.parentNode;let placed=false;
+layer.addEventListener('click',()=>{placed=!placed; if(placed){slot.appendChild(layer);play('snapDrop');}else{dz.insertBefore(layer,slot);play('tab');} layer.style.transform='scale(1.12)';setTimeout(()=>layer.style.transform='',120);});
+const dlg=document.getElementById('dlg');
+document.getElementById('openDlg').addEventListener('click',()=>{dlg.classList.add('open');play('whooshIn');});
+document.getElementById('closeDlg').addEventListener('click',()=>{dlg.classList.remove('open');play('whooshOut');});
+const mb=document.getElementById('mute');
+mb.addEventListener('click',()=>{muted=!muted; mb.setAttribute('aria-pressed',muted); mb.setAttribute('aria-label',muted?'Unmute sound effects':'Mute sound effects'); mb.title=muted?'Sound off':'Sound on'; document.getElementById('x').style.display=muted?'':'none'; document.getElementById('w1').style.display=muted?'none':''; document.getElementById('w2').style.display=muted?'none':''; if(!muted) play('unmute'); else status.textContent='Sound off'; try{localStorage.setItem('lazyfx-sfx-muted',muted)}catch(e){}});
+</script>
+</body></html>
