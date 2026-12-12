@@ -4,7 +4,8 @@ import { errors, jwtVerify, type JWTVerifyGetKey } from "jose";
 export const ALLOWED_ALGORITHMS = ["RS256", "ES256", "EdDSA"] as const;
 export const CLOCK_TOLERANCE_SECONDS = 30;
 const MAX_TOKEN_LENGTH = 8192;
-const BEARER = /^Bearer ([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*)$/;
+// Auth scheme names are case-insensitive (RFC 9110 §11.1); the token charset already covers both cases.
+const BEARER = /^bearer +([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*)$/i;
 
 export interface VerifiedIdentity {
   issuer: string;
@@ -51,12 +52,23 @@ export async function verifyBearer(header: string | undefined, options: VerifyOp
     }
     return { ok: true, identity: { issuer: options.issuer, subject } };
   } catch (error) {
-    if (error instanceof errors.JWKSTimeout) {
-      return { ok: false, kind: "unavailable", reason: error.code };
+    if (isKeySourceFailure(error)) {
+      return { ok: false, kind: "unavailable", reason: error instanceof errors.JOSEError ? error.code : "jwks_fetch_failed" };
     }
-    if (error instanceof errors.JOSEError) {
-      return { ok: false, kind: "rejected", reason: error.code };
-    }
-    throw error;
+    return { ok: false, kind: "rejected", reason: (error as errors.JOSEError).code };
   }
+}
+
+/**
+ * True when the key source failed rather than the token: timeouts, non-200 or unparseable JWKS
+ * responses (jose throws a bare JOSEError for those), invalid key sets, and network errors
+ * (anything that is not a JOSEError). Every token problem is a JOSEError subclass.
+ */
+function isKeySourceFailure(error: unknown): boolean {
+  if (!(error instanceof errors.JOSEError)) return true;
+  return (
+    error instanceof errors.JWKSTimeout ||
+    error instanceof errors.JWKSInvalid ||
+    Object.getPrototypeOf(error) === errors.JOSEError.prototype
+  );
 }

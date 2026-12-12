@@ -1,4 +1,6 @@
+import { createRemoteJWKSet } from "jose";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
+import { startFailingJwksServer, UNREACHABLE_JWKS_URL } from "../helpers/jwks-server.js";
 import { PROBLEM_CONTENT_TYPE } from "../../src/http/problem.js";
 import { buildTestApp, testConfig } from "../helpers/app.js";
 import { createTestIssuer } from "../helpers/tokens.js";
@@ -43,6 +45,36 @@ describe("AC1 rejects bad tokens", () => {
         expect(log).not.toContain(part);
       }
     }
+  });
+});
+
+describe("AC1 key source failures", () => {
+  const callWith = async (jwksUrl: string) => {
+    const remote = createRemoteJWKSet(new URL(jwksUrl), { timeoutDuration: 2000 });
+    const built = buildTestApp({ db, config: testConfig({}, url), jwks: remote });
+    const res = await built.app.request("/v1/me", { headers: { Authorization: `Bearer ${await issuer.token("subject-jwks")}` } });
+    return { res, logs: built.logs };
+  };
+
+  it("AC1: JWKS endpoint returning 500 -> 503 problem details and no account row", async () => {
+    const server = await startFailingJwksServer(500);
+    try {
+      const { res, logs } = await callWith(server.url);
+      expect(res.status).toBe(503);
+      expect(res.headers.get("Content-Type")).toBe(PROBLEM_CONTENT_TYPE);
+      expect(await res.json()).toMatchObject({ title: "Service Unavailable", status: 503 });
+      expect(logs.text()).toContain('"event":"auth.unavailable"');
+      expect(await countAccounts()).toBe(0);
+    } finally {
+      await server.close();
+    }
+  });
+
+  it("AC1: unreachable JWKS endpoint -> 503 problem details and no account row", async () => {
+    const { res } = await callWith(UNREACHABLE_JWKS_URL);
+    expect(res.status).toBe(503);
+    expect(res.headers.get("Content-Type")).toBe(PROBLEM_CONTENT_TYPE);
+    expect(await countAccounts()).toBe(0);
   });
 });
 

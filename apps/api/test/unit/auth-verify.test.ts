@@ -12,6 +12,13 @@ describe("verifyBearer (unit)", async () => {
     expect(result).toEqual({ ok: true, identity: { issuer: TEST_ISSUER, subject: "user-1" } });
   });
 
+  it("accepts the Bearer scheme in any case", async () => {
+    const token = await issuer.token("user-1");
+    for (const scheme of ["bearer", "BEARER", "BeArEr"]) {
+      expect((await verifyBearer(`${scheme} ${token}`, opts)).ok).toBe(true);
+    }
+  });
+
   it.each([
     ["missing", () => Promise.resolve(undefined), "missing_token"],
     ["not bearer", () => Promise.resolve("Basic Zm9vOmJhcg=="), "malformed_authorization"],
