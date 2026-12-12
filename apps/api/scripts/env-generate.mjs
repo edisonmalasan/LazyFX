@@ -17,3 +17,9 @@ const content = readFileSync(new URL(".env.example", root), "utf8")
 
 writeFileSync(target, content, { mode: 0o600 });
 process.stdout.write("wrote apps/api/.env with a random POSTGRES_PASSWORD\n");
+if (process.argv.includes("--force")) {
+  process.stderr.write(
+    "warning: an existing postgres-data volume keeps its old password. Run `docker compose down -v` " +
+      "(deletes local data) before `docker compose up`, or DATABASE_URL will not match.\n",
+  );
+}
