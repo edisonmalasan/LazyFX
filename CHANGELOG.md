@@ -6,6 +6,11 @@ All notable changes to this repository are recorded here. The format follows [Ke
 
 ### Added
 
+- Production API v1, task 2 (purchases): `POST /v1/checkouts` records a checkout intent and returns a provider checkout URL carrying only the intent ID. `POST /v1/webhooks/payments` verifies the Lemon Squeezy `X-Signature` HMAC over the raw body, grants ownership for paid orders, revokes it on refunds and holds unknown intents for review. Redelivered and concurrent events take effect once.
+- Keygen CE client (product-scoped token, timeouts, lookup by entitlement metadata before create, suspend) behind a `LicenseService` interface.
+- Migration `0003_purchases`: `products`, `releases`, `checkout_intents`, `orders`, `webhook_events`, `entitlements` and `audit_events`, and a `db:seed` script with fake products.
+- Required environment variables `PAYMENT_WEBHOOK_SECRET`, `PAYMENT_CHECKOUT_BASE_URL`, `KEYGEN_URL`, `KEYGEN_ACCOUNT_ID` and `KEYGEN_PRODUCT_TOKEN`. `env:generate` now writes a random local webhook secret.
+- Tests for acceptance criteria AC8 to AC13.
 - `@lazyfx/api` workspace (Production API v1, task 1: foundation): Hono service with `GET /v1/health` and `GET /v1/me`, Zod-validated configuration, RFC 9457 problem details for every error, request IDs, security headers, body size cap, CORS allowlist, Postgres-backed rate limits, Bearer JWT verification with jose (asymmetric algorithms only) and account creation by issuer and subject.
 - Kysely migrations for `accounts` and `rate_limits` with `migrate:up`, `migrate:down` and `migrate:status`.
 - Checked-in OpenAPI 3.1 contract at `apps/api/openapi.json` with a test that fails when it is stale.
