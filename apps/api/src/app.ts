@@ -55,6 +55,7 @@ export function createApp(deps: AppDeps): App {
     rateLimit({ routeClass, max, windowSeconds: config.RATE_LIMIT_WINDOW_SECONDS, store, clock: deps.clock, identify });
 
   const publicLimit = limit("public", config.RATE_LIMIT_PUBLIC_MAX, (c) => `ip:${clientIp(c)}`);
+  const signinIpLimit = limit("signin-ip", config.RATE_LIMIT_SIGNIN_IP_MAX, (c) => `ip:${clientIp(c)}`);
   const accountLimit = limit("account", config.RATE_LIMIT_ACCOUNT_MAX, (c) => `account:${c.var.account.id}`);
 
   app.openAPIRegistry.registerComponent("securitySchemes", "bearerAuth", {
@@ -65,7 +66,7 @@ export function createApp(deps: AppDeps): App {
   });
 
   registerHealthRoutes(app, deps, publicLimit);
-  registerAccountRoutes(app, requireAccount(deps), accountLimit);
+  registerAccountRoutes(app, { ipLimit: signinIpLimit, auth: requireAccount(deps), accountLimit });
 
   app.notFound((c) => {
     const allowed = allowedMethods(app, c.req.path);

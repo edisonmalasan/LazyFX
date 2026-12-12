@@ -30,6 +30,20 @@ describe("AC6 rate limits", () => {
     expect(other.status).toBe(200);
   });
 
+  it("AC6: an IP over the sign-in limit gets 429 on /v1/me before any token check", async () => {
+    const ipConfig = testConfig({ RATE_LIMIT_SIGNIN_IP_MAX: "2", RATE_LIMIT_WINDOW_SECONDS: "60" }, url);
+    const { app } = buildTestApp({ db, config: ipConfig, jwks: issuer.jwks, clock: fixedClock });
+    expect((await app.request("/v1/me")).status).toBe(401);
+    expect((await app.request("/v1/me", { headers: { Authorization: "Bearer not.a.token" } })).status).toBe(401);
+    const res = await app.request("/v1/me");
+    expect(res.status).toBe(429);
+    expect(res.headers.get("Retry-After")).toBe("50");
+    // A valid token from the same IP is limited too, and no account is created.
+    const valid = await app.request("/v1/me", { headers: { Authorization: `Bearer ${await issuer.token("subject-ip")}` } });
+    expect(valid.status).toBe(429);
+    expect(await db.selectFrom("accounts").selectAll().execute()).toHaveLength(0);
+  });
+
   it("AC6: an IP over the public limit gets 429 with Retry-After on /v1/health", async () => {
     const { app } = buildTestApp({ db, config, clock: fixedClock });
     expect((await app.request("/v1/health")).status).toBe(200);
