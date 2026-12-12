@@ -1,12 +1,14 @@
 # State
 
-Updated: 2026-12-10
+Updated: 2026-12-12
 
 ## Now
 
-Both the GSAP motion system with `PluginEcosystemGallery` (PR #11, `3e9a683`) and the follow-up motion polish pass (PR #12, `e0a9322`) are merged on `main`. The static storefront is not yet deployed.
+The approved closing sections are on `feat/motion-studies-and-footer`, based on `10bfeff`. The static storefront is not yet deployed.
 
 ## Done this session
+
+- 2026-12-12: Replaced the walkthrough after Product Manager with three interactive motion studies, five expandable answers and the newsletter footer. The header and mobile drawer now link to the new sections. The email form is a local preview.
 
 - 2026-12-10: Built the hero headline kinetic typography intro on `feat/hero-kinetic-type` (spec Part A revision 5). The headline has a CSS spring entrance with a letter burst at the squeeze, six subset OFL display faces, plugin emblems and vector marks, and resolves into the resting headline by 2.8 s. It is static under reduced motion. The four LazyFX character substitutions are flagged off (`ready: false`) until the image role delivers art from `docs/briefs/hero-kinetic-image.md`. The build ran as a Claude subagent, a one-time rule 5 exception recorded in `docs/DECISIONS.md`.
 

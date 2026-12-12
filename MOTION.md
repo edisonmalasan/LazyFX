@@ -9,7 +9,7 @@ GSAP (`gsap` v3.15+) is initialized once in [src/scripts/gsapConfig.ts](src/scri
 | Token / Ease | Curve | Usage |
 | --- | --- | --- |
 | `lazyOut` / `--ease-out` | `cubic-bezier(0.23, 1, 0.32, 1)` | UI entrances, button hover/press feedback, navbar hide/entry, tab pill flips, discrete layer swaps, inspector reveal |
-| `lazyInOut` / `--ease-in-out` | `cubic-bezier(0.77, 0, 0.175, 1)` | On-screen FLIP transitions (Launch / Exit Demo, Workflow step reflow, gallery unfold) |
+| `lazyInOut` / `--ease-in-out` | `cubic-bezier(0.77, 0, 0.175, 1)` | On-screen FLIP transitions (Launch / Exit Demo, gallery unfold) |
 | `lazyDrawer` | `cubic-bezier(0.32, 0.72, 0, 1)` | Layered curtain side-menu sweeps (open and natural reverse) |
 | `lazyCinema` / `--shell-ease` | `cubic-bezier(0.25, 0.46, 0.45, 0.94)` | Gallery camera dive and desktop mega-menu shell transitions |
 | `lazySnap` | `cubic-bezier(0.22, 1.12, 0.32, 1)` | Restrained settle on simulated purchase confirmation (seal & artwork) |
@@ -53,5 +53,16 @@ The Product Manager ([ProductManager.astro](src/components/studio/ProductManager
 - **Layered curtain reveal side menu ([CurtainMenu.astro](src/components/studio/CurtainMenu.astro), [curtain-menu.css](src/styles/curtain-menu.css), [studio.ts](src/scripts/studio.ts)):** On viewports `<= 1050px`, clicking the 3-bar `#nav-trigger` plays a paused GSAP `Timeline` sweeping three sequential right-to-left layers (`#00afff` cobalt at `0ms`, `#783fed` violet at `55ms`, crisp white panel at `110ms`; `440–480ms`, `lazyDrawer`) over a blurred scrim, followed by staggered editorial nav links (`x: 26 → 0`, `36ms` stagger, `lazyOut`) and footer CTA. Closing (`×`, backdrop click, `Escape`, or link click) reverses naturally at `timeScale(1.22)` and restores focus to `#nav-trigger`.
 - **Scroll-reading statement (`.intro h2`):** `SplitText` (`type: "words"`, `autoSplit: true`, `aria: "auto"`) scrubbed word-by-word via `ScrollTrigger` (`duration: 0.14`, `stagger: 0.1`, `scrub: 0.2`, `start: "top 78%"`, `end: "bottom 36%"`, `refreshPriority: -1`, sorted/refreshed after `document.fonts.ready` and `load`) from light gray `#c6c4cc` to `#19171c` on scroll-down and smoothly reversed last-to-first back to `#c6c4cc` on scroll-up.
 - **Desktop mega menu:** Opens smoothly from both the top hero header and the floating sticky pill navbar over a translucent backdrop scrim (`.mast-backdrop`), expanding into a rounded-bottom sheet (`40px` radius). Cards enter with staggered `scale(1.12) → 1` spring settle (`50ms`–`275ms`), side-column items cascade in (`200ms`–`460ms`), and fine-pointer card hover scales `.mega-tile-inner` inward (`0.96`), counter-scales `.tile-art` (`1.05`), and slides `.mega-tile-cta` (`+5px`). `Escape` or backdrop click closes the menu cleanly.
-- **Workflow Story ([FeatureStory.astro](src/components/studio/FeatureStory.astro)):** Pinned via `ScrollTrigger` on wide screens (`end: "+=115%"`, `refreshPriority: -2`). Step changes (`Select` / `Arrange` / `Reflow`) use GSAP `Flip` (`480ms`, `lazyInOut`, `24ms` stagger) instead of layout-thrashing CSS `top`/`left`/`width` transitions, with `220ms` copy crossfades.
 - **Reduced motion:** Under `prefers-reduced-motion: reduce`, the hero headline renders static with no spring and no intro fonts or art requested, pinned scroll timelines do not mount, `SplitText` reveals skip cleanly (keeping `.intro h2` solid `#19171c`), the plugin logo marquee becomes a static centered strip (duplicate hidden), the curtain menu uses a `160ms` opacity fade without lateral sweep, navbar state changes switch with zero movement, and FLIP demo transitions collapse to instant state swaps with gentle opacity fades.
+
+## 4. Motion studies and closing sections
+
+The studies follow Product Manager in normal page flow. The active composition is framed by excerpts from the adjacent posters. Preserve that order when moving between the last and first studies.
+
+- Slide the poster track over 480 ms with `lazyOut`. Move the incoming title and attribution 18 px into place over 340 ms. An interrupted slide starts from the current track position.
+- Follow horizontal drags directly. Advance after 22% of the card interval or a swipe faster than 0.22 CSS pixels per millisecond. A shorter drag returns to center over 360 ms. Vertical gestures scroll the page.
+- Playback starts on request. Keep the paused frame visible in both the central poster and its neighboring previews. Pause when the visitor changes studies, leaves the section or hides the tab.
+- Expand How it works and FAQ answers over 280 ms and collapse them over 240 ms with `lazyOut`. A reversal starts at the current height. Restore natural height after expansion and skip the tween under reduced motion.
+- How it works exposes one parameter at a time. Afterimage uses a copy count, Tempo uses a grid gap, and Bloom uses a petal count. Redraw from the current frame as the slider moves so visitors can inspect a still or adjust a moving composition.
+- Keep the poster bounds stable through slide changes. Under reduced motion, allow direct navigation and explicit playback without automatic movement.
+- Keep the questions and newsletter accessible through ordinary scrolling. The signup confirmation stays local to the page.

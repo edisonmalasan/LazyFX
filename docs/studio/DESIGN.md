@@ -9,8 +9,10 @@ This specification covers the approved LazyFX storefront at `/` (`/studio/` redi
 | Identity | Use the offset-frame L in small plugin contexts. Use the ink wordmark on light surfaces and white on dark surfaces. Minimum standalone mark size is 16 px. |
 | Product Manager | A light desktop shell with Discover, Library (`02` ready tools) and Settings, a lavender featured-tool poster and a signed-in Studio profile. Clicking `Explore tool ↗` or any tool card launches the live interactive demo directly (no simulated purchase modal). Composition guides are saved in this browser. |
 | Plugin demo | A live SVG composition sits beside a dedicated plugin panel and stacks above it on phones. Select or swap artwork directly, or use the layer selector and move button. Exit Demo restores the originating view and focus. |
-| Galleries (print retired) | The earlier interactive print section was retired in the approved `/` layout. `PluginEcosystemGallery` showcases six original plugin identities in a pinned desktop horizontal pan (keeping focused card actions visible across pin, pan, and scroll, and moving keyboard focus to the selected Product Manager card on activation) or a non-pinned scroll-snap rail on narrow/reduced-motion viewports. The `Composition studies` section exposes each original form study asset separately, with horizontal browsing and named `Previous study` / `Next study` controls. |
-| Footer | Release information, support and an explicitly local signup preview. |
+| Plugin gallery | Six plugin identities introduce the suite before Product Manager. Desktop scroll pans across the cards. Compact and reduced-motion layouts use a horizontal rail. |
+| Motion studies | After Product Manager, show one playable poster with adjacent previews. Pair Afterimage with a copy count, Tempo with a cell gap, and Bloom with a petal count. Keep the title, tool attribution and How it works action together below the poster. |
+| Good to know | Five expandable answers cover demos, host requirements, compatibility, downloads and support. The heading sits beside the questions on desktop and above them on phones. |
+| Footer | Group the email preview, resource links and a single oversized lavender LazyFX signature on ink. Keep signup local and label it as a preview. |
 
 See [motion specification](../../MOTION.md), [comparison findings](REFERENCE-COMPARISON.md), and the [full usage guide](../STUDIO-ITERATION.md).
 
@@ -23,6 +25,6 @@ See [motion specification](../../MOTION.md), [comparison findings](REFERENCE-COM
 | Desktop, 1051–1549 px | 860 px measure. The announcement begins at 190 px. Display type is 80 px with 72 px line height. Full navigation gives way to floating controls after 150 px of scroll. |
 | Tablet and phone, through 1050 px | 100 px opening header and compact menu. Display type is 64 px with 53.76 px line height. The text measure contracts to 320 px and to 285 px on small phones. |
 
-Use white for the opening canvas, near-black for type and navigation, pale violet for the hero action, and soft gray for gallery trays. The study wordmarks refer to original layer assets. They link directly to the relevant work. The closing section sets a centered product invitation above resource links, followed by the black newsletter footer.
+Use white for the opening canvas, near-black for type and navigation, and pale violet for the hero action. The decorative wordmark strip names the plugins. Each motion study uses a distinct palette. Afterimage pairs lavender and violet, Tempo uses orange and ink, and Bloom uses pink on yellow-green.
 
 The baseline preceding this pass is commit `c3eaadd`. The original root storefront remains recoverable at `8ca7932`.

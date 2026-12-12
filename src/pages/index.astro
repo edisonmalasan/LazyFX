@@ -1,15 +1,15 @@
 ---
 import CurtainMenu from '../components/studio/CurtainMenu.astro';
-import FeatureStory from '../components/studio/FeatureStory.astro';
+import MotionStudies from '../components/studio/MotionStudies.astro';
 import PluginEcosystemGallery from '../components/studio/PluginEcosystemGallery.astro';
 import ProductManager from '../components/studio/ProductManager.astro';
+import StudioFooter from '../components/studio/StudioFooter.astro';
 import StudioNavigation from '../components/studio/StudioNavigation.astro';
 import { LAZYFX_PLUGINS } from '../data/plugins';
-import { DIALOGS, FOOTER_CONTENT } from '../data/storefront';
+import { DIALOGS } from '../data/storefront';
 import '../styles/studio.css';
 import '../styles/presentation.css';
 
-const reel = ['Fold', 'Index', 'Phase', 'Relay', 'Echo', 'Field'];
 // Keep in sync with the hero intro @font-face rules in presentation.css.
 const heroIntroFonts = [
   '/fonts/hero-rubik-wet-paint.woff2',
@@ -118,112 +118,10 @@ const heroIntroFonts = [
         <ProductManager />
       </section>
 
-      <FeatureStory />
-
-      <section id="studies" class="studies wrap">
-        <div class="section-title">
-          <div>
-            <span class="tag">Composition studies</span>
-            <h2>
-              One set of layers.
-              <br />
-              Room to play.
-            </h2>
-          </div>
-        </div>
-        <div class="rail-browse">
-          <h3>Source layers</h3>
-          <div class="rail-actions">
-            <button id="previous" aria-label="Previous study">
-              ←
-            </button>
-            <button id="next" aria-label="Next study">
-              →
-            </button>
-          </div>
-        </div>
-        <div class="study-rail" tabindex="0" aria-label="Form study gallery">
-          {reel.map((form, i) => (
-            <figure id={'study-' + form}>
-              <img
-                loading="lazy"
-                src={'/studio/' + form.toLowerCase() + '.svg'}
-                alt={form + ' geometric line sculpture'}
-              />
-              <figcaption>
-                {form}
-                <small>Study 0{[4, 2, 1, 3, 5, 6][i]}</small>
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-      </section>
-
-      <section class="product-card">
-        <div>
-          <h2>Try LazyGrid today.</h2>
-          <p>Explore the concept in your browser.</p>
-          <a class="mast-news" href="#workspace">
-            Open Product Manager
-          </a>
-        </div>
-        <div class="closing-links wrap">
-          <div>
-            <h3>Product</h3>
-            <button data-dialog="release-dialog">Product details</button>
-            <a href="#workspace">Interactive demo</a>
-          </div>
-          <div>
-            <h3>Ecosystem</h3>
-            <a href="#ecosystem">Plugin suite</a>
-            <a href="#process">Workflow</a>
-          </div>
-          <div>
-            <h3>Resources</h3>
-            <button data-dialog="docs-dialog">Documentation</button>
-            <button data-dialog="support-dialog">Support</button>
-          </div>
-        </div>
-      </section>
+      <MotionStudies />
     </main>
 
-    <footer class="footer">
-      <div class="wrap">
-        <div class="footer-top">
-          <div>
-            <img
-              class="footer-signature"
-              src="/studio/wordmark-white.svg"
-              alt="LazyFX"
-            />
-            <h2>Get LazyGrid release news in your inbox.</h2>
-          </div>
-          <form id="signup">
-            <label for="email">Email address</label>
-            <div>
-              <input
-                id="email"
-                type="email"
-                placeholder="you@studio.com"
-                required
-              />
-              <button aria-label="Preview signup">→</button>
-            </div>
-            <small id="signup-note" role="status">
-              {FOOTER_CONTENT.signupDefaultNote}
-            </small>
-          </form>
-        </div>
-        <div class="footer-bottom">
-          <img src="/studio/wordmark-white.svg" alt="LazyFX" />
-          <div>
-            <button data-dialog="docs-dialog">Documentation</button>
-            <button data-dialog="support-dialog">Support</button>
-            <a href="#main">Back to top ↑</a>
-          </div>
-        </div>
-      </div>
-    </footer>
+    <StudioFooter />
 
     {DIALOGS.map((d) => (
       <dialog id={d.id} aria-labelledby={d.titleId}>

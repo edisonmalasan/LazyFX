@@ -1,0 +1,149 @@
+---
+import '../../styles/motion-studies.css';
+
+const faqs = [
+  {
+    question: 'What can I try today?',
+    answer:
+      'Open Product Manager to try LazyGrid and LazyEcho in your browser. Choose a tool and the demo opens directly.',
+  },
+  {
+    question: 'Do I need After Effects?',
+    answer:
+      'You can try the browser demos without installing anything. The desktop plugins are being designed for After Effects.',
+  },
+  {
+    question: 'Which versions will work?',
+    answer:
+      'Tested After Effects versions and operating systems will be listed with each plugin before release.',
+  },
+  {
+    question: 'Can I download the plugins?',
+    answer:
+      'The browser previews are available now. Desktop downloads and pricing are still being finalized.',
+  },
+  {
+    question: 'Where can I get help?',
+    answer:
+      'Choose Support in the storefront navigation. For demo issues, include the tool name, your browser and the steps that led to the issue.',
+  },
+];
+
+const slotOffsets = [-2, -1, 0, 1, 2] as const;
+---
+
+<section id="motion-study" class="lx" aria-label="Motion studies and FAQ">
+  <div class="white">
+    <div class="w row">
+      <h2>Motion studies.</h2>
+      <div class="nav">
+        <button
+          type="button"
+          class="round"
+          id="ms-prev"
+          aria-label="Previous study"
+        >
+          <svg class="arrow rev" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 12H20M13 5L20 12L13 19" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="round"
+          id="ms-next"
+          aria-label="Next study"
+        >
+          <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 12H20M13 5L20 12L13 19" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="w show" data-ms-carousel>
+      <div class="ms-track" data-ms-track>
+        {slotOffsets.map((offset) => (
+          <div
+            class={`pane ${offset === 0 ? 'middle' : 'peek'}`}
+            data-ms-slot={offset}
+            aria-hidden={offset !== 0 ? 'true' : undefined}
+          >
+            <canvas
+              data-ms-canvas={offset}
+              role={offset === 0 ? 'img' : undefined}
+              aria-label={offset === 0 ? 'Afterimage motion poster' : undefined}
+            />
+          </div>
+        ))}
+      </div>
+      <button
+        type="button"
+        class="play"
+        data-ms-play
+        aria-label="Play motion study"
+        aria-pressed="false"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 4Q6 2 8 3L21 11Q22 12 21 13L8 21Q6 22 6 20Z" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="w cap row">
+      <div class="ms-cap-copy" aria-live="polite">
+        <h3>Afterimage</h3>
+        <p>Motion trails · LazyEcho</p>
+      </div>
+      <button
+        type="button"
+        id="ms-how"
+        class="pill"
+        aria-expanded="false"
+        aria-controls="ms-break"
+      >
+        How it works <span aria-hidden="true">+</span>
+      </button>
+    </div>
+
+    <div class="w break-wrap" hidden id="ms-break">
+      <div class="break">
+        <div>
+          <h3>One disc, many echoes.</h3>
+          <p>
+            Each copy follows the same curve a little later. Change the number of
+            copies to take the trail apart.
+          </p>
+        </div>
+        <div>
+          <label for="ms-setting">
+            <span>Copies</span>
+            <output for="ms-setting">83</output>
+          </label>
+          <input type="range" id="ms-setting" min="12" max="114" value="83" />
+        </div>
+      </div>
+    </div>
+
+    <section id="faq" class="w faq" aria-label="Frequently asked questions">
+      <h2>
+        Good to
+        <br />
+        know.
+      </h2>
+      <div>
+        {faqs.map((item) => (
+          <details>
+            <summary>{item.question}</summary>
+            <div class="faq-panel">
+              <p>{item.answer}</p>
+            </div>
+          </details>
+        ))}
+      </div>
+    </section>
+  </div>
+</section>
+
+<script>
+  import '../../scripts/motionStudies';
+</script>
