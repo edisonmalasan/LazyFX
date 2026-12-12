@@ -4,7 +4,7 @@ import { errors, jwtVerify, type JWTVerifyGetKey } from "jose";
 export const ALLOWED_ALGORITHMS = ["RS256", "ES256", "EdDSA"] as const;
 export const CLOCK_TOLERANCE_SECONDS = 30;
 const MAX_TOKEN_LENGTH = 8192;
-// Auth scheme names are case-insensitive (RFC 9110 §11.1); the token charset already covers both cases.
+// Auth scheme names are case-insensitive (RFC 9110, section 11.1); the token charset already covers both cases.
 const BEARER = /^bearer +([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*)$/i;
 
 export interface VerifiedIdentity {
@@ -38,7 +38,7 @@ export async function verifyBearer(header: string | undefined, options: VerifyOp
     return { ok: false, kind: "rejected", reason: "malformed_authorization" };
   }
   try {
-    const { payload } = await jwtVerify(match[1], options.jwks, {
+    const { payload } = await jwtVerify(match[1], tagKeySourceFailures(options.jwks), {
       issuer: options.issuer,
       audience: options.audience,
       algorithms: [...ALLOWED_ALGORITHMS],
@@ -52,23 +52,41 @@ export async function verifyBearer(header: string | undefined, options: VerifyOp
     }
     return { ok: true, identity: { issuer: options.issuer, subject } };
   } catch (error) {
-    if (isKeySourceFailure(error)) {
-      return { ok: false, kind: "unavailable", reason: error instanceof errors.JOSEError ? error.code : "jwks_fetch_failed" };
+    if (error instanceof KeySourceError) {
+      return { ok: false, kind: "unavailable", reason: error.reason };
     }
-    return { ok: false, kind: "rejected", reason: (error as errors.JOSEError).code };
+    if (error instanceof errors.JOSEError) {
+      return { ok: false, kind: "rejected", reason: error.code };
+    }
+    throw error;
+  }
+}
+
+/** Marks a failure of the key resolver itself (fetch, HTTP, network, timeout, invalid key set). */
+class KeySourceError extends Error {
+  override readonly name = "KeySourceError";
+  constructor(
+    readonly reason: string,
+    options: { cause: unknown },
+  ) {
+    super("key source unavailable", options);
   }
 }
 
 /**
- * True when the key source failed rather than the token: timeouts, non-200 or unparseable JWKS
- * responses (jose throws a bare JOSEError for those), invalid key sets, and network errors
- * (anything that is not a JOSEError). Every token problem is a JOSEError subclass.
+ * Wraps the key resolver so its own failures are tagged before jwtVerify sees them. Only the
+ * resolver's token-driven outcomes (no key or several keys match the token's header) stay 401.
+ * Errors raised while verifying the token itself never pass through here, so they stay 401 too.
  */
-function isKeySourceFailure(error: unknown): boolean {
-  if (!(error instanceof errors.JOSEError)) return true;
-  return (
-    error instanceof errors.JWKSTimeout ||
-    error instanceof errors.JWKSInvalid ||
-    Object.getPrototypeOf(error) === errors.JOSEError.prototype
-  );
+function tagKeySourceFailures(resolve: JWTVerifyGetKey): JWTVerifyGetKey {
+  return async (header, token) => {
+    try {
+      return await resolve(header, token);
+    } catch (error) {
+      if (error instanceof errors.JWKSNoMatchingKey || error instanceof errors.JWKSMultipleMatchingKeys) {
+        throw error;
+      }
+      throw new KeySourceError(error instanceof errors.JOSEError ? error.code : "jwks_fetch_failed", { cause: error });
+    }
+  };
 }

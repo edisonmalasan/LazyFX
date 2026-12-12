@@ -1,3 +1,4 @@
+import { errors } from "jose";
 import { describe, expect, it } from "vitest";
 import { verifyBearer } from "../../src/auth/verify.js";
 import { createTestIssuer, TEST_AUDIENCE, TEST_ISSUER } from "../helpers/tokens.js";
@@ -10,6 +11,30 @@ describe("verifyBearer (unit)", async () => {
   it("accepts a valid ES256 token", async () => {
     const result = await verifyBearer(await bearer(issuer.token("user-1")), opts);
     expect(result).toEqual({ ok: true, identity: { issuer: TEST_ISSUER, subject: "user-1" } });
+  });
+
+  it("keeps token-side JOSE errors at 401 even with a working key source", async () => {
+    const b64 = (v: object) => Buffer.from(JSON.stringify(v)).toString("base64url");
+    const valid = await issuer.token("user-1");
+    const [, payload, signature] = valid.split(".");
+    // Unknown critical header parameter: jose raises JOSENotSupported while checking the token.
+    const crit = `Bearer ${b64({ alg: "ES256", kid: "test-key-1", crit: ["x-unknown"], "x-unknown": 1 })}.${payload ?? ""}.${signature ?? ""}`;
+    expect(await verifyBearer(crit, opts)).toEqual({ ok: false, kind: "rejected", reason: "ERR_JOSE_NOT_SUPPORTED" });
+    // Header that is not JSON.
+    const garbled = `Bearer ${Buffer.from("not json").toString("base64url")}.${payload ?? ""}.${signature ?? ""}`;
+    expect(await verifyBearer(garbled, opts)).toEqual({ ok: false, kind: "rejected", reason: "ERR_JWS_INVALID" });
+    // Unknown kid: the resolver itself rejects the token, which is still the token's fault.
+    const unknownKid = `Bearer ${b64({ alg: "ES256", kid: "no-such-key" })}.${payload ?? ""}.${signature ?? ""}`;
+    expect(await verifyBearer(unknownKid, opts)).toEqual({ ok: false, kind: "rejected", reason: "ERR_JWKS_NO_MATCHING_KEY" });
+  });
+
+  it("returns unavailable when the key resolver itself fails, whatever it throws", async () => {
+    const token = `Bearer ${await issuer.token("user-1")}`;
+    const throwing = [new errors.JOSEError("fake generic failure"), new errors.JWKSTimeout(), new TypeError("fetch failed")];
+    for (const thrown of throwing) {
+      const result = await verifyBearer(token, { ...opts, jwks: () => Promise.reject(thrown) });
+      expect(result).toMatchObject({ ok: false, kind: "unavailable" });
+    }
   });
 
   it("accepts the Bearer scheme in any case", async () => {
