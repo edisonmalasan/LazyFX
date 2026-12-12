@@ -21,13 +21,17 @@ Agent-Kit global rules and preferences usually come from the harness. If they ar
 | Check staged documentation | `git diff --cached --check` |
 | Restore project-local frontend skills | `npx skills experimental_install --agent codex antigravity --frozen-lockfile` |
 | Verify project-local frontend skills | `npx skills list` |
-| Install dependencies | `npm ci` (root & `apps/storefront` workspace) |
+| Install dependencies | `npm ci` (root, `apps/storefront` and `apps/api` workspaces) |
 | Start dev server | `npm run dev` (runs `@lazyfx/storefront`) |
 | Typecheck | `npm run typecheck` (runs `astro check` in `apps/storefront`) |
 | Build static site | `npm run build` (outputs to `apps/storefront/dist/`) |
 | Preview production build | `npm run preview` (serves `apps/storefront/dist/`) |
 | Licensing spike (in `apps/api/spikes/keygen-ce/`, needs Docker) | `npm run env`, `npm run setup`, `npm run e2e`, `npm run backup-drill`, `npm run teardown -- --all` |
-| Test, lint, end-to-end tests | Not yet configured for the storefront or the production API. |
+| API typecheck, lint, test, build | `npm run api:typecheck`, `npm run api:lint`, `npm run api:test` (unit + Testcontainers integration, needs Docker), `npm run api:build` |
+| API dev server and local Postgres (in `apps/api/`) | `npm run env:generate`, `docker compose up -d --wait`, `npm run migrate:up`, then `npm run api:dev` from the root |
+| API migrations (in `apps/api/`) | `npm run migrate:up`, `npm run migrate:down` (one step), `npm run migrate:status` |
+| API contract | `npm run openapi:generate -w apps/api` rewrites `apps/api/openapi.json`; `api:test` fails if it is stale |
+| Storefront test, lint, end-to-end tests | Not yet configured. |
 
 ## Layout
 
