@@ -44,6 +44,6 @@ Tasks 1 and 2 can run in parallel. Task 3 can start before task 2 finishes, beca
 
 **Spec.** [Click sound effects](SPEC.md#feature-click-sound-effects). Part A was approved on 2026-12-12. Branch: `feat/click-sfx`.
 
-- [ ] **1. Build (Implementation worker).** Implement Part B with the mockup recipes. Verify: typecheck and build pass, and the worker reports each Given/When/Then with evidence.
-- [ ] **2. Verification (Lead).** Check the sound map with events logged from the engine (no audio needed), the mute state and its persistence, keyboard reach at 1440, 1080 and 390 px, and that there are no audio requests. Run the `anti-slop` check.
+- [x] **1. Build (Implementation worker).** Implement Part B with the mockup recipes. Verify: typecheck and build pass, and the worker reports each Given/When/Then with evidence.
+- [x] **2. Verification (Lead).** Check the sound map with events logged from the engine (no audio needed), the mute state and its persistence, keyboard reach at 1440, 1080 and 390 px, and that there are no audio requests. Run the `anti-slop` check.
 - [ ] **3. PR and review.** Run the DESIGN.md review and open a PR. Merging needs the user's specific approval.
