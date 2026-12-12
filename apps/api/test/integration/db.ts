@@ -8,5 +8,5 @@ export function integrationDb(): { db: Db; url: string } {
 }
 
 export async function resetTables(db: Db): Promise<void> {
-  await sql`truncate table accounts, rate_limits`.execute(db);
+  await sql`truncate table audit_events, entitlements, webhook_events, orders, checkout_intents, releases, products, accounts, rate_limits`.execute(db);
 }

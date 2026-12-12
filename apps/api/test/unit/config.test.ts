@@ -6,6 +6,11 @@ const valid = {
   AUTH_ISSUER: "https://auth.test.invalid",
   AUTH_AUDIENCE: "lazyfx-api",
   AUTH_JWKS_URL: "https://auth.test.invalid/jwks",
+  PAYMENT_WEBHOOK_SECRET: "fake-webhook-secret-0000",
+  PAYMENT_CHECKOUT_BASE_URL: "https://checkout.test.invalid/buy",
+  KEYGEN_URL: "https://keygen.test.invalid",
+  KEYGEN_ACCOUNT_ID: "fake-account",
+  KEYGEN_PRODUCT_TOKEN: "fake-product-token-0000",
 };
 
 describe("config", () => {
@@ -22,7 +27,17 @@ describe("config", () => {
       loadConfig({});
     } catch (error) {
       const message = (error as Error).message;
-      for (const name of ["DATABASE_URL", "AUTH_ISSUER", "AUTH_AUDIENCE", "AUTH_JWKS_URL"]) {
+      for (const name of [
+        "DATABASE_URL",
+        "AUTH_ISSUER",
+        "AUTH_AUDIENCE",
+        "AUTH_JWKS_URL",
+        "PAYMENT_WEBHOOK_SECRET",
+        "PAYMENT_CHECKOUT_BASE_URL",
+        "KEYGEN_URL",
+        "KEYGEN_ACCOUNT_ID",
+        "KEYGEN_PRODUCT_TOKEN",
+      ]) {
         expect(message).toContain(`${name} is required`);
       }
     }
