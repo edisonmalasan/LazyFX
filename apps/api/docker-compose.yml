@@ -1,0 +1,25 @@
+# Local development stack. Postgres only for now; Keygen CE, Redis and MinIO arrive with later tasks.
+# Image pinned by digest. Update test/helpers/postgres-image.ts together with this file.
+# Values come from the untracked .env (create it with `npm run env:generate -w apps/api`).
+name: lazyfx-api
+
+services:
+  postgres:
+    image: postgres:17-alpine@sha256:69bacad2d537e24ac7f3e54cf875c3f0c2e8a985a40db3f63d27ab777748cd67
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: lazyfx
+      POSTGRES_USER: lazyfx
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in apps/api/.env}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-54320}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lazyfx -d lazyfx"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres-data:
