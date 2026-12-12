@@ -46,6 +46,18 @@ const envSchema = z.object({
   RATE_LIMIT_PUBLIC_MAX: positiveInt(120),
   RATE_LIMIT_ACCOUNT_MAX: positiveInt(60),
   RATE_LIMIT_SIGNIN_IP_MAX: positiveInt(120),
+  RATE_LIMIT_CHECKOUT_MAX: positiveInt(10),
+  RATE_LIMIT_WEBHOOK_MAX: positiveInt(300),
+  WEBHOOK_BODY_LIMIT_BYTES: positiveInt(256 * 1024),
+  CHECKOUT_INTENT_TTL_HOURS: positiveInt(24),
+  // Payment provider (Lemon Squeezy webhook scheme). The secret signs webhooks; never log it.
+  PAYMENT_WEBHOOK_SECRET: z.string().min(16, "must be at least 16 characters"),
+  PAYMENT_CHECKOUT_BASE_URL: z.url({ protocol: /^https?$/ }),
+  // Keygen CE, reached with a product-scoped token only. Admin credentials never reach the API.
+  KEYGEN_URL: z.url({ protocol: /^https?$/ }),
+  KEYGEN_ACCOUNT_ID: z.string().regex(/^[A-Za-z0-9-]{1,64}$/, "must be a Keygen account ID"),
+  KEYGEN_PRODUCT_TOKEN: z.string().min(16, "must be at least 16 characters"),
+  KEYGEN_TIMEOUT_MS: positiveInt(10_000),
 }).superRefine((env, ctx) => {
   // Outside development and test, token issuer and key URLs must be HTTPS. NODE_ENV defaults to production.
   if (env.NODE_ENV === "development" || env.NODE_ENV === "test") return;
@@ -89,6 +101,15 @@ function describe(issue: z.core.$ZodIssue): string {
   }
   return "";
 }
+
+/** Placeholder values for the variables a database-only script or the contract app does not use. */
+export const INERT_SERVICE_ENV = {
+  PAYMENT_WEBHOOK_SECRET: "inert-placeholder-not-a-secret",
+  PAYMENT_CHECKOUT_BASE_URL: "https://checkout.invalid/buy",
+  KEYGEN_URL: "https://keygen.invalid",
+  KEYGEN_ACCOUNT_ID: "inert-account",
+  KEYGEN_PRODUCT_TOKEN: "inert-placeholder-not-a-token",
+} as const;
 
 /** Narrow loader for scripts that only need the database (migrations). */
 export function loadDatabaseUrl(env: Record<string, string | undefined>): string {
