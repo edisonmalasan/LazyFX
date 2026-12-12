@@ -14,7 +14,7 @@ This specification covers the approved LazyFX storefront at `/` (`/studio/` redi
 | Good to know | Five expandable answers cover demos, host requirements, compatibility, downloads and support. The heading sits beside the questions on desktop and above them on phones. |
 | Footer | Group the email preview, resource links and a single oversized lavender LazyFX signature on ink. Keep signup local and label it as a preview. |
 
-See [motion specification](../../MOTION.md), [comparison findings](REFERENCE-COMPARISON.md), and the [full usage guide](../STUDIO-ITERATION.md).
+See [motion specification](../MOTION.md), [comparison findings](REFERENCE-COMPARISON.md), and the [full usage guide](../../STUDIO-ITERATION.md).
 
 
 ## Review-route dimensions

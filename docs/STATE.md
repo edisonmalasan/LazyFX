@@ -8,6 +8,8 @@ Updated: 2026-12-12
 
 ## Done this session
 
+- 2026-12-12: Moved the Astro storefront into `apps/storefront/` (`@lazyfx/storefront`) with an npm-workspaces root and moved `DESIGN.md`, `MOTION.md`, and `docs/studio/` under `docs/design/`, with identical `dist/` build output verified via SHA-256 comparison.
+
 - 2026-12-12: Folded `LazyFX-api` governance and decisions into `LazyFX` (`AGENTS.md`, `.gitignore`, `docs/DECISIONS.md`, `docs/GITHUB-WORKFLOW.md`, `tsconfig.json` excluding `apps/api`, `apps/api/README.md`) and ported the Keygen CE local spike (`edisonmalasan/LazyFX-api#3`, `50c00b3`) to `apps/api/spikes/keygen-ce/`. Re-verified in this repo (`25/25` e2e checks, backup/restore drill, `25/25` post-restore e2e checks, clean `teardown -- --all`, and root storefront `typecheck` + `build`). Verified Keygen CE findings:
   - CE covers every needed feature for the approved licensing flow.
   - CE has no event logs (`GET /event-logs` returns 404), so LazyFX needs its own activation and transfer audit log.
