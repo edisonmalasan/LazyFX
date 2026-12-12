@@ -88,7 +88,7 @@ export function createApp(deps: AppDeps): App {
   registerHealthRoutes(app, deps, publicLimit);
   const auth = requireAccount(deps);
   registerAccountRoutes(app, { ipLimit: signinIpLimit, auth, accountLimit });
-  registerPurchaseRoutes(app, { deps, provider: paymentProvider, licenses, auth, checkoutLimit, webhookLimit });
+  registerPurchaseRoutes(app, { deps, provider: paymentProvider, licenses, ipLimit: signinIpLimit, auth, checkoutLimit, webhookLimit });
 
   app.notFound((c) => {
     const allowed = allowedMethods(app, c.req.path);

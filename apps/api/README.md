@@ -82,8 +82,8 @@ Replacing `.env` with `--force` writes a new `POSTGRES_PASSWORD`, but an existin
 | `WEBHOOK_BODY_LIMIT_BYTES` | no | `262144` | Body cap on `POST /v1/webhooks/payments` |
 | `CHECKOUT_INTENT_TTL_HOURS` | no | `24` | How long a checkout intent is offered |
 | `PAYMENT_WEBHOOK_SECRET` | yes | | Webhook signing secret (16+ characters). Secret store only |
-| `PAYMENT_CHECKOUT_BASE_URL` | yes | | Provider checkout base URL; the variant ID and intent ID are appended |
-| `KEYGEN_URL` | yes | | Keygen CE base URL |
+| `PAYMENT_CHECKOUT_BASE_URL` | yes | | Provider checkout base URL; the variant ID and intent ID are appended. Must be `https://` unless `NODE_ENV` is `development` or `test` |
+| `KEYGEN_URL` | yes | | Keygen CE base URL. Must be `https://` unless `NODE_ENV` is `development` or `test` |
 | `KEYGEN_ACCOUNT_ID` | yes | | Keygen account ID |
 | `KEYGEN_PRODUCT_TOKEN` | yes | | Product-scoped Keygen token (16+ characters). Never the admin password. Secret store only |
 | `KEYGEN_TIMEOUT_MS` | no | `10000` | Timeout per Keygen request |
@@ -102,7 +102,7 @@ Startup fails with a message naming each missing or invalid variable; values are
 
 ## Purchases
 
-- `POST /v1/checkouts` (signed in, `checkout` rate class): body `{ "productSlug": "..." }`. Only an active product is offered; others return 404. The API records a checkout intent (account, product, expiry) and returns `{ intentId, checkoutUrl, expiresAt }`. The URL carries only the intent ID as provider custom data, never the account ID or email. The body is strict: an extra field such as an account ID returns 422.
+- `POST /v1/checkouts` (signed in; `signin-ip` limit before the token check, then the `checkout` rate class per account): body `{ "productSlug": "..." }`. Only an active product is offered; others return 404. The API records a checkout intent (account, product, expiry) and returns `{ intentId, checkoutUrl, expiresAt }`. The URL carries only the intent ID as provider custom data, never the account ID or email. The body is strict: an extra field such as an account ID returns 422.
 - `POST /v1/webhooks/payments` (provider only, no user auth, `webhook` rate class by IP, 256 KB cap). The raw bytes are read first, and `X-Signature` (lowercase hex HMAC-SHA256 of the raw body, Lemon Squeezy scheme) is compared in constant time before anything parses the body. Then a Zod schema maps only the fields used: event name, order ID, status, variant ID and custom `intent_id`.
   - Bad or missing signature: 401. Signed body that fails the schema: 422. Neither changes the database; both log `webhook.rejected` with a reason code and no payload.
   - `order_created` with status `paid` for a known intent whose product matches the variant: one transaction stores the webhook event (`event_key` = provider:order:event, unique), the order (unique provider and order ID), one entitlement per product keyed by account ID (unique order and product) and an audit row. The API then provisions the Keygen license under an entitlement row lock: it looks up a license by `metadata.entitlementId`, creates one only if none exists, and marks the entitlement `active`.

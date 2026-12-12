@@ -35,6 +35,8 @@ export interface PurchaseRouteDeps {
   deps: AppDeps;
   provider: PaymentProvider;
   licenses: LicenseService;
+  /** Per-IP limit before the token check, as on /v1/me. */
+  ipLimit: MiddlewareHandler<AppEnv>;
   auth: MiddlewareHandler<AppEnv>;
   checkoutLimit: MiddlewareHandler<AppEnv>;
   webhookLimit: MiddlewareHandler<AppEnv>;
@@ -52,7 +54,7 @@ export function registerPurchaseRoutes(app: OpenAPIHono<AppEnv>, r: PurchaseRout
       "Records a checkout intent for the caller's account and returns the provider's checkout URL. " +
       "The URL carries only the intent ID; ownership is granted only by a verified payment webhook.",
     security: [{ bearerAuth: [] }],
-    middleware: [r.auth, r.checkoutLimit] as const,
+    middleware: [r.ipLimit, r.auth, r.checkoutLimit] as const,
     request: { body: { required: true, content: { "application/json": { schema: CheckoutRequestSchema } } } },
     responses: {
       201: { description: "Checkout intent created.", content: { "application/json": { schema: CheckoutSchema } } },

@@ -58,6 +58,18 @@ describe("config", () => {
     expect(loadConfig({ ...insecure, NODE_ENV: "test" }).AUTH_ISSUER).toBe("http://auth.test.invalid");
   });
 
+  it("requires https checkout and Keygen URLs outside development and test", () => {
+    const insecure = { ...valid, PAYMENT_CHECKOUT_BASE_URL: "http://checkout.test.invalid/buy", KEYGEN_URL: "http://keygen.test.invalid" };
+    try {
+      loadConfig(insecure);
+      expect.unreachable();
+    } catch (error) {
+      expect((error as Error).message).toContain("PAYMENT_CHECKOUT_BASE_URL is invalid (must be an https:// URL");
+      expect((error as Error).message).toContain("KEYGEN_URL is invalid (must be an https:// URL");
+    }
+    expect(loadConfig({ ...insecure, NODE_ENV: "development" }).KEYGEN_URL).toBe("http://keygen.test.invalid");
+  });
+
   it("never echoes invalid values", () => {
     const secretish = "not-a-url-but-a-secret-value-123";
     try {

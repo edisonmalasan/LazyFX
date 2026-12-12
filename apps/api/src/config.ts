@@ -59,9 +59,9 @@ const envSchema = z.object({
   KEYGEN_PRODUCT_TOKEN: z.string().min(16, "must be at least 16 characters"),
   KEYGEN_TIMEOUT_MS: positiveInt(10_000),
 }).superRefine((env, ctx) => {
-  // Outside development and test, token issuer and key URLs must be HTTPS. NODE_ENV defaults to production.
+  // Outside development and test, issuer, key, checkout and Keygen URLs must be HTTPS. NODE_ENV defaults to production.
   if (env.NODE_ENV === "development" || env.NODE_ENV === "test") return;
-  for (const name of ["AUTH_ISSUER", "AUTH_JWKS_URL"] as const) {
+  for (const name of ["AUTH_ISSUER", "AUTH_JWKS_URL", "PAYMENT_CHECKOUT_BASE_URL", "KEYGEN_URL"] as const) {
     if (!env[name].startsWith("https://")) {
       ctx.addIssue({ code: "custom", path: [name], message: "must be an https:// URL unless NODE_ENV is development or test" });
     }
