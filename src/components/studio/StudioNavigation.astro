@@ -2,7 +2,7 @@
 <header class="mast" id="mast">
   <div class="mast-bg" aria-hidden="true"></div>
   <div class="mast-bar">
-    <a class="mast-logo" href="#main" aria-label="LazyFX home">
+    <a class="mast-logo" href="#main" aria-label="LazyFX home" data-sfx="tickOpen">
       <img src="/studio/wordmark-ink.svg" alt="LazyFX" />
     </a>
     <nav aria-label="Main" class="mast-links">
@@ -13,8 +13,8 @@
       >
         Product
       </button>
-      <a href="#process">Workflow</a>
-      <a href="#studies">Studies</a>
+      <a href="#process" data-sfx="tickOpen">Workflow</a>
+      <a href="#studies" data-sfx="tickOpen">Studies</a>
       <button data-dialog="docs-dialog">Docs</button>
     </nav>
     <div class="mast-actions">
@@ -22,12 +22,41 @@
         Support
       </button>
       <div class="mast-pills">
-        <button class="mast-demo" data-dialog="release-dialog">
+        <button
+          class="mast-demo"
+          data-dialog="release-dialog"
+          data-sfx="tickOpen"
+        >
           Release status
         </button>
-        <a href="#workspace" class="mast-news">
+        <a href="#workspace" class="mast-news" data-sfx="tickOpen">
           Open manager
         </a>
+        <button
+          type="button"
+          id="sfx-mute"
+          class="mast-mute"
+          aria-pressed="false"
+          aria-label="Mute sound effects"
+          title="Sound on"
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M4 9v6h4l5 4V5L8 9z" />
+            <path class="sfx-wave" d="M16.5 8.5a5 5 0 0 1 0 7" />
+            <path class="sfx-wave" d="M19 6a8.5 8.5 0 0 1 0 12" />
+            <path class="sfx-x" d="M16 9l6 6M22 9l-6 6" />
+          </svg>
+        </button>
       </div>
       <div class="mast-burger-wrap">
         <button

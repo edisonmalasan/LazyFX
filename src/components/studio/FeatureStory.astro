@@ -34,7 +34,7 @@ const forms = ['phase', 'index', 'relay', 'fold', 'echo', 'field'];
       <div class="stage-info">
         <div class="step-choices" aria-label="Workflow steps">
           {steps.map((s, i) => (
-            <button data-step-choice={i} aria-pressed={i === 0}>
+            <button data-step-choice={i} aria-pressed={i === 0} data-sfx="tab">
               {s.name}
             </button>
           ))}
@@ -63,7 +63,7 @@ const forms = ['phase', 'index', 'relay', 'fold', 'echo', 'field'];
       way you move.
     </h2>
     <p>Set the layout, inspect a frame, then play the composition.</p>
-    <a class="mast-news" href="#workspace">
+    <a class="mast-news" href="#workspace" data-sfx="tickOpen">
       Explore Product Manager
     </a>
   </div>

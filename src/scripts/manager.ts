@@ -1,4 +1,5 @@
 import { EASE, Flip, gsap, initGsap } from './gsapConfig';
+import { playSfx } from './sfx';
 
 initGsap();
 
@@ -386,6 +387,7 @@ composition.addEventListener('pointerup', (event) => {
   composition.releasePointerCapture(event.pointerId);
   if (target && fromIdx !== null && target !== pieces[fromIdx]) {
     moveLayer(states[active].order.indexOf(Number(target.dataset.piece)));
+    playSfx('snapDrop');
   } else {
     render(true);
   }

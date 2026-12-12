@@ -171,3 +171,66 @@ The image role runs through Codex, which this Claude Code session cannot reach. 
 - Fonts go in `public/fonts/` with OFL notices. Character art goes in `public/studio/hero/` as WebP or SVG with transparency.
 - Update the hero headline entry in `MOTION.md` and the hero row in `docs/studio/DESIGN.md`. Run the DESIGN.md review before merge.
 - Implementation goes to the implementation worker (AGENTS.md rule 5). The brief includes the project skill restore and verification commands from rule 6, and contains no other company's name or links.
+
+---
+
+# Feature: Click sound effects
+
+Status: Part A approved by the user on 2026-12-12, from the interactive mockup in [docs/briefs/click-sfx-mock.html](briefs/click-sfx-mock.html). Size: balanced.
+
+## Part A · Plain language
+
+### What changes for the visitor
+
+Clicking or pressing the site's buttons and links plays a short, original sound effect. Each kind of control has its own sound, and each of the six plugins has a sound that matches its identity. Sound is on by default. A mute toggle in the header turns it off, and the site remembers that choice.
+
+### Sound map
+
+The mockup holds the exact recipes. All sounds are synthesized in the browser with the Web Audio API, so the site downloads no audio files.
+
+| Control | Sound |
+| --- | --- |
+| Hero primary CTA | A bright two-note pop |
+| Header pills (open manager, release status, news) | A short tick. Opening ticks high, and closing ticks low. |
+| Menu trigger and curtain menu | A rising two-note sound on open and a falling one on close |
+| Product Manager tabs and tool pills | A crisp click |
+| A layer landing on a Product Manager drop target | A snap |
+| Plugin cards and plugin links | One sound per plugin: LazyGrid a wood clack, LazyEcho a blip with echoes, LazySnap a finger snap, LazyEase an eased glide up, LazyStagger four staggered notes, LazyMask a muffled thump |
+| Dialogs | A whoosh in on open and a whoosh out on close |
+| Unmuting | A short "sound on" chirp. Muting is silent. |
+
+### Rules
+
+- Sound plays only in response to the visitor's own click, tap, Enter or Space. There is never sound on hover, scroll, page load or the hero intro.
+- Repeats of the same sound within 70 ms are skipped, and overlapping sounds are capped, so rapid clicks never pile up.
+- Sounds are short (under about 400 ms) and quiet, at the mockup's master volume.
+- No sound plays while the tab is hidden.
+- The mute toggle is a real button with an accessible name and a pressed state. It is reachable by keyboard at every breakpoint, including the compact header and the floating pill bar.
+
+### Scope
+
+In: the sound engine, the mapping above for existing controls, the mute toggle, and updates to `MOTION.md` and `docs/studio/DESIGN.md`.
+
+Out: audio files, music, hover sounds, sound settings beyond on and off, and new controls.
+
+### How done is judged
+
+- **Given** a first visit, **when** the visitor clicks the hero CTA, **then** the CTA pop plays, and the mute toggle shows sound as on.
+- **Given** each control type in the sound map, **when** it is clicked or activated with Enter or Space, **then** its mapped sound plays, and each plugin plays its own distinct sound.
+- **Given** the visitor mutes, **when** they click any control or reload the page, **then** no sound plays until they unmute, and unmuting plays the chirp.
+- **Given** any page state, **when** the visitor hovers, scrolls or the page loads, **then** no sound plays.
+- **Given** rapid repeated clicks on one control, **when** they arrive within 70 ms, **then** the extra sounds are skipped.
+- **Given** a keyboard user, **when** they tab through the header at 1440, 1080 and 390 px, **then** they reach the mute toggle, with a visible focus ring, an accessible name, and `aria-pressed` that matches the state.
+- **Given** the change is built, **when** typecheck and production build run, **then** both pass and the page makes no audio file requests.
+
+### Standards applied
+
+- WCAG 2.2: 1.4.2 Audio Control (sounds are short and user-triggered, with a visible mute), 2.1.1 Keyboard, 4.1.2 Name, Role, Value for the toggle. [W3C WCAG 2.2](https://www.w3.org/TR/WCAG22/)
+- Browser autoplay policy: create or resume the `AudioContext` only after a user gesture. [MDN autoplay guide](https://developer.mozilla.org/en-US/docs/Web/Media/Autoplay_guide)
+
+## Part B · Technical notes
+
+- Add a small `src/scripts/sfx.ts` module. Port the recipes from the mockup unchanged. Create the context lazily on the first gesture, use one master gain, throttle per sound, cap voices, and skip when `document.hidden` is true.
+- Bind sounds through delegated listeners and `data-sfx` attributes on existing elements, not per-element handlers. Plugin sounds key off the plugin id from `src/data/plugins.ts`. Paired open and close sounds follow the real state (`aria-expanded`, dialog `open`).
+- Store mute in `localStorage` under `lazyfx-sfx-muted`, and treat storage failures as "sound on".
+- Put the mute toggle in `StudioNavigation.astro` beside the existing pills, styled with the existing pill and round-button recipes, and visible in every header state.
