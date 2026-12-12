@@ -108,7 +108,8 @@ services:
     volumes:
       - minio-data:/data
 
-  # One-shot: creates the private downloads bucket and a read-only user for the API (S3_ACCESS_KEY_ID).
+  # One-shot: creates the private downloads bucket and a user for the API (S3_ACCESS_KEY_ID) that may only
+  # GetObject in that bucket.
   minio-init:
     image: pgsty/mc:RELEASE.2026-12-07T07-00-00Z@sha256:a06865b0188e26e91e710f38ade6025c71de209a90035607822f1518f949e6b9
     profiles: ["setup"]
@@ -131,7 +132,14 @@ services:
         mc mb --ignore-existing "local/$$S3_BUCKET" >/dev/null
         mc anonymous set none "local/$$S3_BUCKET" >/dev/null
         mc admin user add local "$$S3_ACCESS_KEY_ID" "$$S3_SECRET_ACCESS_KEY" >/dev/null
-        mc admin policy attach local readonly --user "$$S3_ACCESS_KEY_ID" >/dev/null 2>&1 || true
+        # GetObject on this bucket only: no list, no write, no other bucket.
+        printf '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Action":["s3:GetObject"],"Resource":["arn:aws:s3:::%s/*"]}]}' "$$S3_BUCKET" > /tmp/lazyfx-api-getobject.json
+        mc admin policy create local lazyfx-api-getobject /tmp/lazyfx-api-getobject.json >/dev/null
+        info=$$(mc admin user info local "$$S3_ACCESS_KEY_ID")
+        case "$$info" in
+          *"PolicyName: lazyfx-api-getobject"*) ;;
+          *) mc admin policy attach local lazyfx-api-getobject --user "$$S3_ACCESS_KEY_ID" >/dev/null ;;
+        esac
         echo "bucket and read-only user ready"
 
 volumes:

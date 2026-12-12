@@ -5,7 +5,7 @@
 import { createHash, createHmac, createPublicKey, randomBytes, randomUUID } from "node:crypto";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { CreateBucketCommand, GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { serve } from "@hono/node-server";
 import { createRemoteJWKSet, exportJWK, generateKeyPair, SignJWT } from "jose";
 import { createApp } from "../../src/app.js";
@@ -14,7 +14,7 @@ import { createDb } from "../../src/db/client.js";
 import { createLogger } from "../../src/logger.js";
 import { KeygenClient } from "../../src/modules/licensing/keygen.js";
 import { verifyMachineFile } from "../../test/helpers/machine-file.js";
-import { keygen, loadState } from "./lib.js";
+import { env, keygen, loadState, requireLocalStack } from "./lib.js";
 
 const DAY_MS = 86_400_000;
 const PRODUCT_SLUG = "sample-plugin-alpha";
@@ -67,6 +67,7 @@ async function startIssuer() {
 }
 
 async function main(): Promise<number> {
+  requireLocalStack("api:e2e");
   const state = loadState();
   if (!state.keygenProductId || !state.policies?.[PRODUCT_SLUG] || !state.publicKeyHex) {
     process.stderr.write("the local stack is not set up; run `npm run api:stack:setup` first\n");
@@ -243,6 +244,8 @@ async function main(): Promise<number> {
       check(res.status === 200, `returned ${res.status}`);
       const ttl = new Date(String(res.json?.expiresAt)).getTime() - Date.now();
       check(ttl > 0 && ttl <= 300_000, `link lifetime ${String(ttl)} ms`);
+      const signedFor = Number(new URL(String(res.json?.url)).searchParams.get("X-Amz-Expires"));
+      check(signedFor > 0 && signedFor <= 300, `X-Amz-Expires is ${String(signedFor)}`);
       const file = await fetch(String(res.json?.url));
       check(file.status === 200, `storage returned ${file.status}`);
       check((file.headers.get("content-disposition") ?? "").startsWith("attachment;"), "no attachment disposition");
@@ -266,6 +269,31 @@ async function main(): Promise<number> {
         check((error as { name?: string }).name === "AccessDenied", `write failed with ${(error as { name?: string }).name ?? "unknown"} instead of AccessDenied`);
       } finally {
         s3.destroy();
+      }
+    });
+
+    await step("download: the API key cannot read another bucket", async () => {
+      const otherBucket = `${config.S3_BUCKET}-e2e-other`;
+      const root = new S3Client({ endpoint: config.S3_ENDPOINT, region: config.S3_REGION, forcePathStyle: true, credentials: { accessKeyId: env("MINIO_ROOT_USER"), secretAccessKey: env("MINIO_ROOT_PASSWORD") } });
+      const apiKey = new S3Client({ endpoint: config.S3_ENDPOINT, region: config.S3_REGION, forcePathStyle: true, credentials: { accessKeyId: config.S3_ACCESS_KEY_ID, secretAccessKey: config.S3_SECRET_ACCESS_KEY } });
+      try {
+        try {
+          await root.send(new CreateBucketCommand({ Bucket: otherBucket }));
+        } catch (error) {
+          if ((error as { name?: string }).name !== "BucketAlreadyOwnedByYou") throw error;
+        }
+        await root.send(new PutObjectCommand({ Bucket: otherBucket, Key: "fake.txt", Body: "fake" }));
+        try {
+          const got = await apiKey.send(new GetObjectCommand({ Bucket: otherBucket, Key: "fake.txt" }));
+          await got.Body?.transformToString();
+          throw new StepFailed("the API key could read another bucket");
+        } catch (error) {
+          if (error instanceof StepFailed) throw error;
+          check((error as { name?: string }).name === "AccessDenied", `read failed with ${(error as { name?: string }).name ?? "unknown"} instead of AccessDenied`);
+        }
+      } finally {
+        root.destroy();
+        apiKey.destroy();
       }
     });
 

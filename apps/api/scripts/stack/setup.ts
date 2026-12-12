@@ -21,6 +21,7 @@ import {
   keygen,
   loadState,
   objectKey,
+  requireLocalStack,
   saveState,
   waitForKeygen,
   writeEnvValue,
@@ -46,6 +47,7 @@ const step = (text: string) => {
 };
 
 async function main(): Promise<void> {
+  requireLocalStack("stack:setup");
   let state = loadState();
 
   step("starting Postgres, Keygen database, Redis and MinIO");

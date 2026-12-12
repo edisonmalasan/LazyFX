@@ -18,6 +18,40 @@ export interface StackState {
   publicKeyHex?: string;
 }
 
+const LOCAL_HOSTS = new Set(["127.0.0.1", "localhost", "[::1]"]);
+
+/**
+ * The stack scripts create accounts, tokens, buckets and rows, so they must only ever reach the local
+ * stack. Returns one message per unsafe variable, naming the variable and never its value.
+ */
+export function localStackProblems(environment: Record<string, string | undefined>): string[] {
+  const problems: string[] = [];
+  if (environment.NODE_ENV === "production") {
+    problems.push("NODE_ENV is production; the stack scripts run against the local stack only");
+  }
+  for (const name of ["KEYGEN_URL", "S3_ENDPOINT", "DATABASE_URL"] as const) {
+    let host: string | undefined;
+    try {
+      host = new URL(environment[name] ?? "").hostname.toLowerCase();
+    } catch {
+      host = undefined;
+    }
+    if (host === undefined || !LOCAL_HOSTS.has(host)) {
+      problems.push(`${name} must point at 127.0.0.1 or localhost`);
+    }
+  }
+  return problems;
+}
+
+/** Exits non-zero unless every service URL is local. Call before any network call or database write. */
+export function requireLocalStack(script: string): void {
+  const problems = localStackProblems(process.env);
+  if (problems.length > 0) {
+    process.stderr.write(`${script} refused: ${problems.join("; ")}\n`);
+    process.exit(1);
+  }
+}
+
 export function loadState(): StackState {
   return existsSync(STATE_FILE) ? (JSON.parse(readFileSync(STATE_FILE, "utf8")) as StackState) : {};
 }
