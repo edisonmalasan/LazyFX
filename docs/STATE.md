@@ -18,6 +18,8 @@ Updated: 2026-12-12
   - Backups require both the Keygen database and the `ENCRYPTION_*` values, or the signing key cannot be recovered.
 - 2026-12-12: Replaced the walkthrough after Product Manager with three interactive motion studies, five expandable answers and the newsletter footer. The header and mobile drawer now link to the new sections. The email form is a local preview.
 
+- 2026-12-12: Shipped click sound effects in PR #18 (merged as `eb38521`, head `626a69f`), from the mockup the user approved on 2026-12-12 (spec "Feature: Click sound effects"). `apps/storefront/src/scripts/sfx.ts` synthesizes every sound with the Web Audio API, so the site loads no audio files. Each control type has its own sound and each of the six plugins has one matching its identity. Sound is on by default, and a header mute toggle remembers the visitor's choice. Nothing plays on hover, scroll, page load or the hero intro. The build ran on the implementation worker; the lead verified the sound map, mute persistence and keyboard access with a headless debug-event check.
+- 2026-12-10: Merged the hero kinetic typography intro in PR #17 (`10bfeff`).
 - 2026-12-10: Built the hero headline kinetic typography intro on `feat/hero-kinetic-type` (spec Part A revision 5). The headline has a CSS spring entrance with a letter burst at the squeeze, six subset OFL display faces, plugin emblems and vector marks, and resolves into the resting headline by 2.8 s. It is static under reduced motion. The four LazyFX character substitutions are flagged off (`ready: false`) until the image role delivers art from `docs/briefs/hero-kinetic-image.md`. The build ran as a Claude subagent, a one-time rule 5 exception recorded in `docs/DECISIONS.md`.
 
 - Audited storefront animation opportunities (`$find-animation-opportunities` + `emil-design-eng`) and shipped the GSAP migration and `PluginEcosystemGallery` in PR #11 (`3e9a683`).
@@ -37,6 +39,7 @@ Updated: 2026-12-12
 - Ask the Chief of Staff for the user's decision on archiving `LazyFX-api`.
 - Commission the four hero characters from the image role (Codex) with `docs/briefs/hero-kinetic-image.md`. Then set `ready: true` per character, check placement, and confirm that each one reads as its letter.
 - Test the hero intro with a screen reader and on real phones. Neither was tested in the build.
+- Listen to the click sounds on real speakers and phones. Verification was headless, so it confirmed each sound was scheduled but not how it sounds.
 
 1. Confirm LazyGrid compatibility, signed installation, and release details with the plugins lead before publication.
 2. Decide on hosting, deployment, and commercial rollout details recorded in `docs/DECISIONS.md`.
