@@ -1,19 +1,52 @@
 import type { MiddlewareHandler } from "hono";
-import { bodyLimit } from "hono/body-limit";
 import { problemResponse } from "./problem.js";
 import type { AppEnv } from "../types.js";
 
+const DIGITS = /^\d+$/;
+
 /**
- * Caps request bodies before any handler or validator reads them. Content-Length is checked
- * first; streamed bodies are counted chunk by chunk and cut off at the cap.
+ * Caps request bodies before any handler or validator reads them.
+ * - A Content-Length that is not a plain decimal number is rejected with 400.
+ * - A declared length over the cap is rejected with 413 without reading the body.
+ * - The body is always counted while it streams in (whatever the headers say) and cut off at the cap.
  * `overrides` maps an exact request path to a different cap (e.g. 256 KB for a webhook route).
  */
 export function bodyLimits(defaultMax: number, overrides: Readonly<Record<string, number>> = {}): MiddlewareHandler<AppEnv> {
-  const onError: Parameters<typeof bodyLimit>[0]["onError"] = (c) => problemResponse(c, 413);
-  const standard = bodyLimit({ maxSize: defaultMax, onError });
-  const custom = new Map(Object.entries(overrides).map(([path, max]) => [path, bodyLimit({ maxSize: max, onError })]));
   return async (c, next) => {
-    const limiter = custom.get(c.req.path) ?? standard;
-    return limiter(c, next);
+    const max = overrides[c.req.path] ?? defaultMax;
+    const declared = c.req.header("Content-Length");
+    if (declared !== undefined) {
+      if (!DIGITS.test(declared.trim())) {
+        return problemResponse(c, 400, { detail: "Invalid Content-Length." });
+      }
+      if (Number(declared) > max) {
+        return problemResponse(c, 413);
+      }
+    }
+    const body = c.req.raw.body;
+    if (!body) {
+      return next();
+    }
+    const reader = (body as ReadableStream<Uint8Array>).getReader();
+    const chunks: Uint8Array[] = [];
+    let size = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > max) {
+        await reader.cancel().catch(() => undefined);
+        return problemResponse(c, 413);
+      }
+      chunks.push(value);
+    }
+    const buffer = new Uint8Array(size);
+    let offset = 0;
+    for (const chunk of chunks) {
+      buffer.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    c.req.raw = new Request(c.req.raw, { body: buffer });
+    return next();
   };
 }

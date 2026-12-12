@@ -1,3 +1,6 @@
+import { request as httpRequest } from "node:http";
+import type { AddressInfo } from "node:net";
+import { serve } from "@hono/node-server";
 import { describe, expect, it, vi } from "vitest";
 import { PROBLEM_CONTENT_TYPE } from "../../src/http/problem.js";
 import { buildTestApp, MemoryRateLimitStore } from "../helpers/app.js";
@@ -67,6 +70,62 @@ describe("AC3 body size cap", () => {
     const body = "x".repeat(40_000);
     const res = await app.request("/v1/me", { method: "POST", body, headers: { "Content-Length": String(body.length) } });
     expect(res.status).toBe(413);
+  });
+
+  it("AC3: rejects a non-numeric Content-Length with 400 without parsing", async () => {
+    const { app, parsed } = setup();
+    const res = await app.request("/v1/test/echo", { method: "POST", body: "{}", headers: { "Content-Length": "abc" } });
+    expect(res.status).toBe(400);
+    expect(res.headers.get("Content-Type")).toBe(PROBLEM_CONTENT_TYPE);
+    expect(parsed).not.toHaveBeenCalled();
+  });
+
+  it("AC3: a genuinely streamed body with no Content-Length over a real socket gets 413", async () => {
+    const { app, parsed } = setup();
+    const server = serve({ fetch: app.fetch, hostname: "127.0.0.1", port: 0 });
+    await new Promise<void>((resolve) => server.once("listening", resolve));
+    const { port } = server.address() as AddressInfo;
+    try {
+      const result = await new Promise<{ status: number; contentType: string | undefined; sentContentLength: boolean }>(
+        (resolve, reject) => {
+          const req = httpRequest({ host: "127.0.0.1", port, path: "/v1/test/echo", method: "POST" }, (res) => {
+            res.resume();
+            resolve({
+              status: res.statusCode ?? 0,
+              contentType: res.headers["content-type"],
+              sentContentLength: req.hasHeader("content-length"),
+            });
+          });
+          req.on("error", (err: NodeJS.ErrnoException) => {
+            // The server may close the socket once it has answered; that is fine.
+            if (err.code !== "ECONNRESET" && err.code !== "EPIPE") reject(err);
+          });
+          const chunk = Buffer.alloc(4096, 97);
+          let sent = 0;
+          const pump = () => {
+            while (sent < 1024 * 1024) {
+              sent += chunk.length;
+              if (!req.write(chunk)) {
+                req.once("drain", pump);
+                return;
+              }
+            }
+            req.end();
+          };
+          pump();
+        },
+      );
+      expect(result.sentContentLength).toBe(false);
+      expect(result.status).toBe(413);
+      expect(result.contentType).toBe(PROBLEM_CONTENT_TYPE);
+      expect(parsed).not.toHaveBeenCalled();
+    } finally {
+      await new Promise<void>((resolve) => {
+        server.close(() => {
+          resolve();
+        });
+      });
+    }
   });
 
   it("AC3: allows a body at the cap and honours a per-route override", async () => {
