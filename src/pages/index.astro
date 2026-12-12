@@ -55,7 +55,7 @@ const heroIntroFonts = [
     <StudioNavigation />
     <main id="main">
       <section class="hero">
-        <a class="chip" href="#ecosystem">
+        <a class="chip" href="#ecosystem" data-sfx="tickOpen">
           <strong>LazyGrid:</strong> A layout panel for After Effects{' '}
           <b>Learn more</b>
         </a>
@@ -67,7 +67,7 @@ const heroIntroFonts = [
             More <em>motion.</em>
           </span>
         </h1>
-        <a href="#workspace" class="pill primary">
+        <a href="#workspace" class="pill primary" data-sfx="cta">
           Explore Product Manager
         </a>
         <div class="hero-studies">
@@ -134,10 +134,10 @@ const heroIntroFonts = [
         <div class="rail-browse">
           <h3>Source layers</h3>
           <div class="rail-actions">
-            <button id="previous" aria-label="Previous study">
+            <button id="previous" aria-label="Previous study" data-sfx="tab">
               ←
             </button>
-            <button id="next" aria-label="Next study">
+            <button id="next" aria-label="Next study" data-sfx="tab">
               →
             </button>
           </div>
@@ -163,7 +163,7 @@ const heroIntroFonts = [
         <div>
           <h2>Try LazyGrid today.</h2>
           <p>Explore the concept in your browser.</p>
-          <a class="mast-news" href="#workspace">
+          <a class="mast-news" href="#workspace" data-sfx="tickOpen">
             Open Product Manager
           </a>
         </div>
@@ -171,12 +171,12 @@ const heroIntroFonts = [
           <div>
             <h3>Product</h3>
             <button data-dialog="release-dialog">Product details</button>
-            <a href="#workspace">Interactive demo</a>
+            <a href="#workspace" data-sfx="tickOpen">Interactive demo</a>
           </div>
           <div>
             <h3>Ecosystem</h3>
-            <a href="#ecosystem">Plugin suite</a>
-            <a href="#process">Workflow</a>
+            <a href="#ecosystem" data-sfx="tickOpen">Plugin suite</a>
+            <a href="#process" data-sfx="tickOpen">Workflow</a>
           </div>
           <div>
             <h3>Resources</h3>
@@ -207,7 +207,7 @@ const heroIntroFonts = [
                 placeholder="you@studio.com"
                 required
               />
-              <button aria-label="Preview signup">→</button>
+              <button aria-label="Preview signup" data-sfx="tab">→</button>
             </div>
             <small id="signup-note" role="status">
               {FOOTER_CONTENT.signupDefaultNote}
@@ -219,7 +219,7 @@ const heroIntroFonts = [
           <div>
             <button data-dialog="docs-dialog">Documentation</button>
             <button data-dialog="support-dialog">Support</button>
-            <a href="#main">Back to top ↑</a>
+            <a href="#main" data-sfx="tickOpen">Back to top ↑</a>
           </div>
         </div>
       </div>

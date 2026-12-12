@@ -8,8 +8,10 @@ import {
   gsap,
   initGsap,
 } from './gsapConfig';
+import { bindSfxControls, playSfx } from './sfx';
 
 initGsap();
+bindSfxControls();
 
 function byId<T extends HTMLElement>(id: string) {
   const el = document.getElementById(id);
@@ -51,10 +53,18 @@ if (rail && prev && next) {
 }
 
 // 2. Native dialogs & newsletter preview
+function openDialog(dialog: HTMLDialogElement) {
+  const wasOpen = dialog.open;
+  dialog.showModal();
+  if (!wasOpen && dialog.open) {
+    playSfx('whooshIn');
+  }
+}
+
 document.querySelectorAll<HTMLElement>('[data-dialog]').forEach((btn) => {
   btn.onclick = () => {
     btn.closest('dialog')?.close();
-    byId<HTMLDialogElement>(btn.dataset.dialog!).showModal();
+    openDialog(byId<HTMLDialogElement>(btn.dataset.dialog!));
   };
 });
 
@@ -72,7 +82,8 @@ const productMenu = byId('product-menu');
 
 let navDownAnchorY = Math.max(0, window.scrollY);
 
-function showProductMenu(open: boolean) {
+function showProductMenu(open: boolean, fromGesture = false) {
+  const wasExpanded = productTrigger.getAttribute('aria-expanded') === 'true';
   const visible =
     open && desktopNav.matches && !mast.classList.contains('is-minimized');
   productTrigger.setAttribute('aria-expanded', String(visible));
@@ -82,14 +93,17 @@ function showProductMenu(open: boolean) {
   if (!visible) {
     navDownAnchorY = Math.max(0, window.scrollY);
   }
+  if (fromGesture && visible !== wasExpanded) {
+    playSfx(visible ? 'tickOpen' : 'tickClose');
+  }
 }
 
-mastBackdrop.addEventListener('click', () => showProductMenu(false));
+mastBackdrop.addEventListener('click', () => showProductMenu(false, true));
 productTrigger.addEventListener('pointerenter', (e) => {
   if (e.pointerType === 'mouse') showProductMenu(true);
 });
 productTrigger.addEventListener('click', (e) =>
-  showProductMenu(e.detail > 0 || productMenu.inert),
+  showProductMenu(e.detail > 0 || productMenu.inert, true),
 );
 mast.addEventListener('pointerleave', () => showProductMenu(false));
 mast.addEventListener('focusout', (e) => {
@@ -100,13 +114,13 @@ mast
   .forEach((link) =>
     link.addEventListener('pointerenter', () => showProductMenu(false)),
   );
-productMenu.addEventListener('click', () => showProductMenu(false));
+productMenu.addEventListener('click', () => showProductMenu(false, true));
 document.addEventListener('pointerdown', (e) => {
-  if (!mast.contains(e.target as Node)) showProductMenu(false);
+  if (!mast.contains(e.target as Node)) showProductMenu(false, true);
 });
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && !productMenu.inert) {
-    showProductMenu(false);
+    showProductMenu(false, true);
     productTrigger.focus();
   }
 });
@@ -147,11 +161,13 @@ const curtainFoot = curtainMenu.querySelector<HTMLElement>('.curtain-foot')!;
 const curtainCloseBtn = curtainMenu.querySelector<HTMLButtonElement>('.curtain-close')!;
 
 let menuOpen = false;
+let menuClosing = false;
 let pendingAfterClose: (() => void) | null = null;
 let curtainTl: gsap.core.Timeline | null = null;
 
 function finalizeMenuClose() {
   menuOpen = false;
+  menuClosing = false;
   curtainMenu.hidden = true;
   document.documentElement.style.overflow = '';
   navTrigger.setAttribute('aria-expanded', 'false');
@@ -245,10 +261,12 @@ function openCurtainMenu() {
   if (menuOpen) return;
   showProductMenu(false);
   menuOpen = true;
+  menuClosing = false;
   pendingAfterClose = null;
   curtainMenu.hidden = false;
   document.documentElement.style.overflow = 'hidden';
   navTrigger.setAttribute('aria-expanded', 'true');
+  playSfx('menu');
   const tl = curtainTl ?? buildCurtainTimeline();
   tl.timeScale(1).play(0);
   window.setTimeout(() => {
@@ -256,11 +274,15 @@ function openCurtainMenu() {
   }, 60);
 }
 
-function closeCurtainMenu(afterClose?: () => void) {
+function closeCurtainMenu(afterClose?: () => void, fromGesture = true) {
   if (!menuOpen) {
     afterClose?.();
     return;
   }
+  if (fromGesture && !menuClosing) {
+    playSfx('menuClose');
+  }
+  menuClosing = true;
   pendingAfterClose = afterClose ?? null;
   if (!curtainTl) {
     finalizeMenuClose();
@@ -275,11 +297,12 @@ navTrigger.addEventListener('click', (event) => {
       navDownAnchorY = Math.max(0, window.scrollY);
       navLastDir = 'none';
       syncDesktopNav('sticky', event.detail === 0);
+      playSfx('menu');
     }
     return;
   }
-  if (menuOpen) closeCurtainMenu();
-  else openCurtainMenu();
+  if (menuOpen && !menuClosing) closeCurtainMenu();
+  else if (!menuOpen) openCurtainMenu();
 });
 
 curtainMenu
@@ -314,7 +337,7 @@ curtainMenu
     btn.addEventListener('click', () => {
       const dialogId = btn.dataset.curtainDialog!;
       closeCurtainMenu(() => {
-        byId<HTMLDialogElement>(dialogId).showModal();
+        openDialog(byId<HTMLDialogElement>(dialogId));
       });
     });
   });
@@ -465,7 +488,7 @@ desktopNav.addEventListener('change', () => {
   navDownAnchorY = Math.max(0, window.scrollY);
   navUpAnchorY = navDownAnchorY;
   if (desktopNav.matches) {
-    if (menuOpen) closeCurtainMenu();
+    if (menuOpen) closeCurtainMenu(undefined, false);
     syncDesktopNav(window.scrollY > 150 ? 'minimized' : 'top');
   } else {
     syncMobileNav(window.scrollY > 150);

@@ -1,6 +1,11 @@
 ---
+import { LAZYFX_PLUGINS, getPluginSfx } from '../../data/plugins';
 import '../../styles/manager.css';
 const forms = ['Phase', 'Index', 'Relay', 'Fold', 'Echo', 'Field'];
+const sfxForTool = (tool: string) => {
+  const plugin = LAZYFX_PLUGINS.find((p) => p.demoTool === tool);
+  return plugin ? getPluginSfx(plugin.id) : undefined;
+};
 ---
 
 <section
@@ -15,16 +20,16 @@ const forms = ['Phase', 'Index', 'Relay', 'Fold', 'Echo', 'Field'];
       <span>Product Manager</span>
     </div>
     <nav aria-label="Product Manager views" class="pm-nav">
-      <button type="button" data-view="browse" aria-pressed="true">
+      <button type="button" data-view="browse" aria-pressed="true" data-sfx="tab">
         <span class="pm-nav-pill" aria-hidden="true"></span>
         <span class="pm-tab-label">Discover</span>
       </button>
-      <button type="button" data-view="library" aria-pressed="false">
+      <button type="button" data-view="library" aria-pressed="false" data-sfx="tab">
         <span class="pm-tab-label">
           Library <span id="pm-count">2</span>
         </span>
       </button>
-      <button type="button" data-view="settings" aria-pressed="false">
+      <button type="button" data-view="settings" aria-pressed="false" data-sfx="tab">
         <span class="pm-tab-label">Settings</span>
       </button>
     </nav>
@@ -37,7 +42,7 @@ const forms = ['Phase', 'Index', 'Relay', 'Fold', 'Echo', 'Field'];
         <span class="pm-label">FEATURED TOOL</span>
         <h3>LazyGrid</h3>
         <p>Turn a stack of layers into a perfectly spaced composition.</p>
-        <button type="button" class="pm-pill" data-tool="grid">
+        <button type="button" class="pm-pill" data-tool="grid" data-sfx="tab">
           Explore tool ↗
         </button>
       </div>
@@ -86,7 +91,7 @@ const forms = ['Phase', 'Index', 'Relay', 'Fold', 'Echo', 'Field'];
             'Offset layers in a motion trail.',
           ],
         ].map(([id, name, category, art, desc]) => (
-          <button type="button" data-tool={id} class="pm-card">
+          <button type="button" data-tool={id} class="pm-card" data-sfx={sfxForTool(id)}>
             <img src={art} alt="" width="78" height="78" />
             <span>
               <small>{category}</small>
@@ -103,7 +108,7 @@ const forms = ['Phase', 'Index', 'Relay', 'Fold', 'Echo', 'Field'];
             <strong>Composition guides</strong>
             <small>Show a grid behind the live preview.</small>
           </span>
-          <input id="pm-guides" type="checkbox" checked />
+          <input id="pm-guides" type="checkbox" checked data-sfx="tab" />
         </label>
       </div>
     </div>
@@ -111,7 +116,7 @@ const forms = ['Phase', 'Index', 'Relay', 'Fold', 'Echo', 'Field'];
 
   <div id="pm-demo" hidden>
     <div class="pm-demohead">
-      <button type="button" id="pm-exit">← EXIT DEMO</button>
+      <button type="button" id="pm-exit" data-sfx="tickClose">← EXIT DEMO</button>
       <span id="pm-demo-name"></span>
     </div>
     <div class="pm-bench">
@@ -153,8 +158,8 @@ const forms = ['Phase', 'Index', 'Relay', 'Fold', 'Echo', 'Field'];
             ))}
           </select>
         </label>
-        <button type="button" id="pm-swap">Move layer forward →</button>
-        <button type="button" class="pm-pill" id="pm-play">
+        <button type="button" id="pm-swap" data-sfx="tab">Move layer forward →</button>
+        <button type="button" class="pm-pill" id="pm-play" data-sfx="tab">
           Play motion ▸
         </button>
       </section>
