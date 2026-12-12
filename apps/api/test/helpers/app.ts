@@ -5,6 +5,7 @@ import { loadConfig, type Config } from "../../src/config.js";
 import { createDb, type Db } from "../../src/db/client.js";
 import type { RateLimitStore } from "../../src/http/rate-limit.js";
 import type { LicenseService } from "../../src/modules/licensing/keygen.js";
+import type { DownloadStorage } from "../../src/modules/downloads/storage.js";
 import { createLogger } from "../../src/logger.js";
 import type { AppDeps } from "../../src/types.js";
 import { TEST_AUDIENCE, TEST_ISSUER } from "./tokens.js";
@@ -31,6 +32,11 @@ export function testConfig(overrides: Record<string, string> = {}, databaseUrl =
     KEYGEN_ACCOUNT_ID: "fake-keygen-account",
     KEYGEN_PRODUCT_TOKEN: "fake-product-token-not-real-000000",
     FINGERPRINT_PEPPER: TEST_FINGERPRINT_PEPPER,
+    S3_ENDPOINT: "https://storage.test.invalid",
+    S3_REGION: "us-east-1",
+    S3_BUCKET: "fake-downloads",
+    S3_ACCESS_KEY_ID: "fake-access-key-id",
+    S3_SECRET_ACCESS_KEY: "fake-secret-access-key-not-real",
     ...overrides,
   });
 }
@@ -66,6 +72,7 @@ export interface TestAppOptions {
   rateLimitStore?: RateLimitStore;
   bodyLimitOverrides?: Record<string, number>;
   licenses?: LicenseService;
+  storage?: DownloadStorage;
 }
 
 export function buildTestApp(options: TestAppOptions = {}) {
@@ -82,6 +89,7 @@ export function buildTestApp(options: TestAppOptions = {}) {
     ...(options.bodyLimitOverrides ? { bodyLimitOverrides: options.bodyLimitOverrides } : {}),
     // Tests never reach a real Keygen: default to a service that refuses every call.
     licenses: options.licenses ?? unreachableLicenses,
+    ...(options.storage ? { storage: options.storage } : {}),
   };
   return { app: createApp(deps), logs, deps };
 }

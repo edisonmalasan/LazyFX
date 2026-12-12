@@ -10,7 +10,8 @@ export type AuditKind =
   | "entitlement.license_suspended"
   | "device.activated"
   | "device.transferred"
-  | "device.offline_file_issued";
+  | "device.offline_file_issued"
+  | "download.issued";
 
 export interface AuditEvent {
   kind: AuditKind;
