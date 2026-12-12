@@ -24,21 +24,39 @@ npm run build
 npm run preview
 ```
 
-- `npm run typecheck` runs `astro check` against the strict TypeScript configuration.
-- `npm run build` outputs the static site to `dist/`.
-- `npm run preview` serves the built `dist/` bundle locally.
+- `npm run typecheck` runs `astro check` against the strict TypeScript configuration in `apps/storefront/`.
+- `npm run build` outputs the static site to `apps/storefront/dist/`.
+- `npm run preview` serves the built `apps/storefront/dist/` bundle locally.
+
+## Repository layout
+
+```text
+LazyFX/
+├─ AGENTS.md  CLAUDE.md  README.md  .gitignore  skills-lock.json  .agents/
+├─ package.json        # npm-workspaces root proxying dev, build, preview, typecheck
+├─ package-lock.json
+├─ apps/
+│  ├─ storefront/      # @lazyfx/storefront (src/, public/, astro.config.mjs, tsconfig.json)
+│  └─ api/             # isolated backend (spikes/keygen-ce keeps its own package.json)
+└─ docs/
+   ├─ SPEC.md  PLAN.md  STATE.md  DECISIONS.md  GITHUB-WORKFLOW.md  FRONTEND-SKILLS.md  STUDIO-ITERATION.md
+   ├─ design/          # DESIGN.md, MOTION.md, studio/
+   └─ briefs/
+```
+
+`packages/shared/` is omitted for now and will be added when the first shared type exists.
 
 ## Structure
 
-- `src/pages/index.astro`: Approved LazyFX storefront entry route with the studio navigation, hero, interactive Product Manager, scroll-driven composition gallery, and footer.
-- `src/pages/studio.astro`: Redirect route to `/` for previous review links.
-- `src/layouts/BaseLayout.astro`: Document shell, metadata, SVG sprite, skip link, stylesheets, and client script entry.
-- `src/components/`: Section and UI components (`AnnouncementTicker`, `SiteHeader`, `HeroSection`, `WorkflowSection`, `ToolboxSection`, `SiteFooter`, `InfoDialogs`, `BrandMark`, `IconSprite`, `CursorRing`).
-- `src/data/storefront.ts`: Typed copy, tile motifs, layout demo coordinates, toolbox cards, and dialog content.
-- `src/styles/`: Design tokens (`tokens.css`) and shared utilities, button rules, and tile motifs (`global.css`).
-- `src/scripts/storefront.ts`: Typed client behaviors for the ticker toggle, workflow demo transitions, toolbox rail controls, native `<dialog>` triggers, local signup preview, and pointer-only cursor ring.
-- `public/fonts/`: Bundled Latin WOFF2 files for Dela Gothic One and Space Grotesk along with their SIL Open Font License notices (`OFL-Dela-Gothic-One.txt`, `OFL-Space-Grotesk.txt`).
-- `public/favicon.svg`: Original LazyFX geometric mark icon.
+- `apps/storefront/src/pages/index.astro`: Approved LazyFX storefront entry route with the studio navigation, hero, interactive Product Manager, scroll-driven composition gallery, and footer.
+- `apps/storefront/src/pages/studio.astro`: Redirect route to `/` for previous review links.
+- `apps/storefront/src/layouts/BaseLayout.astro`: Document shell, metadata, SVG sprite, skip link, stylesheets, and client script entry.
+- `apps/storefront/src/components/`: Section and UI components (`AnnouncementTicker`, `SiteHeader`, `HeroSection`, `WorkflowSection`, `ToolboxSection`, `SiteFooter`, `InfoDialogs`, `BrandMark`, `IconSprite`, `CursorRing`).
+- `apps/storefront/src/data/storefront.ts`: Typed copy, tile motifs, layout demo coordinates, toolbox cards, and dialog content.
+- `apps/storefront/src/styles/`: Design tokens (`tokens.css`) and shared utilities, button rules, and tile motifs (`global.css`).
+- `apps/storefront/src/scripts/storefront.ts`: Typed client behaviors for the ticker toggle, workflow demo transitions, toolbox rail controls, native `<dialog>` triggers, local signup preview, and pointer-only cursor ring.
+- `apps/storefront/public/fonts/`: Bundled Latin WOFF2 files for Dela Gothic One and Space Grotesk along with their SIL Open Font License notices (`OFL-Dela-Gothic-One.txt`, `OFL-Space-Grotesk.txt`).
+- `apps/storefront/public/favicon.svg`: Original LazyFX geometric mark icon.
 
 ## Design and behavior decisions
 
@@ -49,4 +67,4 @@ npm run preview
 
 ## Storefront design system
 
-See [DESIGN.md](DESIGN.md), [docs/studio/DESIGN.md](docs/studio/DESIGN.md), [MOTION.md](MOTION.md), and the [studio iteration notes](docs/STUDIO-ITERATION.md). The previous baseline storefront remains recoverable at commit `8ca7932`.
+See [docs/design/DESIGN.md](docs/design/DESIGN.md), [docs/design/studio/DESIGN.md](docs/design/studio/DESIGN.md), [docs/design/MOTION.md](docs/design/MOTION.md), and the [studio iteration notes](docs/STUDIO-ITERATION.md). The previous baseline storefront remains recoverable at commit `8ca7932`.

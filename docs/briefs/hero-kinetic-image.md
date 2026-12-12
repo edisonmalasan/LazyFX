@@ -27,7 +27,7 @@ Four small, original LazyFX characters. Each one's body forms a single letter of
 
 - Transparent background. Crop tightly to the letter's bounding box, with the character's proportions close to the same letter in a heavy grotesk at weight 800.
 - WebP with alpha, 400 px tall, at most 15 KB each. Also send a PNG master at 1200 px tall.
-- Put the files in `public/studio/hero/` on branch `feat/hero-kinetic-type`. Do not change any other file.
+- Put the files in `apps/storefront/public/studio/hero/` on branch `feat/hero-kinetic-type`. Do not change any other file.
 
 ## Acceptance
 

@@ -42,7 +42,7 @@ The first plugin, buyer segment, Adobe host, and supported versions depend on di
 
 **Kind**: Open
 
-The [storefront design system](../DESIGN.md) defines the visual rules and review process. Data storage, hosting, pricing, licensing, sales channels, and payment providers remain open. Use the Agent-Kit Web playbook during storefront planning. Evaluate checkout, refunds, license handling, privacy, and payment security against the chosen provider and markets before implementation.
+The [storefront design system](design/DESIGN.md) defines the visual rules and review process. Data storage, hosting, pricing, licensing, sales channels, and payment providers remain open. Use the Agent-Kit Web playbook during storefront planning. Evaluate checkout, refunds, license handling, privacy, and payment security against the chosen provider and markets before implementation.
 
 ## 2026-12-04 · Separate storefront proposal
 
@@ -105,3 +105,9 @@ Payments are confirmed only server-side through verified webhooks (signature che
 **Kind**: Open
 
 The payment provider remains open (a merchant of record such as Lemon Squeezy is a candidate; the spike uses a provider-neutral event and locally signed simulated webhook). Backend stack candidates (not locked): TypeScript + Hono API, Supabase Auth and Postgres, and Cloudflare R2 for plugin files; self-hosted Keygen CE requires a small container host or VPS in production. Spike code is throwaway and does not lock the stack.
+
+## 2026-12-12 · Storefront workspace and design doc layout
+
+**Kind**: Locked by user
+
+The Astro storefront moved from the repository root into `apps/storefront/` (`@lazyfx/storefront`) as an npm workspace in the root `package.json` (`apps/api/spikes/keygen-ce/` stays outside root workspaces, and `packages/shared/` will be added when the first shared type exists). `DESIGN.md` and `MOTION.md` moved from the repository root to `docs/design/`, and `docs/studio/` moved to `docs/design/studio/`.

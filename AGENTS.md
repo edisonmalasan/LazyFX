@@ -21,11 +21,11 @@ Agent-Kit global rules and preferences usually come from the harness. If they ar
 | Check staged documentation | `git diff --cached --check` |
 | Restore project-local frontend skills | `npx skills experimental_install --agent codex antigravity --frozen-lockfile` |
 | Verify project-local frontend skills | `npx skills list` |
-| Install dependencies | `npm ci` |
-| Start dev server | `npm run dev` |
-| Typecheck | `npm run typecheck` |
-| Build static site | `npm run build` |
-| Preview production build | `npm run preview` |
+| Install dependencies | `npm ci` (root & `apps/storefront` workspace) |
+| Start dev server | `npm run dev` (runs `@lazyfx/storefront`) |
+| Typecheck | `npm run typecheck` (runs `astro check` in `apps/storefront`) |
+| Build static site | `npm run build` (outputs to `apps/storefront/dist/`) |
+| Preview production build | `npm run preview` (serves `apps/storefront/dist/`) |
 | Test, lint, end-to-end tests | Not yet configured in the initial minimal scaffold. |
 
 ## Layout
@@ -33,7 +33,9 @@ Agent-Kit global rules and preferences usually come from the harness. If they ar
 - [Foundation spec](docs/SPEC.md) and [plan](docs/PLAN.md) cover the business direction across repositories.
 - [State](docs/STATE.md) and the [decision log](docs/DECISIONS.md) track the storefront and backend (`apps/api/`).
 - [Frontend skills guidance](docs/FRONTEND-SKILLS.md) covers primary frontend design guidance (`emil-design-eng` for visual and interaction decisions) and optional motion implementation.
-- `apps/api/`: Isolated backend service (current phase keeps the Astro storefront at root; moving the storefront into `apps/storefront` alongside `apps/api` and `packages/shared` is a separate follow-up PR needing its own scope approval).
+- `apps/storefront/`: Static Astro + TypeScript storefront workspace (`@lazyfx/storefront`).
+- `apps/api/`: Isolated backend service (`apps/api/spikes/keygen-ce/` keeps its own `package.json`, outside root npm workspaces).
+- [Design specs](docs/design/DESIGN.md): Storefront design authority (`docs/design/DESIGN.md`, `docs/design/MOTION.md`, and `docs/design/studio/`).
 - `apps/api/spikes/`: Throwaway proofs of concept. Not production code.
 
 ## Project rules
@@ -43,7 +45,7 @@ Agent-Kit global rules and preferences usually come from the harness. If they ar
 3. For support escalations, collect the plugin version, Adobe host and version, OS and architecture, symptoms, and reproduction steps as relevant. Share only the diagnostic details engineering needs. The plugins lead returns a diagnosis, workaround, or fix status. The LazyFX lead replies to the customer and updates installation or compatibility guidance as needed.
 4. Work only within approved scope and keep competitor names, product names, identifying links, and source material out of all briefs and repository artifacts; use original LazyFX interfaces, demos, copy, and assets.
 5. Leads must delegate all application implementation (storefront and `apps/api/`) to the configured implementation worker through Agent-Kit, including small application code changes. Leads must not write or modify application code themselves. Leads plan, brief workers, review and integrate their changes, and handle small coordination or documentation edits. Follow configured routing for other roles and keep one writer per repo or worktree.
-6. Consult [DESIGN.md](DESIGN.md), the storefront design authority, for every storefront design, revision, and implementation, and follow its review process. Follow [frontend skills guidance](docs/FRONTEND-SKILLS.md) for storefront UI, interactions, and motion, with `emil-design-eng` as the primary skill for visual and interaction decisions. Applicable Designer and Implementation briefs must include project-level skill restore (`npx skills experimental_install --agent codex antigravity --frozen-lockfile`) and verification (`npx skills list` and `.agents/skills/<id>/SKILL.md`), with no dependency on global skills.
+6. Consult [docs/design/DESIGN.md](docs/design/DESIGN.md), the storefront design authority, for every storefront design, revision, and implementation, and follow its review process. Follow [frontend skills guidance](docs/FRONTEND-SKILLS.md) for storefront UI, interactions, and motion, with `emil-design-eng` as the primary skill for visual and interaction decisions. Applicable Designer and Implementation briefs must include project-level skill restore (`npx skills experimental_install --agent codex antigravity --frozen-lockfile`) and verification (`npx skills list` and `.agents/skills/<id>/SKILL.md`), with no dependency on global skills.
 7. Follow the [GitHub workflow checklist](docs/GITHUB-WORKFLOW.md) from triage through closure. Work destined for main requires a PR. The Lead verifies the latest PR head, records the review disposition, and obtains specific user approval through the Chief of Staff before merging, deploying, or creating external accounts, cloud resources, or payment-provider sign-ups.
 8. Confirm payments only server-side via verified webhooks (signature check, idempotency, replay protection); never grant ownership from client redirects or desktop requests.
 9. Keep the backend in `apps/api/` with its own deploy and secrets (never in Astro routes/pages). Storefront and desktop app (`LazyFX-tools`) never hold privileged credentials (Keygen admin/product tokens, DB service keys, payment secrets, storage write keys) — only user-scoped short-lived tokens or signed, scoped download URLs. Treat the `apps/api/` HTTP contract as a versioned published interface for storefront and `LazyFX-tools`; announce breaking changes via Chief of Staff.

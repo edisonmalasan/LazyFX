@@ -2,7 +2,7 @@
 
 Open `/studio/` after starting the Astro app. The approved storefront is at `/`. The branch begins at `8ca7932`. Both routes build from the same checkout. The review route opts out of indexing.
 
-This document records the first iteration and the identity usage guide. The current [visual specification](studio/DESIGN.md) and [motion score](../MOTION.md) describe the revised opening, workspace and gallery.
+This document records the first iteration and the identity usage guide. The current [visual specification](design/studio/DESIGN.md) and [motion score](design/MOTION.md) describe the revised opening, workspace and gallery.
 
 ## Visual direction
 
@@ -39,7 +39,7 @@ The recommended mark forms a forward-leaning L from two offset layer shapes. The
 | Clear space | Leave at least one quarter of the symbol height on each side. Keep the two shapes and the wordmark at their supplied spacing. |
 | Color and motion | Use a single ink, white or high-contrast foreground. The mark stays steady in the header and panel while the artwork moves. |
 
-[Logo assets and font licenses](../public/studio/)
+[Logo assets and font licenses](../apps/storefront/public/studio/)
 
 ## Review boundaries
 

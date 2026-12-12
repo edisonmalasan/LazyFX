@@ -36,7 +36,7 @@ Tasks 1 and 2 can run in parallel. Task 3 can start before task 2 finishes, beca
 - [ ] **2. Character art (Image role).** Produce the four letter-shaped characters from [the image brief](briefs/hero-kinetic-image.md). At most two revision rounds. Verify: the lead views every file, checks that each one reads as its letter at 64 px, and checks size and transparency.
 - [ ] **3. Build (Implementation worker).** Implement Part B from [the implementation brief](briefs/hero-kinetic-implementation.md). Verify: `npm run typecheck` and `npm run build` pass, and the worker returns screenshots at 1440, 1080 and 390 px plus a reduced-motion run.
 - [ ] **4. Verification (Lead).** Check each Given/When/Then in the spec against the running build: frame captures for legibility, the CTA start time, CLS from a performance trace, reduced motion, no-JS, the 1.5 s burst cut-off, and screen-reader output. Run the `anti-slop` check on the diff. Verify: pasted command output and captures in the PR.
-- [ ] **5. Review and PR.** Run the DESIGN.md review, update `MOTION.md` and `docs/studio/DESIGN.md`, and open a PR per [the GitHub workflow](GITHUB-WORKFLOW.md). Merging needs the user's specific approval.
+- [ ] **5. Review and PR.** Run the `docs/design/DESIGN.md` review, update `docs/design/MOTION.md` and `docs/design/studio/DESIGN.md`, and open a PR per [the GitHub workflow](GITHUB-WORKFLOW.md). Merging needs the user's specific approval.
 
 ---
 

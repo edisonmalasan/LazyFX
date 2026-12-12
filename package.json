@@ -1,21 +1,15 @@
 {
   "name": "lazyfx",
-  "type": "module",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/storefront"
+  ],
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build",
-    "preview": "astro preview",
-    "typecheck": "astro check",
-    "astro": "astro"
-  },
-  "dependencies": {
-    "astro": "^7.4.14",
-    "gsap": "^3.15.1"
-  },
-  "devDependencies": {
-    "@astrojs/check": "^0.9.12",
-    "typescript": "^6.0.3"
+    "dev": "npm run dev -w apps/storefront",
+    "build": "npm run build -w apps/storefront",
+    "preview": "npm run preview -w apps/storefront",
+    "typecheck": "npm run typecheck -w apps/storefront"
   }
 }

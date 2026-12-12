@@ -87,7 +87,7 @@ Everything is original to LazyFX: our own plugin emblems, characters drawn for L
 | --- | --- |
 | Typefaces | Six openly licensed (OFL) display faces, each subset to the headline's letters only. Candidates: Rubik Wet Paint (dripping), Monoton (inline multi-stroke), Climate Crisis (melting, variable), Rampart One (3D outline), Shrikhand (heavy retro italic) and Bagel Fat One (fat rounded), plus the bundled Dela Gothic One. The design pass confirms the set. |
 | Experimental letterforms | Variable-axis extremes (Climate Crisis melt), skews, stretches, and per-letter flips around the vertical axis. |
-| Glyph substitutions | Plugin emblem tiles from `public/studio/plugins/` replace the "o" in "More" and the first "o" in "motion.". |
+| Glyph substitutions | Plugin emblem tiles from `apps/storefront/public/studio/plugins/` replace the "o" in "More" and the first "o" in "motion.". |
 | Hand-drawn illustrations | Four small LazyFX characters, each drawn so its body forms its letter: the "L" in "Less" (a character leaning back on its heels), the "p" in "repetition." (stem and round belly), the "M" in "More" (arms raised in a stretch), and the "i" in "motion." (body as stem, head as dot). The image role produces them from a written brief. |
 | Graphic marks | A spark that pops off the dot of the "i" in "repetition.", a starburst that collapses into its "o", a hand-drawn squiggle that underlines "motion.", and speed streaks behind "More". These are simple vector shapes in plugin colours. |
 
@@ -109,7 +109,7 @@ Every word stays readable in every frame. A letter may change typeface or be rep
 
 ### Scope
 
-In: the intro above on desktop, tablet and phone; up to six subset display typefaces; reuse of the six plugin emblems; four new LazyFX character illustrations from the image role; vector graphic marks; reduced-motion, no-JavaScript and slow-loading fallbacks; updates to `MOTION.md` and `docs/studio/DESIGN.md`.
+In: the intro above on desktop, tablet and phone; up to six subset display typefaces; reuse of the six plugin emblems; four new LazyFX character illustrations from the image role; vector graphic marks; reduced-motion, no-JavaScript and slow-loading fallbacks; updates to `docs/design/MOTION.md` and `docs/design/studio/DESIGN.md`.
 
 Out: changes to the headline copy, chip, CTA or marquee; replaying the intro on hover or scroll; sound; a video version.
 
@@ -160,7 +160,7 @@ The image role runs through Codex, which this Claude Code session cannot reach. 
 
 ## Part B · Technical notes
 
-- `src/scripts/studio.ts`, hero block (inside the existing `prefers-reduced-motion: no-preference` `matchMedia`): extend `SplitText` to `type: 'lines, words, chars'` with `charsClass: 'hero-char'`, keeping `aria: 'auto'` and the descender-safe mask.
+- `apps/storefront/src/scripts/studio.ts`, hero block (inside the existing `prefers-reduced-motion: no-preference` `matchMedia`): extend `SplitText` to `type: 'lines, words, chars'` with `charsClass: 'hero-char'`, keeping `aria: 'auto'` and the descender-safe mask.
 - Lock each `.hero-char` to its measured final width. Glyph variants render inside it, centred, with `scaleX` to fit when wider. Scattered entrances and bobbing use transforms only; lift the line mask (`overflow: clip`) during the intro and restore it after, keeping all motion inside the hero section.
 - Spring entrance: a CSS `@keyframes` animation on `.hero h1` inside `@media (prefers-reduced-motion: no-preference)`, running from first paint without JavaScript: `scale(1.25)` with `opacity 0.3` → `scale(1)` with `opacity 1` at about 11 % → `scale(0.82)` at about 39 % (0.35 s) → `scale(1.025)` at about 80 % → `scale(1)` at 900 ms. Use eased segments, keep `transform-origin` centred, and never hide the headline with `opacity: 0` (it must count for LCP at first paint).
 - Burst timing: the script reads the spring's `currentTime` from `getAnimations()` and starts the burst at 350 ms of the spring if assets are ready. Otherwise it starts the burst when ready, up to 1.5 s after navigation (`performance.now()`), and skips it after that. Remove the old `hk-pending` hide. The chip and CTA keep their timings.
@@ -168,8 +168,8 @@ The image role runs through Codex, which this Claude Code session cannot reach. 
 - Put substitution layers (emblem `<img>`, character art, inline SVG marks) as `aria-hidden` absolutely positioned children of their char slot, so the text flow never changes. A substitution layer and its letter crossfade, so the letter is never absent.
 - Use one GSAP timeline: scattered pop-in, three swap waves (class toggles on a step), turn-taking substitutions, resolve wave, then the existing `em .hero-word` colour sweep. The chip and CTA keep their timings. Draw the squiggle with `DrawSVGPlugin`, which the site already uses.
 - `autoSplit` re-runs `onSplit` on resize and font load: guard with a played-once flag so a re-split builds the settled state without replaying.
-- Fonts go in `public/fonts/` with OFL notices. Character art goes in `public/studio/hero/` as WebP or SVG with transparency.
-- Update the hero headline entry in `MOTION.md` and the hero row in `docs/studio/DESIGN.md`. Run the DESIGN.md review before merge.
+- Fonts go in `apps/storefront/public/fonts/` with OFL notices. Character art goes in `apps/storefront/public/studio/hero/` as WebP or SVG with transparency.
+- Update the hero headline entry in `docs/design/MOTION.md` and the hero row in `docs/design/studio/DESIGN.md`. Run the `docs/design/DESIGN.md` review before merge.
 - Implementation goes to the implementation worker (AGENTS.md rule 5). The brief includes the project skill restore and verification commands from rule 6, and contains no other company's name or links.
 
 ---
@@ -209,7 +209,7 @@ The mockup holds the exact recipes. All sounds are synthesized in the browser wi
 
 ### Scope
 
-In: the sound engine, the mapping above for existing controls, the mute toggle, and updates to `MOTION.md` and `docs/studio/DESIGN.md`.
+In: the sound engine, the mapping above for existing controls, the mute toggle, and updates to `docs/design/MOTION.md` and `docs/design/studio/DESIGN.md`.
 
 Out: audio files, music, hover sounds, sound settings beyond on and off, and new controls.
 
@@ -230,7 +230,7 @@ Out: audio files, music, hover sounds, sound settings beyond on and off, and new
 
 ## Part B · Technical notes
 
-- Add a small `src/scripts/sfx.ts` module. Port the recipes from the mockup unchanged. Create the context lazily on the first gesture, use one master gain, throttle per sound, cap voices, and skip when `document.hidden` is true.
-- Bind sounds through delegated listeners and `data-sfx` attributes on existing elements, not per-element handlers. Plugin sounds key off the plugin id from `src/data/plugins.ts`. Paired open and close sounds follow the real state (`aria-expanded`, dialog `open`).
+- Add a small `apps/storefront/src/scripts/sfx.ts` module. Port the recipes from the mockup unchanged. Create the context lazily on the first gesture, use one master gain, throttle per sound, cap voices, and skip when `document.hidden` is true.
+- Bind sounds through delegated listeners and `data-sfx` attributes on existing elements, not per-element handlers. Plugin sounds key off the plugin id from `apps/storefront/src/data/plugins.ts`. Paired open and close sounds follow the real state (`aria-expanded`, dialog `open`).
 - Store mute in `localStorage` under `lazyfx-sfx-muted`, and treat storage failures as "sound on".
 - Put the mute toggle in `StudioNavigation.astro` beside the existing pills, styled with the existing pill and round-button recipes, and visible in every header state.
