@@ -4,12 +4,18 @@
   "private": true,
   "type": "module",
   "workspaces": [
-    "apps/storefront"
+    "apps/storefront",
+    "apps/api"
   ],
   "scripts": {
     "dev": "npm run dev -w apps/storefront",
     "build": "npm run build -w apps/storefront",
     "preview": "npm run preview -w apps/storefront",
-    "typecheck": "npm run typecheck -w apps/storefront"
+    "typecheck": "npm run typecheck -w apps/storefront",
+    "api:dev": "npm run dev -w apps/api",
+    "api:test": "npm run test -w apps/api",
+    "api:build": "npm run build -w apps/api",
+    "api:typecheck": "npm run typecheck -w apps/api",
+    "api:lint": "npm run lint -w apps/api"
   }
 }
