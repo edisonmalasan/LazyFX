@@ -37,3 +37,13 @@ Tasks 1 and 2 can run in parallel. Task 3 can start before task 2 finishes, beca
 - [ ] **3. Build (Implementation worker).** Implement Part B from [the implementation brief](briefs/hero-kinetic-implementation.md). Verify: `npm run typecheck` and `npm run build` pass, and the worker returns screenshots at 1440, 1080 and 390 px plus a reduced-motion run.
 - [ ] **4. Verification (Lead).** Check each Given/When/Then in the spec against the running build: frame captures for legibility, the CTA start time, CLS from a performance trace, reduced motion, no-JS, the 1.5 s burst cut-off, and screen-reader output. Run the `anti-slop` check on the diff. Verify: pasted command output and captures in the PR.
 - [ ] **5. Review and PR.** Run the DESIGN.md review, update `MOTION.md` and `docs/studio/DESIGN.md`, and open a PR per [the GitHub workflow](GITHUB-WORKFLOW.md). Merging needs the user's specific approval.
+
+---
+
+# Click sound effects plan
+
+**Spec.** [Click sound effects](SPEC.md#feature-click-sound-effects). Part A was approved on 2026-12-12. Branch: `feat/click-sfx`.
+
+- [ ] **1. Build (Implementation worker).** Implement Part B with the mockup recipes. Verify: typecheck and build pass, and the worker reports each Given/When/Then with evidence.
+- [ ] **2. Verification (Lead).** Check the sound map with events logged from the engine (no audio needed), the mute state and its persistence, keyboard reach at 1440, 1080 and 390 px, and that there are no audio requests. Run the `anti-slop` check.
+- [ ] **3. PR and review.** Run the DESIGN.md review and open a PR. Merging needs the user's specific approval.
