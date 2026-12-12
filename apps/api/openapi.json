@@ -888,6 +888,16 @@
               }
             }
           },
+          "403": {
+            "description": "The ownership was revoked. Nothing was changed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
           "404": {
             "description": "No owned product with that ID (also for another account's ID). Nothing was changed.",
             "content": {

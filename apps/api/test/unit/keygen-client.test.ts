@@ -145,6 +145,13 @@ describe("Keygen client", () => {
       expect(stub.calls[0]?.url).toBe("https://keygen.test.invalid/v1/accounts/fake-account/machines?license=lic-1&limit=100");
     });
 
+    it("fails closed when Keygen reports more than one page of machines (bound: 100, policies allow 1)", async () => {
+      const stub = stubFetch([json(200, { data: [machine("m-1", "fp-1")], links: { next: "/v1/accounts/fake-account/machines?page[number]=2" } })]);
+      await expect(client(stub.fetch).findMachines("lic-1")).rejects.toThrow("keygen find_machines failed: 502 TOO_MANY_MACHINES");
+      const last = stubFetch([json(200, { data: [machine("m-1", "fp-1")], links: { next: null } })]);
+      expect(await client(last.fetch).findMachines("lic-1")).toHaveLength(1);
+    });
+
     it("creates a machine bound to the license and checks the response", async () => {
       const stub = stubFetch([json(201, { data: machine("m-1", "fp-1") }), json(201, { data: machine("m-2", "fp-x") })]);
       const c = client(stub.fetch);

@@ -327,6 +327,16 @@ describe("AC17 transfers", () => {
     expect((await deactivate(owned.entitlementId, "subject-ac17-none")).status).toBe(204);
   });
 
+  it("AC17: a deactivating instance whose clock is behind the activation time records deactivated_at = activated_at instead of failing", async () => {
+    const owned = await ownProduct(db, keygen, "subject-ac17-skew");
+    await activate(owned.entitlementId, "subject-ac17-skew");
+    now = new Date(start.getTime() - 5 * 60_000);
+    expect((await deactivate(owned.entitlementId, "subject-ac17-skew")).status).toBe(204);
+    const [row] = await activations(owned.entitlementId);
+    expect(row?.deactivated_at?.toISOString()).toBe(start.toISOString());
+    expect(row?.activated_at.toISOString()).toBe(start.toISOString());
+  });
+
   it("AC17: a machine already deleted in Keygen still deactivates cleanly", async () => {
     const owned = await ownProduct(db, keygen, "subject-ac17-gone");
     await activate(owned.entitlementId, "subject-ac17-gone");

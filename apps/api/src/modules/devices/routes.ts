@@ -170,6 +170,7 @@ export function registerDeviceRoutes(app: OpenAPIHono<AppEnv>, r: DeviceRouteDep
     responses: {
       204: { description: "Device deactivated." },
       ...problemResponses.unauthorized,
+      403: problem("The ownership was revoked. Nothing was changed."),
       ...notOwned,
       409: problem("No device is active."),
       ...invalid,

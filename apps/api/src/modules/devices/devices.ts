@@ -203,7 +203,7 @@ export async function activate(deps: DeviceDeps, accountId: string, entitlementI
 }
 
 /**
- * Deactivates the active device (a transfer). Deactivations in the rolling window are counted from
+ * Deactivates the active device (a transfer). Revoked ownership is refused (403) without touching Keygen. Deactivations in the rolling window are counted from
  * `device_activations`; at the limit the API answers 429 with Retry-After and changes nothing.
  * If Keygen fails, the row stays active and the client can retry; a machine already gone counts as deleted.
  */
@@ -212,12 +212,17 @@ export async function deactivate(deps: DeviceDeps, accountId: string, entitlemen
 
   await db.transaction().execute(async (trx) => {
     const ent = await lockOwned(trx, entitlementId, accountId);
+    if (ent.status === "revoked") {
+      throw new ApiError(403, { detail: "This ownership was revoked." });
+    }
     const current = await activeDevice(trx, ent.id);
     if (!current) {
       throw new ApiError(409, { detail: "No device is active for this product." });
     }
 
     const now = deps.clock();
+    // Clocks can differ between instances; never record a deactivation before its activation.
+    const deactivatedAt = now < current.activated_at ? current.activated_at : now;
     const windowMs = config.TRANSFER_LIMIT_WINDOW_DAYS * DAY_MS;
     const counted = await trx
       .selectFrom("device_activations")
@@ -238,7 +243,7 @@ export async function deactivate(deps: DeviceDeps, accountId: string, entitlemen
     }
 
     await keygenCall(log, ent.id, () => licenses.deleteMachine(current.keygen_machine_id));
-    await trx.updateTable("device_activations").set({ deactivated_at: now }).where("id", "=", current.id).execute();
+    await trx.updateTable("device_activations").set({ deactivated_at: deactivatedAt }).where("id", "=", current.id).execute();
     await recordAudit(trx, {
       kind: "device.transferred",
       accountId: ent.account_id,

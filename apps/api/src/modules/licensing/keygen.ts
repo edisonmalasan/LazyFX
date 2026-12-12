@@ -60,6 +60,7 @@ const ID = /^[A-Za-z0-9-]{1,64}$/;
 
 interface JsonApiResponse {
   data?: unknown;
+  links?: { next?: unknown };
   errors?: { code?: unknown }[];
 }
 
@@ -112,6 +113,11 @@ export class KeygenClient implements LicenseService {
     assertId(licenseId, "find_machines");
     const query = new URLSearchParams({ license: licenseId, limit: "100" });
     const body = await this.#request("find_machines", "GET", `/machines?${query.toString()}`);
+    // Production policies allow one machine per license, so one page of 100 is always enough.
+    // If Keygen reports another page, fail closed instead of acting on a partial list.
+    if (hasNextPage(body)) {
+      throw new KeygenError("find_machines", 502, ["TOO_MANY_MACHINES"]);
+    }
     const data = Array.isArray(body.data) ? (body.data as unknown[]) : [];
     // Never trust the server-side filter alone: keep only machines provably on this license.
     return data.flatMap((item) => {
@@ -199,6 +205,11 @@ export class KeygenClient implements LicenseService {
     }
     return body;
   }
+}
+
+function hasNextPage(body: JsonApiResponse): boolean {
+  const next = body.links?.next;
+  return typeof next === "string" && next.length > 0;
 }
 
 function assertId(id: string, operation: string): void {

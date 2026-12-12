@@ -116,4 +116,19 @@ describe("AC20 revoked ownership", () => {
     expect(keygen.totalCalls()).toBe(before);
     expect(await db.selectFrom("audit_events").selectAll().where("kind", "=", "device.offline_file_issued").execute()).toHaveLength(0);
   });
+
+  it("AC20: deactivating a revoked ownership is refused (403); nothing removed, no Keygen call", async () => {
+    const owned = await ownProduct(db, keygen, "subject-ac20-deact");
+    const s = "subject-ac20-deact";
+    expect((await call("POST", `/v1/entitlements/${owned.entitlementId}/activation`, s, { fingerprint: FP_A, platform: "windows-x64", name: "PC" })).status).toBe(201);
+    await db.updateTable("entitlements").set({ status: "revoked" }).where("id", "=", owned.entitlementId).execute();
+    const before = await snapshot();
+    const callsBefore = keygen.totalCalls();
+    const res = await call("DELETE", `/v1/entitlements/${owned.entitlementId}/activation`, s);
+    expect(res.status).toBe(403);
+    expect(res.headers.get("Content-Type")).toBe("application/problem+json");
+    expect(keygen.totalCalls()).toBe(callsBefore);
+    expect(keygen.machines.size).toBe(1);
+    expect(await snapshot()).toBe(before);
+  });
 });
