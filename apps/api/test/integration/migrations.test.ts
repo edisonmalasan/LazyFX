@@ -1,7 +1,7 @@
 import { sql } from "kysely";
 import { afterAll, describe, expect, it } from "vitest";
 import { createMigrator } from "../../src/db/migrator.js";
-import { integrationDb } from "./db.js";
+import { integrationDb, resetTables } from "./db.js";
 
 const { db } = integrationDb();
 afterAll(() => db.destroy());
@@ -16,7 +16,7 @@ describe("migrations", () => {
     const def = await sql<{ indexdef: string }>`select indexdef from pg_indexes where indexname = 'device_activations_one_active_idx'`.execute(db);
     expect(def.rows[0]?.indexdef).toMatch(/CREATE UNIQUE INDEX .* \(entitlement_id\) WHERE \(deactivated_at IS NULL\)/);
 
-    await sql`truncate table device_activations, audit_events, entitlements, webhook_events, orders, checkout_intents, releases, products, accounts, rate_limits`.execute(db);
+    await resetTables(db);
     const account = await db.insertInto("accounts").values({ issuer: "https://issuer.test.invalid", subject: "fake-migration-subject" }).returning("id").executeTakeFirstOrThrow();
     const product = await db
       .insertInto("products")
@@ -47,7 +47,7 @@ describe("migrations", () => {
     await expect(db.insertInto("device_activations").values(row("m-2", null)).execute()).rejects.toMatchObject({ code: "23505" });
     // Deactivated rows (transfer history) are not limited.
     await db.insertInto("device_activations").values([row("m-3", new Date(Date.UTC(2026, 0, 2))), row("m-4", new Date(Date.UTC(2026, 0, 3)))]).execute();
-    await sql`truncate table device_activations, audit_events, entitlements, webhook_events, orders, checkout_intents, releases, products, accounts, rate_limits`.execute(db);
+    await resetTables(db);
   });
 
   it("0004_devices rolls back and re-applies cleanly", async () => {

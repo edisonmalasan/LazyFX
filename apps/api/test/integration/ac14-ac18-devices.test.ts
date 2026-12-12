@@ -337,6 +337,34 @@ describe("AC17 transfers", () => {
     expect(row?.activated_at.toISOString()).toBe(start.toISOString());
   });
 
+  it("AC17: concurrent deactivations never exceed TRANSFER_LIMIT_COUNT and delete each active machine at most once", async () => {
+    const owned = await ownProduct(db, keygen, "subject-ac17-race");
+    const id = owned.entitlementId;
+    const s = "subject-ac17-race";
+    keygen.machineDeleteDelayMs = 150;
+    await activate(id, s, FP_A);
+    expect((await deactivate(id, s)).status).toBe(204); // count = limit - 1
+    await activate(id, s, FP_B);
+
+    // Two concurrent DELETEs at limit - 1: one transfer, one 409, one Keygen delete.
+    let deletesBefore = keygen.calls.deleteMachine;
+    const first = await Promise.all([deactivate(id, s), deactivate(id, s)]);
+    expect(first.map((r) => r.status).sort()).toEqual([204, 409]);
+    expect(keygen.calls.deleteMachine - deletesBefore).toBe(1);
+
+    // After re-activation at the limit: both refused, nothing deleted.
+    await activate(id, s, FP_C);
+    deletesBefore = keygen.calls.deleteMachine;
+    const second = await Promise.all([deactivate(id, s), deactivate(id, s), deactivate(id, s)]);
+    expect(second.map((r) => r.status)).toEqual([429, 429, 429]);
+    expect(keygen.calls.deleteMachine).toBe(deletesBefore);
+    expect(keygen.machinesFor(owned.licenseId ?? "").map((m) => m.fingerprint)).toEqual([FP_C]);
+
+    const transfers = (await activations(id)).filter((r) => r.deactivated_at !== null);
+    expect(transfers).toHaveLength(2);
+    expect(await audits("device.transferred")).toHaveLength(2);
+  });
+
   it("AC17: a machine already deleted in Keygen still deactivates cleanly", async () => {
     const owned = await ownProduct(db, keygen, "subject-ac17-gone");
     await activate(owned.entitlementId, "subject-ac17-gone");

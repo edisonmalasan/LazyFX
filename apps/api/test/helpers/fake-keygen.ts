@@ -40,6 +40,7 @@ export class FakeKeygen {
   failMachineDeletes = 0;
   failCheckouts = 0;
   machineCreateDelayMs = 0;
+  machineDeleteDelayMs = 0;
   /** Return every machine from the list endpoint, ignoring `license`. */
   ignoreMachineFilter = false;
   /** Answer the next N creates with a 500 before creating. */
@@ -176,6 +177,7 @@ export class FakeKeygen {
     const machine = this.machines.get(one[1]);
     if (method === "DELETE" && !one[2]) {
       this.calls.deleteMachine++;
+      if (this.machineDeleteDelayMs > 0) await new Promise((r) => setTimeout(r, this.machineDeleteDelayMs));
       if (this.failMachineDeletes > 0) {
         this.failMachineDeletes--;
         return json(500, { errors: [{ code: "INTERNAL_ERROR" }] });
