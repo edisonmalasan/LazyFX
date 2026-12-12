@@ -49,3 +49,15 @@ The build merged in PR #17 (`10bfeff`). Task 2 (character art) is still open, an
 - [x] **1. Build (Implementation worker).** Implement Part B with the mockup recipes. Verify: typecheck and build pass, and the worker reports each Given/When/Then with evidence.
 - [x] **2. Verification (Lead).** Check the sound map with events logged from the engine (no audio needed), the mute state and its persistence, keyboard reach at 1440, 1080 and 390 px, and that there are no audio requests. Run the `anti-slop` check.
 - [x] **3. PR and review.** Run the DESIGN.md review and open a PR. Merging needs the user's specific approval. Merged in PR #18.
+
+---
+
+# Production API v1 plan
+
+**Spec.** [Production API v1](SPEC.md#feature-production-api-v1-appsapi). Hardened scope picked on 2026-12-12; open choices delegated to the Lead. Four stacked PRs. Each task runs as one Implementation worker on its own branch, built on the previous one; the Lead reviews, verifies and opens the PR; a fresh-context Auditor reviews each PR head (project rule 12).
+
+- [ ] **1. Foundation** (`feat/api-v1-foundation`). Workspace, config, app factory, problem details, body cap, CORS, request ID, logging with redaction, rate limiter, Postgres and migrations, token check and accounts, `GET /v1/health` and `GET /v1/me`, OpenAPI generation and contract check, local compose with Postgres. Verify: AC1–AC7 tests, `typecheck`, `lint`, `build`, `test` pass.
+- [ ] **2. Purchases** (`feat/api-v1-purchases`). Catalog, checkout intents, payment provider adapter, webhook route, orders, webhook events, entitlements, Keygen client and idempotent license provisioning, refunds. Verify: AC8–AC13 tests, including a concurrent duplicate delivery.
+- [ ] **3. Devices** (`feat/api-v1-devices`). Owned-products list, activation, deactivation with transfer limit, offline machine file, device audit log, object-level authorization tests. Verify: AC14–AC20 tests.
+- [ ] **4. Downloads and e2e** (`feat/api-v1-downloads`). Releases, signed download URLs, compose with Keygen CE and MinIO, env generator, end-to-end script. Verify: AC21–AC22, with the e2e run output pasted.
+- [ ] **5. Docs and state.** README, AGENTS commands, CHANGELOG, STATE and DECISIONS updated in each PR.
