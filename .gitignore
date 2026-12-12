@@ -1,12 +1,57 @@
 # Dependencies and build output
 node_modules/
 dist/
+build/
+coverage/
 .astro/
+.wrangler/
+.turbo/
+*.tsbuildinfo
 
 # Logs
 npm-debug.log*
+*.log
+logs/
 
-# Environment variables
+# Secrets and environment
 .env
 .env.*
 !.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.der
+*.crt
+*.jks
+*.keystore
+secrets/
+**/secrets/
+*.secret
+*.secrets
+credentials*.json
+service-account*.json
+id_rsa*
+id_ed25519*
+
+# Licensing artifacts (signing material, real license or machine files)
+*.lic
+*.license
+keygen-keys/
+**/keygen-data/
+
+# Data and dumps
+*.sql.gz
+*.dump
+*.sqlite
+*.sqlite3
+*.db
+pgdata/
+**/postgres-data/
+**/redis-data/
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

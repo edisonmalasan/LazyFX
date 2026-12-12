@@ -1,0 +1,7 @@
+# Local secrets and generated state. Never commit.
+.env
+.env.*
+!.env.example
+.state/
+*.lic
+node_modules/

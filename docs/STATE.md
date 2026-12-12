@@ -4,10 +4,15 @@ Updated: 2026-12-12
 
 ## Now
 
-The approved closing sections are on `feat/motion-studies-and-footer`, based on `10bfeff`. The static storefront is not yet deployed.
+`main` is synced through PR #19 (`b9bd48e`). The `LazyFX-api` backend foundation and governance have been folded into `LazyFX` under `apps/api/`, and the local Keygen CE licensing spike has been ported to `apps/api/spikes/keygen-ce/` and re-verified (`25/25` e2e checks, backup/restore drill, and `25/25` post-restore e2e checks). The static storefront is not yet deployed.
 
 ## Done this session
 
+- 2026-12-12: Folded `LazyFX-api` governance and decisions into `LazyFX` (`AGENTS.md`, `.gitignore`, `docs/DECISIONS.md`, `docs/GITHUB-WORKFLOW.md`, `tsconfig.json` excluding `apps/api`, `apps/api/README.md`) and ported the Keygen CE local spike (`edisonmalasan/LazyFX-api#3`, `50c00b3`) to `apps/api/spikes/keygen-ce/`. Re-verified in this repo (`25/25` e2e checks, backup/restore drill, `25/25` post-restore e2e checks, clean `teardown -- --all`, and root storefront `typecheck` + `build`). Verified Keygen CE findings:
+  - CE covers every needed feature for the approved licensing flow.
+  - CE has no event logs (`GET /event-logs` returns 404), so LazyFX needs its own activation and transfer audit log.
+  - The tested CE image (`v1.7.5`) signs machine files only with Ed25519, RSA, or ECDSA, not ML-DSA.
+  - Backups require both the Keygen database and the `ENCRYPTION_*` values, or the signing key cannot be recovered.
 - 2026-12-12: Replaced the walkthrough after Product Manager with three interactive motion studies, five expandable answers and the newsletter footer. The header and mobile drawer now link to the new sections. The email form is a local preview.
 
 - 2026-12-10: Built the hero headline kinetic typography intro on `feat/hero-kinetic-type` (spec Part A revision 5). The headline has a CSS spring entrance with a letter burst at the squeeze, six subset OFL display faces, plugin emblems and vector marks, and resolves into the resting headline by 2.8 s. It is static under reduced motion. The four LazyFX character substitutions are flagged off (`ready: false`) until the image role delivers art from `docs/briefs/hero-kinetic-image.md`. The build ran as a Claude subagent, a one-time rule 5 exception recorded in `docs/DECISIONS.md`.
@@ -37,4 +42,4 @@ The approved closing sections are on `feat/motion-studies-and-footer`, based on 
 
 ## Open decisions
 
-- Commercial product and audience, verified host versions, hosting, storage, pricing, licensing, sales channels, and payments.
+- Commercial product and audience, verified host versions, storefront hosting, payment provider, and backend stack candidates (`apps/api/`).

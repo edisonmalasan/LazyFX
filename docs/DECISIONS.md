@@ -24,6 +24,8 @@ Changes to ownership or publication approval require the user's approval.
 
 The storefront uses static Astro with TypeScript (`strict` config) and does not include user accounts in the initial scope. The user approves changes to this direction.
 
+*Note*: The "no user accounts" portion of this decision is superseded by the `2026-12-12` user decisions below.
+
 ## 2026-12-02 · Storefront frontend architecture and motion choices
 
 **Kind**: Decided on delegation
@@ -62,3 +64,44 @@ The [storefront design system](../DESIGN.md) defines the visual rules and review
 
 - Locked by user. Implement the approved Motion studies mockup after Product Manager, followed by Good to know and the newsletter footer. Replace the earlier workflow walkthrough, feature cards, source-layer rail and repeated closing invitation.
 - Decided on delegation. Let visitors play each composition and adjust one meaningful property in How it works. Keep the signup preview local until a newsletter provider is selected.
+
+## 2026-12-12 · Backend folded into LazyFX and phased monorepo layout
+
+**Kind**: Locked by user
+
+The LazyFX backend is folded into `LazyFX` under `apps/api/` with its own deploy and secrets, never inside Astro pages or routes, and the storefront never imports server secrets. The `apps/api/` HTTP API is a published contract for the storefront and the desktop Product Manager (`LazyFX-tools`). The target monorepo layout is `apps/storefront`, `apps/api`, and `packages/shared`, delivered in phases: add `apps/api/` now while keeping the Astro storefront at root; moving the storefront into `apps/storefront` is a separate follow-up PR requiring its own scope approval.
+
+## 2026-12-12 · Accounts and automatic activation (no manual license keys)
+
+**Kind**: Locked by user
+
+Customer accounts are now in scope. Customers browse the storefront without an account and sign in at checkout. After purchase, customers sign in to the desktop Product Manager (`LazyFX-tools`) with the same account, see only their purchased products, and clicking Install activates automatically. There is no manual license-key entry; license keys remain internal.
+
+## 2026-12-12 · One active device per license and offline license files
+
+**Kind**: Locked by user
+
+Each license allows one active device at a time; customers deactivate the old device to transfer to a new one. Offline use works through signed, renewable offline license files, with a planning validity of 30 days (tunable with user sign-off). Because a deactivated device can still verify a previously issued offline file until it expires, transfers allow temporary offline overlap bounded by that validity window.
+
+## 2026-12-12 · Self-hosted Keygen Community Edition
+
+**Kind**: Locked by user
+
+Use self-hosted Keygen Community Edition (no Keygen Cloud or Enterprise Edition). LazyFX owns customer and purchase records; Keygen holds licenses and machines. Verified local spike findings (`edisonmalasan/LazyFX-api#2`, ported to `apps/api/spikes/keygen-ce/`):
+
+- CE covers every needed feature for the approved licensing flow.
+- CE has no event logs (`GET /event-logs` returns 404), so LazyFX must maintain its own activation and transfer audit log.
+- The tested CE image (`v1.7.5`) signs machine files only with Ed25519, RSA (`rsa-pss-sha256`, `rsa-sha256`), or ECDSA (`ecdsa-p256`), not ML-DSA.
+- Backups require both the Keygen Postgres database **and** the `ENCRYPTION_*` values (`ENCRYPTION_PRIMARY_KEY`, `ENCRYPTION_DETERMINISTIC_KEY`, `ENCRYPTION_KEY_DERIVATION_SALT`, plus `SECRET_KEY_BASE` and `KEYGEN_ACCOUNT_ID`), or the encrypted Ed25519 private signing key cannot be recovered.
+
+## 2026-12-12 · Server-side payment confirmation and RFC 8252 desktop sign-in
+
+**Kind**: Locked by user
+
+Payments are confirmed only server-side through verified webhooks (signature check, idempotency, and replay protection); client redirects or desktop requests never grant ownership. Desktop sign-in goes through the system browser using OAuth 2.0 authorization code + PKCE with a loopback redirect (RFC 8252, RFC 7636), with no embedded webviews.
+
+## 2026-12-12 · Payment provider and backend stack candidates
+
+**Kind**: Open
+
+The payment provider remains open (a merchant of record such as Lemon Squeezy is a candidate; the spike uses a provider-neutral event and locally signed simulated webhook). Backend stack candidates (not locked): TypeScript + Hono API, Supabase Auth and Postgres, and Cloudflare R2 for plugin files; self-hosted Keygen CE requires a small container host or VPS in production. Spike code is throwaway and does not lock the stack.
