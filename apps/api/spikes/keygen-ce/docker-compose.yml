@@ -1,0 +1,56 @@
+# Local-only Keygen CE spike. Postgres and Redis are not published to the host.
+# Keygen is published on 127.0.0.1 only.
+name: lazyfx-keygen-spike
+
+x-keygen: &keygen
+  image: keygen/api:v1.7.5
+  env_file: .env
+  environment:
+    DATABASE_URL: postgres://keygen:${POSTGRES_PASSWORD}@postgres:5432/keygen
+    REDIS_URL: redis://redis:6379
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: keygen
+      POSTGRES_DB: keygen
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U keygen -d keygen"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  setup:
+    <<: *keygen
+    command: setup
+    profiles: ["setup"]
+
+  web:
+    <<: *keygen
+    command: web
+    ports:
+      - "127.0.0.1:3800:3000"
+
+  worker:
+    <<: *keygen
+    command: worker
+
+volumes:
+  pgdata:

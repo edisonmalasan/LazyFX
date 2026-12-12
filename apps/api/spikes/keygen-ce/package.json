@@ -1,0 +1,17 @@
+{
+  "name": "lazyfx-keygen-ce-spike",
+  "private": true,
+  "type": "module",
+  "description": "Throwaway local spike: Keygen CE licensing flow. Not production code.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "env": "node src/gen-env.mjs",
+    "setup": "node src/setup.mjs",
+    "handler": "node src/handler.mjs",
+    "e2e": "node src/e2e.mjs",
+    "teardown": "node src/teardown.mjs",
+    "backup-drill": "node src/backup-drill.mjs"
+  }
+}
