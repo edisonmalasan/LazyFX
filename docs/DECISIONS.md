@@ -57,3 +57,8 @@ The [storefront design system](../DESIGN.md) defines the visual rules and review
 - Decided on delegation. Candidate typefaces are Rubik Wet Paint, Monoton, Climate Crisis, Rampart One, Shrikhand and Bagel Fat One, plus the bundled Dela Gothic One. The design pass may swap any of them. Change the set in the spec's Visual ingredients table.
 - Decided on delegation. The added fonts and art share a 120 KB budget, and the burst is skipped if its assets are not ready within 1.5 s of navigation (revision 5; was 800 ms). Change these in the spec's acceptance criteria.
 - Locked by user (2026-12-10), one-time exception to AGENTS.md rule 5. The hero intro build (plan task 3) runs as a Claude subagent from the Claude Code lead session, because the configured implementation worker is reachable only through T3 Code. The character art still goes to the image role.
+
+## 2026-12-12 · Storefront closing sections
+
+- Locked by user. Implement the approved Motion studies mockup after Product Manager, followed by Good to know and the newsletter footer. Replace the earlier workflow walkthrough, feature cards, source-layer rail and repeated closing invitation.
+- Decided on delegation. Let visitors play each composition and adjust one meaningful property in How it works. Keep the signup preview local until a newsletter provider is selected.

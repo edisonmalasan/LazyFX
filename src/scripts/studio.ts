@@ -1,7 +1,5 @@
-import { FOOTER_CONTENT } from '../data/storefront';
 import {
   EASE,
-  Flip,
   ScrollToPlugin,
   ScrollTrigger,
   SplitText,
@@ -23,36 +21,7 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
 const desktopNav = matchMedia('(min-width:1051px)');
 
-// 1. Source study horizontal rail controls
-const rail = document.querySelector<HTMLElement>('.study-rail');
-const prev = document.getElementById('previous') as HTMLButtonElement | null;
-const next = document.getElementById('next') as HTMLButtonElement | null;
-
-if (rail && prev && next) {
-  const railState = () => {
-    prev.disabled = rail.scrollLeft <= 2;
-    next.disabled = rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 2;
-  };
-  for (const [button, dir] of [
-    [prev, -1],
-    [next, 1],
-  ] as const) {
-    button.onclick = () => {
-      const step =
-        rail.children[1].getBoundingClientRect().left -
-        rail.children[0].getBoundingClientRect().left;
-      rail.scrollBy({
-        left: dir * step,
-        behavior: reduce.matches ? 'instant' : 'smooth',
-      });
-    };
-  }
-  rail.addEventListener('scroll', railState, { passive: true });
-  new ResizeObserver(railState).observe(rail);
-  railState();
-}
-
-// 2. Native dialogs & newsletter preview
+// 1. Native dialogs
 function openDialog(dialog: HTMLDialogElement) {
   const wasOpen = dialog.open;
   dialog.showModal();
@@ -60,19 +29,12 @@ function openDialog(dialog: HTMLDialogElement) {
     playSfx('whooshIn');
   }
 }
-
 document.querySelectorAll<HTMLElement>('[data-dialog]').forEach((btn) => {
   btn.onclick = () => {
     btn.closest('dialog')?.close();
     openDialog(byId<HTMLDialogElement>(btn.dataset.dialog!));
   };
 });
-
-byId<HTMLFormElement>('signup').onsubmit = (e) => {
-  e.preventDefault();
-  byId<HTMLInputElement>('email').value = '';
-  byId('signup-note').textContent = FOOTER_CONTENT.signupCompleteNote;
-};
 
 // 3. Desktop Product Mega Menu (CSS transitions + keyboard accessibility)
 const mast = byId('mast');
@@ -1341,105 +1303,6 @@ mm.add('(prefers-reduced-motion: no-preference)', () => {
     }
   };
 });
-
-// 8. Workflow Story (FeatureStory.astro): GSAP Flip + ScrollTrigger
-const workflow = document.querySelector<HTMLElement>('.workflow-story');
-const workflowPin = document.querySelector<HTMLElement>('.workflow-pin');
-const stage = document.querySelector<HTMLElement>('.workflow-stage');
-
-if (workflow && workflowPin && stage) {
-  const choices = Array.from(
-    stage.querySelectorAll<HTMLButtonElement>('[data-step-choice]'),
-  );
-  const descriptions = Array.from(
-    stage.querySelectorAll<HTMLElement>('.step-text'),
-  );
-  const stepImgs = Array.from(
-    stage.querySelectorAll<HTMLImageElement>('.step-poster img'),
-  );
-
-  let workflowTrigger: ScrollTrigger | null = null;
-
-  const showStep = (index: number, animate = true) => {
-    if (stage.dataset.step === String(index)) return;
-
-    const shouldAnimate = animate && !reduce.matches;
-    const state = shouldAnimate ? Flip.getState(stepImgs) : null;
-
-    stage.dataset.step = String(index);
-    choices.forEach((choice, i) =>
-      choice.setAttribute('aria-pressed', String(index === i)),
-    );
-    descriptions.forEach((description, i) => (description.hidden = i !== index));
-
-    if (state) {
-      Flip.from(state, {
-        duration: 0.48,
-        ease: EASE.inOut,
-        stagger: 0.024,
-        scale: true,
-        overwrite: 'auto',
-        onComplete: () => {
-          gsap.set(stepImgs, { clearProps: 'transform' });
-        },
-      });
-      const activeDesc = descriptions[index];
-      if (activeDesc) {
-        gsap.fromTo(
-          activeDesc,
-          { opacity: 0, y: 8 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.22,
-            ease: EASE.out,
-            overwrite: 'auto',
-            clearProps: 'transform',
-          },
-        );
-      }
-    }
-  };
-
-  choices.forEach((choice, i) => {
-    choice.addEventListener('click', () => {
-      if (workflowTrigger && !reduce.matches) {
-        const targetScroll =
-          workflowTrigger.start +
-          (workflowTrigger.end - workflowTrigger.start) * ((i + 0.45) / 3);
-        gsap.to(window, {
-          duration: 0.55,
-          ease: EASE.inOut,
-          scrollTo: { y: targetScroll },
-        });
-      }
-      showStep(i, true);
-    });
-  });
-
-  mm.add(
-    '(min-width: 851px) and (min-height: 600px) and (prefers-reduced-motion: no-preference)',
-    () => {
-      workflowTrigger = ScrollTrigger.create({
-        trigger: workflow,
-        pin: workflowPin,
-        start: 'top top',
-        end: '+=115%',
-        anticipatePin: 1,
-        invalidateOnRefresh: true,
-        refreshPriority: -2,
-        onUpdate: (self) => {
-          const idx = Math.min(2, Math.floor(self.progress * 3));
-          showStep(idx, true);
-        },
-      });
-      return () => {
-        workflowTrigger?.kill();
-        workflowTrigger = null;
-      };
-    },
-  );
-}
 
 // Sort and refresh ScrollTriggers once custom fonts and page assets settle
 const refreshScrollTriggers = () => {

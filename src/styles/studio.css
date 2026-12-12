@@ -68,8 +68,7 @@ select:focus-visible,
 img {
   display: block;
 }
-.wrap,
-.nav {
+.wrap {
   width: min(1200px, calc(100% - 9vw));
   margin-inline: auto;
 }
@@ -84,33 +83,8 @@ img {
 .skip:focus {
   top: 8px;
 }
-.nav {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 76px;
-  position: relative;
-  z-index: 5;
-}
 .brand img {
   width: 113px;
-}
-.nav nav,
-.nav > div,
-.footer-bottom div {
-  display: flex;
-  align-items: center;
-  gap: 28px;
-}
-.nav nav button,
-.nav a,
-.nav button,
-.footer-bottom {
-  font-size: 14px;
-  font-weight: 550;
-}
-.nav > div {
-  gap: 6px;
 }
 .pill {
   display: inline-flex;
@@ -178,8 +152,7 @@ img {
   color: var(--violet);
 }
 .hero p,
-.intro p,
-.product-card p {
+.intro p {
   color: #57545e;
   letter-spacing: -0.025em;
 }
@@ -192,9 +165,6 @@ img {
   color: white;
   padding: 13px 23px;
   margin-top: 24px;
-}
-.rail-actions button:active {
-  scale: 0.97;
 }
 .reel-section {
   overflow: hidden;
@@ -212,13 +182,11 @@ img {
   overflow: hidden;
   box-shadow: var(--lift);
 }
-.reel img,
-.study-rail img {
+.reel img {
   width: 100%;
   height: auto;
 }
-.reel-meta,
-.footer-bottom {
+.reel-meta {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -244,10 +212,7 @@ h2 {
   padding: 6px 12px;
   margin-bottom: 16px;
 }
-.intro,
-.section-title,
-.footer-top,
-.product-card {
+.intro {
   display: flex;
   align-items: end;
   justify-content: space-between;
@@ -569,126 +534,6 @@ h2 {
   outline: 2px solid #c4aaff;
   outline-offset: -2px;
 }
-.studies {
-  padding: 75px 0 85px;
-}
-.section-title {
-  margin-bottom: 32px;
-}
-.rail-actions {
-  display: flex;
-  gap: 8px;
-}
-.rail-actions button,
-.footer form button {
-  background: #fff;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  font-size: 22px;
-}
-.rail-actions button:disabled {
-  opacity: 0.38;
-  cursor: default;
-}
-.study-rail {
-  display: flex;
-  gap: 18px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: thin;
-  padding-bottom: 16px;
-}
-.study-rail figure {
-  flex: 0 0 31%;
-  scroll-snap-align: start;
-  min-width: 0;
-}
-.study-rail img {
-  border-radius: 30px;
-}
-.study-rail figcaption {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 13px 4px;
-  font: 650 21px var(--display);
-}
-.study-rail small,
-.product-card span {
-  font: 500 12px var(--ui);
-  color: #635f6a;
-}
-.product-card {
-  align-items: center;
-  justify-content: start;
-  background: #e8dff9;
-  border-radius: 40px;
-  padding: 38px;
-  margin-bottom: 90px;
-}
-.product-card > img {
-  width: 70px;
-}
-.product-card h2 {
-  font-size: 44px;
-  margin: 3px 0;
-}
-.product-card button {
-  margin-left: auto;
-}
-.footer {
-  background: #19171c;
-  color: #fff;
-  padding: 70px 0 32px;
-}
-.footer-top {
-  align-items: center;
-}
-.footer .tag {
-  background: #38303f;
-  color: #e7d5ff;
-}
-.footer form {
-  width: min(100%, 350px);
-}
-.footer label,
-.footer small {
-  display: block;
-  font-size: 12px;
-  color: #c9c4cf;
-}
-.footer form > div {
-  margin: 6px 0 9px;
-  display: flex;
-  background: #353139;
-  align-items: center;
-  padding: 4px 5px 4px 16px;
-  border-radius: 50px;
-}
-.footer input {
-  min-width: 0;
-  flex: 1;
-  color: white;
-  background: none;
-  border: 0;
-}
-.footer form button {
-  color: var(--ink);
-  width: 34px;
-  height: 34px;
-}
-.footer-bottom {
-  margin-top: 80px;
-  padding-top: 24px;
-  border-top: 1px solid #423d47;
-}
-.footer-bottom img {
-  width: 92px;
-}
-.footer-bottom button {
-  padding: 0;
-}
 dialog {
   color: var(--ink);
   border: 0;
@@ -760,19 +605,8 @@ dialog::backdrop {
   }
 }
 @media (max-width: 760px) {
-  .nav {
-    min-height: 64px;
-  }
-  .nav nav {
-    display: none;
-  }
-  .intro,
-  .section-title,
-  .footer-top {
+  .intro {
     align-items: start;
-  }
-  .intro,
-  .footer-top {
     flex-direction: column;
     gap: 20px;
   }
@@ -799,19 +633,6 @@ dialog::backdrop {
   }
   .timeline {
     grid-template-columns: 110px 1fr;
-  }
-  .study-rail figure {
-    flex-basis: 49%;
-  }
-  .product-card {
-    gap: 16px;
-    padding: 26px;
-  }
-  .product-card > img {
-    width: 44px;
-  }
-  .footer-bottom div {
-    gap: 14px;
   }
 }
 @media (max-width: 500px) {
@@ -875,39 +696,6 @@ dialog::backdrop {
   .pin {
     padding-bottom: 10px;
   }
-  .product-card {
-    flex-wrap: wrap;
-    border-radius: 25px;
-  }
-  .product-card button {
-    margin-left: 0;
-  }
-  .studies {
-    padding: 68px 0 40px;
-  }
-  .study-rail figure {
-    flex-basis: 73%;
-  }
-  .section-title {
-    align-items: end;
-    gap: 8px;
-  }
-  .rail-actions {
-    gap: 4px;
-  }
-  .rail-actions button {
-    width: 32px;
-    height: 32px;
-    font-size: 17px;
-  }
-  .footer-bottom {
-    gap: 22px;
-    align-items: start;
-  }
-  .footer-bottom div {
-    flex-direction: column;
-    align-items: end;
-  }
   .hero h1 {
     letter-spacing: -0.06em;
   }
@@ -921,20 +709,6 @@ dialog::backdrop {
 
 .hero p {
   letter-spacing: -0.012em;
-}
-.nav > div {
-  position: fixed;
-  right: max(4.5vw, calc((100vw - 1200px) / 2));
-  top: 16px;
-  z-index: 9;
-}
-.nav {
-  padding-right: 180px;
-}
-.nav nav {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
 }
 .live-proof {
   display: grid;
@@ -956,8 +730,7 @@ dialog::backdrop {
   display: block;
   background: #f7f5f9;
 }
-.proof-sheet > div,
-.rail-browse {
+.proof-sheet > div {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -987,17 +760,7 @@ dialog::backdrop {
   font-size: 14px;
   font-weight: 600;
 }
-.rail-browse {
-  margin: 48px 0 18px;
-}
-.rail-browse h3 {
-  font: 660 25px var(--display);
-  letter-spacing: -0.035em;
-}
 @media (max-width: 760px) {
-  .nav {
-    padding-right: 0;
-  }
   .live-proof {
     grid-template-columns: 1fr;
     gap: 32px;
@@ -1005,14 +768,8 @@ dialog::backdrop {
   .proof-copy p {
     max-width: 40ch;
   }
-  .nav > div {
-    top: 10px;
-  }
   .proof-sheet {
     max-width: 460px;
-  }
-  .rail-browse {
-    margin-top: 30px;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
