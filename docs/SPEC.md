@@ -236,3 +236,105 @@ Out: audio files, music, hover sounds, sound settings beyond on and off, and new
 - Bind sounds through delegated listeners and `data-sfx` attributes on existing elements, not per-element handlers. Plugin sounds key off the plugin id from `apps/storefront/src/data/plugins.ts`. Paired open and close sounds follow the real state (`aria-expanded`, dialog `open`).
 - Store mute in `localStorage` under `lazyfx-sfx-muted`, and treat storage failures as "sound on".
 - Put the mute toggle in `StudioNavigation.astro` beside the existing pills, styled with the existing pill and round-button recipes, and visible in every header state.
+
+---
+
+# Feature: Production API v1 (`apps/api`)
+
+**Scope: hardened**, picked by the user on 2026-12-12. The user handed every open choice in this feature to the Lead ("I'll leave the decisions to you"), so Part A stands as approved on delegation. Each choice the Lead made is recorded in [DECISIONS](DECISIONS.md) as *Decided on delegation* and listed for the user to confirm.
+
+## Part A · Plain language
+
+### What changes
+
+LazyFX gets the real backend behind the storefront and the desktop Product Manager. A customer who signs in can buy a plugin, see the plugins they own, activate one on one computer, move it to a new computer within a set limit, keep working offline for up to 30 days, and download the installer through a short-lived link. Nothing here is deployed and no outside accounts are created; everything runs and is tested on a local stack.
+
+### Scope
+
+In scope:
+
+1. The `@lazyfx/api` service: versioned HTTP API under `/v1`, an OpenAPI 3.1 contract checked into the repo, and errors as RFC 9457 problem details.
+2. Sign-in check: the API accepts short-lived access tokens from the identity provider (Supabase Auth planned) and creates the customer's account record on first use. The API stores no passwords.
+3. Checkout and payment confirmation: the API starts a checkout for a signed-in customer and grants ownership only from a verified payment webhook. Refunds remove ownership and suspend the license.
+4. Licensing through self-hosted Keygen CE: one license per owned product, one active device, transfers through the API with a limit, signed offline files valid for 30 days, and our own audit log.
+5. Downloads: short-lived signed links to installers, only for products the customer owns.
+6. A local stack (Postgres, Keygen CE, S3-compatible storage) and an end-to-end script that runs the whole customer journey with fake data.
+
+Out of scope: wiring the storefront pages or `LazyFX-tools` to the API, creating provider, Supabase, Cloudflare or host accounts, deploying, transactional email, admin UI, taxes and pricing.
+
+### Delivery
+
+Four stacked pull requests, each small enough to review and each audited by a fresh-context Auditor before merge approval is requested:
+
+1. Foundation: service skeleton, configuration, errors, limits, logging, database and migrations, sign-in check, accounts, OpenAPI.
+2. Purchases: product catalog, checkout, payment webhooks, ownership, license provisioning, refunds.
+3. Devices: activation, transfer limit, offline files, audit log.
+4. Downloads and the end-to-end script.
+
+### Risks
+
+- Supabase Auth's OAuth 2.1 server, the planned path for desktop sign-in, is in public beta. Registering a loopback redirect (`http://127.0.0.1:<port>`) has not been tested. The API only checks tokens, so it does not depend on this, but `LazyFX-tools` does. Test it before the desktop work starts.
+- The candidate payment provider's webhook signature has no timestamp, so stale-message rejection is not possible; replay protection relies on unique event records. Recheck when the provider is final.
+- A license transfer leaves the old device's offline file valid until it expires. The transfer limit bounds this; see DECISIONS.
+- Nothing is deployed, so hosting, backups of the production Keygen keys and secret storage stay open and block the first paid release (project rule 11).
+
+### How done is judged
+
+Every Given/When/Then below passes in automated tests, with output pasted in the PR. Each PR meets the Agent-kit Definition of Done and gets a fresh-context Auditor pass at its exact head. Merging needs the user's specific approval.
+
+#### Acceptance criteria
+
+Foundation
+
+- **AC1** Given a request without a token or with an expired, wrongly signed, wrong-issuer or wrong-audience token, when it calls `GET /v1/me`, then the API returns 401 problem details and creates no account.
+- **AC2** Given a valid token for a new subject, when it calls `GET /v1/me` twice, then the API returns the same account both times and stores exactly one account row.
+- **AC3** Given a request body larger than the route's cap, when it arrives, then the API returns 413 without parsing it.
+- **AC4** Given any server error, when the API responds, then the body is problem details with no stack trace, SQL, or internal message.
+- **AC5** Given a browser origin not on the allowlist, when it sends a CORS preflight, then the API does not allow it.
+- **AC6** Given a caller over a route's rate limit, when it calls again, then the API returns 429 with `Retry-After`.
+- **AC7** Given the checked-in `openapi.json`, when the contract check runs, then it matches the routes the app serves.
+
+Purchases
+
+- **AC8** Given a signed-in customer and an active product, when they start a checkout, then the API records a checkout intent for their account and returns a checkout URL that carries only the intent ID.
+- **AC9** Given a webhook with a missing or wrong signature, or a body that fails the schema, when it arrives, then the API returns an error, changes nothing, and logs a security event.
+- **AC10** Given a valid paid-order webhook for a known intent, when it arrives, then the API records the order, creates one ownership row per product keyed by account ID, and creates one Keygen license, all once.
+- **AC11** Given the same paid-order webhook delivered again, or twice at the same time, when both are processed, then there is still one order, one ownership row and one license.
+- **AC12** Given a valid refund webhook for a provisioned order, when it arrives, then ownership is revoked, the license is suspended, and the event is audited.
+- **AC13** Given a paid-order webhook whose intent is unknown, when it arrives, then the API records it for review and grants nothing.
+
+Devices
+
+- **AC14** Given a customer who owns a product, when they list their products, then they see only their own active ownership rows.
+- **AC15** Given an owned product with no active device, when the customer activates with a fingerprint, then Keygen gets one machine bound to that license and the activation is audited.
+- **AC16** Given an owned product with an active device, when the customer activates a second fingerprint, then the API returns 409 and does not create a machine.
+- **AC17** Given a customer under the transfer limit, when they deactivate their device, then the machine is removed and the transfer is counted and audited; given they are at the limit, the API returns 429 with `Retry-After` and removes nothing.
+- **AC18** Given an active device, when the customer requests an offline file for it, then they get a signed machine file that includes the license, expires in 30 days, and is bound to that fingerprint.
+- **AC19** Given another customer's ownership ID, when any device or download route is called with it, then the API returns 404 and does nothing.
+- **AC20** Given a revoked ownership, when the customer activates, requests an offline file, or downloads, then the API refuses.
+
+Downloads
+
+- **AC21** Given an owned product with a published release for the requested platform, when the customer requests a download, then they get a signed URL that expires within 5 minutes, plus the file's SHA-256.
+- **AC22** Given the local stack is running, when the end-to-end script runs, then every step of the journey (sign in, checkout, webhook, list, activate, offline file, transfer, download, refund) prints PASS.
+
+### Standards applied
+
+- OWASP API Security Top 10:2023 (object-level and function-level authorization, rate limits, business-flow limits, safe configuration, inventory, third-party input). https://owasp.org/API-Security/editions/2023/en/0x11-t10/
+- OAuth 2.0 Security BCP (RFC 9700), JWT Best Current Practices (RFC 8725) for token checks; OAuth for Native Apps (RFC 8252) and PKCE (RFC 7636) for the desktop sign-in path. https://www.rfc-editor.org/rfc/rfc9700 · https://www.rfc-editor.org/rfc/rfc8725 · https://www.rfc-editor.org/rfc/rfc8252
+- HTTP Semantics (RFC 9110), Problem Details (RFC 9457), 429 Too Many Requests (RFC 6585). https://www.rfc-editor.org/rfc/rfc9457
+- OpenAPI 3.1 for the published contract. https://spec.openapis.org/oas/v3.1.0
+- OWASP Logging and Secrets Management cheat sheets. https://cheatsheetseries.owasp.org/
+- Provider webhook signing: HMAC-SHA256 over the raw body with a constant-time compare. https://docs.lemonsqueezy.com/help/webhooks/signing-requests
+
+## Part B · Technical notes
+
+- **Runtime and libraries.** Node 24 LTS, TypeScript strict, ESM. Hono with `@hono/node-server`; routes and schemas with `@hono/zod-openapi` (Zod), which also generates `openapi.json`. Postgres 17 through `pg` and Kysely, with Kysely's migrator (up and down). Token checks with `jose` against the issuer's JWKS (asymmetric algorithms only). Logs with `pino` and path redaction. Tests with Vitest; integration tests start Postgres with Testcontainers. S3 presigning with `@aws-sdk/s3-request-presigner`.
+- **Layout.** `apps/api` becomes the `@lazyfx/api` npm workspace: `src/app.ts` (app factory, no listen), `src/server.ts`, `src/config.ts` (Zod-validated env, fail fast), `src/db/` (schema types, migrations), `src/http/` (problem details, CORS, body limit, rate limit, request ID), `src/auth/`, `src/modules/<area>/`, `test/`. `spikes/` stays outside the workspace.
+- **Accounts.** `accounts(id uuid pk, issuer, subject, created_at, unique(issuer, subject))`. Upsert on first authenticated call. Email is not a key.
+- **Catalog.** `products(id, slug unique, name, status, keygen_policy_id, provider_variant_id unique)`; `releases(id, product_id, version, platform, object_key, sha256, published_at, unique(product_id, version, platform))`. Fake seed data only.
+- **Purchases.** `checkout_intents(id uuid, account_id, product_id, created_at, expires_at)`. `orders(id, provider, provider_order_id, intent_id, account_id, status, unique(provider, provider_order_id))`. `webhook_events(id, provider, event_key unique, received_at, outcome)` where `event_key` is provider + order ID + event name. `entitlements(id uuid, account_id, order_id, product_id, keygen_license_id, status, unique(order_id, product_id))`. The webhook inserts the event and order and the entitlement in one transaction; the Keygen license is created with the entitlement ID in its metadata, and a lookup by that metadata runs before any create, so a retry after a crash cannot make a second license. Provider adapters sit behind a `PaymentProvider` interface (verify, parse, checkout URL); the first adapter follows Lemon Squeezy's HMAC-SHA256 `X-Signature` scheme and is tested with locally signed fixtures only.
+- **Licensing.** Keygen client uses a product-scoped token from the environment; the admin credentials never reach the API. Production policies: `maxMachines: 1`, `requireFingerprintScope: true`, offline machine file TTL 30 days. Deactivation goes through the API only. `device_events(id, entitlement_id, account_id, kind, fingerprint_hash, created_at)` is the audit log; fingerprints are stored hashed. Transfer limit: 2 per rolling 30 days per entitlement, set by `TRANSFER_LIMIT_COUNT` and `TRANSFER_LIMIT_WINDOW_DAYS`.
+- **Limits.** Body cap 32 KB by default and 256 KB on webhook routes, enforced before parsing. Postgres-backed fixed-window rate limits keyed by account or IP and route class. CORS allowlist from `CORS_ORIGINS`. Every error is `application/problem+json`; unknown errors map to a generic 500.
+- **Security events.** Sign-in rejections, webhook rejections, provisioning, refunds, activations, transfers and downloads are logged with IDs only, never tokens, fingerprints, emails or payloads.
+- **Local stack.** `apps/api/docker-compose.yml` with Postgres, Keygen CE (image pinned by digest), Redis for Keygen, and MinIO, all bound to `127.0.0.1`. `.env.example` with placeholders; a generator writes a local untracked `.env` with random values.

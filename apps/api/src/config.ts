@@ -1,0 +1,102 @@
+import { z } from "zod";
+
+const LOG_LEVELS = ["fatal", "error", "warn", "info", "debug", "trace", "silent"] as const;
+
+const positiveInt = (fallback: number) => z.coerce.number().int().positive().default(fallback);
+
+const originList = z
+  .string()
+  .transform((value) =>
+    value
+      .split(",")
+      .map((origin) => origin.trim())
+      .filter((origin) => origin.length > 0),
+  )
+  .pipe(
+    z.array(
+      z
+        .string()
+        .refine((origin) => {
+          try {
+            const url = new URL(origin);
+            return (url.protocol === "https:" || url.protocol === "http:") && url.origin === origin;
+          } catch {
+            return false;
+          }
+        }, "must be a list of origins such as https://example.com"),
+    ),
+  );
+
+const envSchema = z.object({
+  NODE_ENV: z.enum(["development", "test", "production"]).default("production"),
+  HOST: z.string().min(1).default("127.0.0.1"),
+  PORT: z.coerce.number().int().min(1).max(65535).default(8787),
+  DATABASE_URL: z
+    .string()
+    .min(1)
+    .refine((value) => /^postgres(ql)?:\/\//.test(value), "must be a postgres:// connection URL"),
+  DATABASE_POOL_MAX: positiveInt(10),
+  AUTH_ISSUER: z.string().min(1),
+  AUTH_AUDIENCE: z.string().min(1),
+  AUTH_JWKS_URL: z.url({ protocol: /^https?$/ }),
+  CORS_ORIGINS: originList.default([]),
+  LOG_LEVEL: z.enum(LOG_LEVELS).default("info"),
+  BODY_LIMIT_BYTES: positiveInt(32 * 1024),
+  RATE_LIMIT_WINDOW_SECONDS: positiveInt(60),
+  RATE_LIMIT_PUBLIC_MAX: positiveInt(120),
+  RATE_LIMIT_ACCOUNT_MAX: positiveInt(60),
+  RATE_LIMIT_SIGNIN_IP_MAX: positiveInt(120),
+}).superRefine((env, ctx) => {
+  // Outside development and test, token issuer and key URLs must be HTTPS. NODE_ENV defaults to production.
+  if (env.NODE_ENV === "development" || env.NODE_ENV === "test") return;
+  for (const name of ["AUTH_ISSUER", "AUTH_JWKS_URL"] as const) {
+    if (!env[name].startsWith("https://")) {
+      ctx.addIssue({ code: "custom", path: [name], message: "must be an https:// URL unless NODE_ENV is development or test" });
+    }
+  }
+});
+
+export type Config = z.infer<typeof envSchema>;
+
+export class ConfigError extends Error {
+  override readonly name = "ConfigError";
+  constructor(readonly problems: readonly string[]) {
+    super(`Invalid configuration: ${problems.join("; ")}`);
+  }
+}
+
+/**
+ * Validates environment variables. Error text names the variables and the rule they broke,
+ * never their values, so it is safe to print at startup.
+ */
+export function loadConfig(env: Record<string, string | undefined>): Config {
+  const result = envSchema.safeParse(env);
+  if (result.success) {
+    return result.data;
+  }
+  const problems = result.error.issues.map((issue) => {
+    const name = String(issue.path[0] ?? "environment");
+    const missing = env[name] === undefined || env[name] === "";
+    return missing ? `${name} is required` : `${name} is invalid${describe(issue)}`;
+  });
+  throw new ConfigError([...new Set(problems)]);
+}
+
+function describe(issue: z.core.$ZodIssue): string {
+  // Only messages we wrote ourselves are safe to repeat; library messages may quote input.
+  if (issue.code === "custom" && issue.message.startsWith("must be")) {
+    return ` (${issue.message})`;
+  }
+  return "";
+}
+
+/** Narrow loader for scripts that only need the database (migrations). */
+export function loadDatabaseUrl(env: Record<string, string | undefined>): string {
+  const result = envSchema.shape.DATABASE_URL.safeParse(env.DATABASE_URL);
+  if (!result.success) {
+    throw new ConfigError([
+      env.DATABASE_URL ? "DATABASE_URL is invalid (must be a postgres:// connection URL)" : "DATABASE_URL is required",
+    ]);
+  }
+  return result.data;
+}

@@ -125,3 +125,17 @@ The Lead audited the Keygen CE spike at `63b6d80` at the user's request. Finding
 - **Machine-bound validation (M3):** Production policies set `requireFingerprintScope: true`.
 - **Service credentials (M4):** The API uses a scoped, rotated Keygen product or environment token from the host's secret store. The Keygen admin password stays out of the running API.
 - **Hardening (L1–L3):** Cap request bodies, validate webhook payloads with a schema, return errors that reveal nothing internal, pin container images by digest, keep setup output out of logs, and recheck replay protection against the chosen payment provider's signature scheme.
+
+## 2026-12-12 · Production API v1 choices
+
+**Kind**: Decided on delegation
+
+The user picked hardened scope for the production API and handed the open choices to the Lead. The Lead picked these; each is reversible and listed for the user to confirm. See [the spec](SPEC.md#feature-production-api-v1-appsapi).
+
+- **Stack:** Node 24 LTS, TypeScript, Hono with `@hono/zod-openapi`, Postgres 17 with Kysely and its migrator, `jose`, `pino`, Vitest with Testcontainers. Change in `apps/api/package.json`.
+- **Identity:** The API is a resource server only. It checks asymmetric JWTs from one configured issuer (Supabase Auth planned) and keys accounts by issuer and subject. Desktop sign-in is planned through Supabase Auth's OAuth 2.1 server (public beta) with PKCE and a loopback redirect; loopback support must be tested before `LazyFX-tools` work starts. Change via `AUTH_ISSUER`, `AUTH_AUDIENCE`, `AUTH_JWKS_URL`.
+- **Payment provider:** The first adapter follows Lemon Squeezy's webhook scheme (merchant of record), behind a `PaymentProvider` interface. No provider account is created. Ownership binds to an account through a server-created checkout intent, never through client-supplied account IDs.
+- **Transfer limit (audit H2):** 2 device transfers per rolling 30 days per owned product, with the offline file TTL kept at 30 days. At most three machines can hold a valid offline file at once in the worst case. Change via `TRANSFER_LIMIT_COUNT` and `TRANSFER_LIMIT_WINDOW_DAYS`.
+- **Downloads:** S3-compatible presigned GET URLs valid for 5 minutes (Cloudflare R2 planned, MinIO locally), returned with the file's SHA-256.
+- **Delivery:** Four stacked PRs (foundation, purchases, devices, downloads), each audited at its head before merge approval is requested.
+- **Hosting:** Not chosen. The API ships as a container image so it can run on the same small host as Keygen CE. Picking a host needs the user's approval.
