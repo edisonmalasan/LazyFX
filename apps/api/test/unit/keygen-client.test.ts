@@ -30,23 +30,43 @@ function stubFetch(responses: (Response | Error)[]) {
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/vnd.api+json" } });
 
+const license = (id: string, entitlementId: string, policyId = "pol-1") => ({
+  id,
+  type: "licenses",
+  attributes: { metadata: { entitlementId }, suspended: false },
+  relationships: { policy: { data: { type: "policies", id: policyId } } },
+});
+const ENT = { entitlementId: "ent-1", policyId: "pol-1" };
+
 const client = (f: typeof fetch) =>
   new KeygenClient({ baseUrl: "https://keygen.test.invalid/", accountId: "fake-account", productToken: TOKEN, timeoutMs: 50, fetch: f });
 
 describe("Keygen client", () => {
   it("finds a license by entitlement metadata", async () => {
-    const stub = stubFetch([json(200, { data: [{ id: "lic-1", type: "licenses" }] })]);
-    expect(await client(stub.fetch).findLicenseByEntitlement("ent-1")).toBe("lic-1");
+    const stub = stubFetch([json(200, { data: [license("lic-1", "ent-1")] })]);
+    expect(await client(stub.fetch).findLicenseByEntitlement(ENT)).toBe("lic-1");
     const call = stub.calls[0];
     expect(call?.method).toBe("GET");
-    expect(call?.url).toBe("https://keygen.test.invalid/v1/accounts/fake-account/licenses?metadata%5BentitlementId%5D=ent-1&limit=2");
+    expect(call?.url).toBe("https://keygen.test.invalid/v1/accounts/fake-account/licenses?metadata%5BentitlementId%5D=ent-1&limit=10");
     expect(call?.headers.Authorization).toBe(`Bearer ${TOKEN}`);
     expect(call?.headers.Accept).toBe("application/vnd.api+json");
   });
 
   it("returns null when no license has that entitlement", async () => {
     const stub = stubFetch([json(200, { data: [] })]);
-    expect(await client(stub.fetch).findLicenseByEntitlement("ent-1")).toBeNull();
+    expect(await client(stub.fetch).findLicenseByEntitlement(ENT)).toBeNull();
+  });
+
+  it("does not adopt a returned license whose metadata names another entitlement (filter ignored by the server)", async () => {
+    const stub = stubFetch([json(200, { data: [license("lic-other", "ent-other"), license("lic-1", "ent-1")] })]);
+    expect(await client(stub.fetch).findLicenseByEntitlement(ENT)).toBe("lic-1");
+    const none = stubFetch([json(200, { data: [license("lic-other", "ent-other")] })]);
+    expect(await client(none.fetch).findLicenseByEntitlement(ENT)).toBeNull();
+  });
+
+  it("does not adopt a license for this entitlement under another policy, or one without metadata", async () => {
+    const stub = stubFetch([json(200, { data: [license("lic-1", "ent-1", "pol-2"), { id: "lic-2", type: "licenses" }] })]);
+    expect(await client(stub.fetch).findLicenseByEntitlement(ENT)).toBeNull();
   });
 
   it("creates a license under the product's policy with the entitlement ID as metadata", async () => {
@@ -90,8 +110,8 @@ describe("Keygen client", () => {
     timeout.name = "TimeoutError";
     const stub = stubFetch([timeout, new Error(`connect ECONNREFUSED with ${TOKEN}`)]);
     const c = client(stub.fetch);
-    await expect(c.findLicenseByEntitlement("e")).rejects.toThrow("keygen find_license failed: timeout");
-    const err: unknown = await c.findLicenseByEntitlement("e").catch((e: unknown) => e);
+    await expect(c.findLicenseByEntitlement(ENT)).rejects.toThrow("keygen find_license failed: timeout");
+    const err: unknown = await c.findLicenseByEntitlement(ENT).catch((e: unknown) => e);
     expect(err).toBeInstanceOf(KeygenError);
     expect((err as KeygenError).message).toBe("keygen find_license failed: network");
     expect((err as KeygenError).message).not.toContain(TOKEN);
@@ -104,7 +124,7 @@ describe("Keygen client", () => {
           reject(init.signal?.reason as Error);
         });
       })) as typeof fetch;
-    await expect(client(slow).findLicenseByEntitlement("e")).rejects.toThrow("timeout");
+    await expect(client(slow).findLicenseByEntitlement(ENT)).rejects.toThrow("timeout");
   });
 
   it("rejects an unexpected response shape", async () => {

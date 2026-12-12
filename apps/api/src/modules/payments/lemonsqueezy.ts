@@ -25,7 +25,9 @@ const orderEventSchema = z.object({
   }),
 });
 
-const envelopeSchema = z.object({ meta: z.object({ event_name: z.string().min(1).max(64) }) });
+const envelopeSchema = z.object({
+  meta: z.object({ event_name: z.string().min(1).max(64), test_mode: z.boolean().optional() }),
+});
 
 export interface LemonSqueezyOptions {
   webhookSecret: string;
@@ -71,8 +73,9 @@ export class LemonSqueezyProvider implements PaymentProvider {
       return { ok: false };
     }
     const eventName = envelope.data.meta.event_name;
+    const testMode = envelope.data.meta.test_mode === true;
     if (eventName !== "order_created" && eventName !== "order_refunded") {
-      return { ok: true, event: { kind: "ignored", eventName } };
+      return { ok: true, event: { kind: "ignored", eventName, testMode } };
     }
     const parsed = orderEventSchema.safeParse(json);
     if (!parsed.success) {
@@ -82,7 +85,7 @@ export class LemonSqueezyProvider implements PaymentProvider {
     if (meta.event_name === "order_refunded") {
       return {
         ok: true,
-        event: { kind: "order_refunded", eventName, providerOrderId: data.id, status: data.attributes.status },
+        event: { kind: "order_refunded", eventName, testMode, providerOrderId: data.id, status: data.attributes.status },
       };
     }
     const variantId = data.attributes.first_order_item?.variant_id;
@@ -94,6 +97,7 @@ export class LemonSqueezyProvider implements PaymentProvider {
       event: {
         kind: "order_created",
         eventName,
+        testMode,
         providerOrderId: data.id,
         status: data.attributes.status,
         variantId,

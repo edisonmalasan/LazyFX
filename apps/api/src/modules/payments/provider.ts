@@ -1,22 +1,27 @@
 /** The parts of a provider event the API acts on. Everything else in the payload is ignored. */
+/** Fields every event carries. */
+interface EventBase {
+  eventName: string;
+  /** True when the provider marks the event as a test-mode (sandbox) event. */
+  testMode: boolean;
+}
+
 export type PaymentEvent =
-  | {
+  | (EventBase & {
       kind: "order_created";
-      eventName: string;
       providerOrderId: string;
       /** Provider order status, e.g. "paid". Only "paid" grants ownership. */
       status: string;
       variantId: string;
       /** The checkout intent ID passed through as custom data, if any. Not trusted until looked up. */
       intentId: string | undefined;
-    }
-  | {
+    })
+  | (EventBase & {
       kind: "order_refunded";
-      eventName: string;
       providerOrderId: string;
       status: string;
-    }
-  | { kind: "ignored"; eventName: string };
+    })
+  | (EventBase & { kind: "ignored" });
 
 export type ParseResult = { ok: true; event: PaymentEvent } | { ok: false };
 

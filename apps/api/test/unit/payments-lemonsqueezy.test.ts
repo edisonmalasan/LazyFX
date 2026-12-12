@@ -48,6 +48,7 @@ describe("Lemon Squeezy event parsing", () => {
       event: {
         kind: "order_created",
         eventName: "order_created",
+        testMode: true,
         providerOrderId: "1001",
         status: "paid",
         variantId: "900001",
@@ -60,13 +61,19 @@ describe("Lemon Squeezy event parsing", () => {
     const refund = JSON.stringify(fakeOrderEvent({ eventName: "order_refunded", orderId: "1001", status: "refunded" }));
     expect(provider.parseEvent(bytes(refund))).toEqual({
       ok: true,
-      event: { kind: "order_refunded", eventName: "order_refunded", providerOrderId: "1001", status: "refunded" },
+      event: { kind: "order_refunded", eventName: "order_refunded", testMode: true, providerOrderId: "1001", status: "refunded" },
     });
+  });
+
+  it("reads test_mode, defaulting to false", () => {
+    const live = JSON.stringify(fakeOrderEvent({ orderId: 1, testMode: false }));
+    const parsed = provider.parseEvent(bytes(live));
+    expect(parsed.ok && parsed.event.testMode).toBe(false);
   });
 
   it("acknowledges other events as ignored", () => {
     const other = JSON.stringify({ meta: { event_name: "subscription_created" }, data: {} });
-    expect(provider.parseEvent(bytes(other))).toEqual({ ok: true, event: { kind: "ignored", eventName: "subscription_created" } });
+    expect(provider.parseEvent(bytes(other))).toEqual({ ok: true, event: { kind: "ignored", eventName: "subscription_created", testMode: false } });
   });
 
   it.each([

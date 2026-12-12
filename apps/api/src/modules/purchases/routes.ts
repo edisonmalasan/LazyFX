@@ -98,7 +98,7 @@ export function registerPurchaseRoutes(app: OpenAPIHono<AppEnv>, r: PurchaseRout
       "`X-Signature` (hex HMAC-SHA256 of the raw body) is checked before the body is parsed. " +
       "Handled: `order_created` with status `paid` (grants ownership and provisions a license) and " +
       "`order_refunded` (revokes ownership and suspends the license). Redelivered events are acknowledged " +
-      "without repeating their effects. Other events are acknowledged and ignored.",
+      "without repeating their effects. Other events, unpaid orders and, in production, test-mode events are acknowledged and ignored.",
     middleware: [r.webhookLimit] as const,
     parameters: [
       {
@@ -132,6 +132,11 @@ export function registerPurchaseRoutes(app: OpenAPIHono<AppEnv>, r: PurchaseRout
     if (!parsed.ok) {
       log.warn({ event: "webhook.rejected", provider: provider.name, reason: "invalid_payload" }, "webhook rejected");
       throw new ApiError(422, { detail: "The event payload is not valid." });
+    }
+    if (parsed.event.testMode && deps.config.NODE_ENV === "production") {
+      // Sandbox purchases never grant or revoke anything in production. Acknowledge so the provider stops retrying.
+      log.warn({ event: "webhook.test_mode_ignored", provider: provider.name, eventName: parsed.event.eventName }, "test-mode event ignored");
+      return c.json({ received: true as const }, 200);
     }
     try {
       await applyPaymentEvent({ db: deps.db, licenses, log, provider: provider.name }, parsed.event);

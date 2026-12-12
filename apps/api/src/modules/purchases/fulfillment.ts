@@ -59,6 +59,12 @@ async function handleOrderCreated(deps: FulfillmentDeps, event: CreatedEvent): P
   const { db, provider, log } = deps;
   const key = eventKey(provider, event.providerOrderId, event.eventName);
 
+  if (event.status !== "paid") {
+    // Not recorded: the event key must stay free for the same order's later `paid` delivery.
+    log.info({ event: "webhook.ignored", provider, eventName: event.eventName, reason: "not_paid" }, "unpaid order ignored");
+    return { duplicate: false, outcome: "ignored" };
+  }
+
   const recorded = await db.transaction().execute(async (trx) => {
     const inserted = await trx
       .insertInto("webhook_events")
@@ -72,17 +78,15 @@ async function handleOrderCreated(deps: FulfillmentDeps, event: CreatedEvent): P
     const setOutcome = (outcome: WebhookOutcome) =>
       trx.updateTable("webhook_events").set({ outcome }).where("id", "=", inserted.id).execute();
 
-    if (event.status !== "paid") {
-      await setOutcome("ignored");
-      return { duplicate: false as const, outcome: "ignored" as const, orderId: undefined };
-    }
-
+    // Row locks on the intent and then the account serialize grants that could collide
+    // (two orders for one intent, or two intents for one account and product).
     const intent =
       event.intentId !== undefined && UUID.test(event.intentId)
         ? await trx
             .selectFrom("checkout_intents")
             .select(["id", "account_id", "product_id"])
             .where("id", "=", event.intentId)
+            .forUpdate()
             .executeTakeFirst()
         : undefined;
     const product = await trx
@@ -90,9 +94,30 @@ async function handleOrderCreated(deps: FulfillmentDeps, event: CreatedEvent): P
       .select(["id"])
       .where("provider_variant_id", "=", event.variantId)
       .executeTakeFirst();
+    if (intent) {
+      await trx.selectFrom("accounts").select("id").where("id", "=", intent.account_id).forUpdate().executeTakeFirst();
+    }
 
     // An expired intent still grants: the customer has already paid. Only unknown or mismatched ones are held.
-    const reviewReason = !intent ? "unknown_intent" : !product ? "unknown_product" : product.id !== intent.product_id ? "product_mismatch" : undefined;
+    let reviewReason: string | undefined = !intent
+      ? "unknown_intent"
+      : !product
+        ? "unknown_product"
+        : product.id !== intent.product_id
+          ? "product_mismatch"
+          : undefined;
+    if (reviewReason === undefined && intent && product) {
+      const intentUsed = await trx.selectFrom("orders").select("id").where("intent_id", "=", intent.id).executeTakeFirst();
+      // Owned means granted and not revoked; a re-purchase after a refund is allowed.
+      const owned = await trx
+        .selectFrom("entitlements")
+        .select("id")
+        .where("account_id", "=", intent.account_id)
+        .where("product_id", "=", product.id)
+        .where("status", "in", ["pending_license", "active"])
+        .executeTakeFirst();
+      reviewReason = intentUsed ? "intent_already_used" : owned ? "already_owned" : undefined;
+    }
 
     if (reviewReason !== undefined || !intent || !product) {
       const order = await trx
@@ -283,7 +308,7 @@ async function provisionEntitlement(deps: FulfillmentDeps, entitlementId: string
         .where("id", "=", ent.product_id)
         .executeTakeFirstOrThrow();
 
-      const existing = await licenses.findLicenseByEntitlement(ent.id);
+      const existing = await licenses.findLicenseByEntitlement({ entitlementId: ent.id, policyId: product.keygen_policy_id });
       const licenseId = existing ?? (await licenses.createLicense({ policyId: product.keygen_policy_id, entitlementId: ent.id }));
       await trx
         .updateTable("entitlements")
@@ -325,13 +350,21 @@ async function suspendEntitlement(deps: FulfillmentDeps, entitlementId: string):
     await db.transaction().execute(async (trx) => {
       const ent = await trx
         .selectFrom("entitlements")
-        .select(["id", "status", "keygen_license_id", "license_suspended_at", "account_id", "order_id"])
+        .select(["id", "status", "keygen_license_id", "license_suspended_at", "account_id", "order_id", "product_id"])
         .where("id", "=", entitlementId)
         .forUpdate()
         .executeTakeFirst();
       if (ent?.status !== "revoked" || ent.license_suspended_at !== null) return;
       // A crash between license creation and our update can leave a license we never recorded.
-      const licenseId = ent.keygen_license_id ?? (await licenses.findLicenseByEntitlement(ent.id));
+      let licenseId = ent.keygen_license_id;
+      if (licenseId === null) {
+        const product = await trx
+          .selectFrom("products")
+          .select("keygen_policy_id")
+          .where("id", "=", ent.product_id)
+          .executeTakeFirstOrThrow();
+        licenseId = await licenses.findLicenseByEntitlement({ entitlementId: ent.id, policyId: product.keygen_policy_id });
+      }
       if (licenseId) {
         await licenses.suspendLicense(licenseId);
       }

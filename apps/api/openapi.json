@@ -387,7 +387,7 @@
           "Purchases"
         ],
         "summary": "Payment provider webhook",
-        "description": "Called by the payment provider, not by clients. The raw body is capped at 256 KB and its `X-Signature` (hex HMAC-SHA256 of the raw body) is checked before the body is parsed. Handled: `order_created` with status `paid` (grants ownership and provisions a license) and `order_refunded` (revokes ownership and suspends the license). Redelivered events are acknowledged without repeating their effects. Other events are acknowledged and ignored.",
+        "description": "Called by the payment provider, not by clients. The raw body is capped at 256 KB and its `X-Signature` (hex HMAC-SHA256 of the raw body) is checked before the body is parsed. Handled: `order_created` with status `paid` (grants ownership and provisions a license) and `order_refunded` (revokes ownership and suspends the license). Redelivered events are acknowledged without repeating their effects. Other events, unpaid orders and, in production, test-mode events are acknowledged and ignored.",
         "parameters": [
           {
             "name": "X-Signature",

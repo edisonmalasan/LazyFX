@@ -2,7 +2,7 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { seedProducts } from "../../src/db/seed.js";
 import { buildTestApp, testConfig, TEST_WEBHOOK_SECRET } from "../helpers/app.js";
 import { FakeKeygen } from "../helpers/fake-keygen.js";
-import { fakeOrderEvent, signBody, signedWebhook } from "../helpers/payments.js";
+import { fakeOrderEvent, payloadValues, signBody, signedWebhook } from "../helpers/payments.js";
 import { integrationDb, resetTables } from "./db.js";
 
 const { db, url } = integrationDb();
@@ -20,7 +20,7 @@ beforeEach(async () => {
   await resetTables(db);
   await seedProducts(db);
   keygen = new FakeKeygen();
-  built = buildTestApp({ db, config: testConfig({}, url), licenses: keygen });
+  built = buildTestApp({ db, config: testConfig({}, url), licenses: keygen.client });
   accountId = (await db.insertInto("accounts").values({ issuer: "https://auth.test.invalid", subject: "subject-webhooks" }).returning("id").executeTakeFirstOrThrow()).id;
   productId = (await db.selectFrom("products").select("id").where("slug", "=", "sample-plugin-alpha").executeTakeFirstOrThrow()).id;
 });
@@ -44,6 +44,17 @@ async function counts() {
   return result;
 }
 
+/** Log text without random IDs and timings, so short payload values cannot match them by chance. */
+function loggedContent(): string {
+  return built.logs.lines
+    .map((line) => {
+      const entry = JSON.parse(line) as Record<string, unknown>;
+      for (const key of ["requestId", "time", "pid", "hostname", "durationMs"]) Reflect.deleteProperty(entry, key);
+      return JSON.stringify(entry);
+    })
+    .join("\n");
+}
+
 const empty = { webhook_events: 0, orders: 0, entitlements: 0, audit_events: 0 };
 
 describe("AC9 rejects unverified or malformed webhooks", () => {
@@ -63,11 +74,14 @@ describe("AC9 rejects unverified or malformed webhooks", () => {
     expect(res.headers.get("Content-Type")).toBe("application/problem+json");
     expect(await counts()).toEqual(empty);
     expect(keygen.calls).toEqual({ find: 0, create: 0, suspend: 0 });
-    const log = built.logs.text();
+    const log = loggedContent();
     expect(log).toContain('"event":"webhook.rejected"');
     expect(log).toContain('"reason":"bad_signature"');
-    expect(log).not.toContain("5001");
+    const values = payloadValues(event());
+    expect(values).toEqual(expect.arrayContaining(["5001", "6f1c2b9e-1111-4222-8333-944455556666", "fake.buyer@example.invalid", "Fake Buyer Person"]));
+    for (const value of values) expect(log).not.toContain(value);
     expect(log).not.toContain(TEST_WEBHOOK_SECRET);
+    if (sig) expect(log).not.toContain(sig);
   });
 
   it("AC9: a signature over a re-serialized body → 401", async () => {
@@ -86,9 +100,16 @@ describe("AC9 rejects unverified or malformed webhooks", () => {
     const res = await send(undefined, { rawBody: raw });
     expect(res.status).toBe(422);
     expect(await counts()).toEqual(empty);
-    const log = built.logs.text();
+    const log = loggedContent();
     expect(log).toContain('"reason":"invalid_payload"');
     expect(log).not.toContain("5001");
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      parsed = undefined;
+    }
+    for (const value of payloadValues(parsed)) expect(log).not.toContain(value);
   });
 
   it("AC9: a body over 256 KB → 413 before the signature is checked", async () => {
@@ -135,11 +156,41 @@ describe("AC10 provisions a paid order once", () => {
     expect(await db.selectFrom("entitlements").select("status").executeTakeFirstOrThrow()).toEqual({ status: "active" });
   });
 
-  it("AC10: an unpaid order event is acknowledged and grants nothing", async () => {
+  it("AC10: an unpaid order event is acknowledged, grants nothing and records nothing", async () => {
     const intentId = await newIntent();
     expect((await send(fakeOrderEvent({ orderId: 6003, intentId, status: "pending" }))).status).toBe(200);
-    expect(await counts()).toEqual({ ...empty, webhook_events: 1 });
+    expect(await counts()).toEqual(empty);
     expect(keygen.calls.create).toBe(0);
+  });
+
+  it("AC10: a pending then a paid order_created for the same order grants once", async () => {
+    const intentId = await newIntent();
+    expect((await send(fakeOrderEvent({ orderId: 6006, intentId, status: "pending" }))).status).toBe(200);
+    expect((await send(fakeOrderEvent({ orderId: 6006, intentId, status: "paid" }))).status).toBe(200);
+    expect((await send(fakeOrderEvent({ orderId: 6006, intentId, status: "paid" }))).status).toBe(200);
+    expect(await counts()).toMatchObject({ webhook_events: 1, orders: 1, entitlements: 1 });
+    expect(await db.selectFrom("entitlements").select("status").executeTakeFirstOrThrow()).toEqual({ status: "active" });
+    expect(keygen.licenses.size).toBe(1);
+  });
+
+  it("AC10: a paid order with total 0 (full discount) grants ownership", async () => {
+    const intentId = await newIntent();
+    expect((await send(fakeOrderEvent({ orderId: 6007, intentId, total: 0 }))).status).toBe(200);
+    expect(await db.selectFrom("entitlements").select("status").executeTakeFirstOrThrow()).toEqual({ status: "active" });
+    expect(keygen.licenses.size).toBe(1);
+  });
+
+  it("AC10: a lookup that returns another entitlement's license does not adopt it; a new license is created", async () => {
+    const foreign = keygen.addForeignLicense("00000000-0000-4000-8000-00000000a001");
+    keygen.ignoreFilter = true;
+    const intentId = await newIntent();
+    expect((await send(fakeOrderEvent({ orderId: 6008, intentId }))).status).toBe(200);
+    const ent = await db.selectFrom("entitlements").select(["id", "keygen_license_id", "status"]).executeTakeFirstOrThrow();
+    expect(ent.status).toBe("active");
+    expect(ent.keygen_license_id).not.toBe(foreign);
+    expect(keygen.licenses.size).toBe(2);
+    expect(keygen.licenses.get(ent.keygen_license_id ?? "")?.entitlementId).toBe(ent.id);
+    expect(keygen.calls).toMatchObject({ find: 1, create: 1 });
   });
 
   it("AC10: when Keygen fails the webhook answers 503 and the provider's retry finishes provisioning without duplicates", async () => {
@@ -290,6 +341,73 @@ describe("AC13 unknown intents", () => {
     expect(await db.selectFrom("orders").select(["status", "account_id"]).executeTakeFirstOrThrow()).toEqual({ status: "needs_review", account_id: accountId });
     expect((await counts()).entitlements).toBe(0);
     expect(keygen.calls.create).toBe(0);
+  });
+});
+
+describe("second purchases", () => {
+  it("AC13: a second paid order for an intent that already has an order is held for review; no second license", async () => {
+    const intentId = await newIntent();
+    expect((await send(fakeOrderEvent({ orderId: 9101, intentId }))).status).toBe(200);
+    expect((await send(fakeOrderEvent({ orderId: 9102, intentId }))).status).toBe(200);
+    const orders = await db.selectFrom("orders").select(["provider_order_id", "status"]).orderBy("provider_order_id").execute();
+    expect(orders).toEqual([
+      { provider_order_id: "9101", status: "paid" },
+      { provider_order_id: "9102", status: "needs_review" },
+    ]);
+    expect((await counts()).entitlements).toBe(1);
+    expect(keygen.licenses.size).toBe(1);
+  });
+
+  it("AC13: a paid order from an account that already owns the product (new intent) is held for review", async () => {
+    expect((await send(fakeOrderEvent({ orderId: 9103, intentId: await newIntent() }))).status).toBe(200);
+    expect((await send(fakeOrderEvent({ orderId: 9104, intentId: await newIntent() }))).status).toBe(200);
+    expect(await db.selectFrom("orders").select("status").where("provider_order_id", "=", "9104").executeTakeFirstOrThrow()).toEqual({
+      status: "needs_review",
+    });
+    expect((await counts()).entitlements).toBe(1);
+    expect(keygen.licenses.size).toBe(1);
+  });
+
+  it("AC13: two orders for one intent delivered concurrently grant once", async () => {
+    const intentId = await newIntent();
+    keygen.createDelayMs = 30;
+    const responses = await Promise.all([9105, 9106, 9107].map((orderId) => send(fakeOrderEvent({ orderId, intentId }))));
+    expect(responses.map((r) => r.status)).toEqual([200, 200, 200]);
+    expect((await counts()).entitlements).toBe(1);
+    expect(keygen.licenses.size).toBe(1);
+    const statuses = (await db.selectFrom("orders").select("status").execute()).map((o) => o.status).sort();
+    expect(statuses).toEqual(["needs_review", "needs_review", "paid"]);
+  });
+
+  it("AC12: a re-purchase after a refund is allowed and gets a new license", async () => {
+    expect((await send(fakeOrderEvent({ orderId: 9108, intentId: await newIntent() }))).status).toBe(200);
+    expect((await send(fakeOrderEvent({ eventName: "order_refunded", orderId: 9108, status: "refunded" }))).status).toBe(200);
+    expect((await send(fakeOrderEvent({ orderId: 9109, intentId: await newIntent() }))).status).toBe(200);
+    const statuses = (await db.selectFrom("entitlements").select("status").execute()).map((e) => e.status).sort();
+    expect(statuses).toEqual(["active", "revoked"]);
+    expect(keygen.licenses.size).toBe(2);
+  });
+});
+
+describe("test-mode events", () => {
+  it("test-mode events are ignored in production: 200, nothing recorded, nothing granted", async () => {
+    const prod = buildTestApp({ db, config: testConfig({ NODE_ENV: "production" }, url), licenses: keygen.client });
+    const intentId = await newIntent();
+    const res = await prod.app.request(WEBHOOK, signedWebhook(fakeOrderEvent({ orderId: 9201, intentId, testMode: true })));
+    expect(res.status).toBe(200);
+    expect(await counts()).toEqual(empty);
+    expect(keygen.calls).toEqual({ find: 0, create: 0, suspend: 0 });
+    expect(prod.logs.text()).toContain('"event":"webhook.test_mode_ignored"');
+
+    const live = await prod.app.request(WEBHOOK, signedWebhook(fakeOrderEvent({ orderId: 9202, intentId, testMode: false })));
+    expect(live.status).toBe(200);
+    expect(await db.selectFrom("entitlements").select("status").executeTakeFirstOrThrow()).toEqual({ status: "active" });
+  });
+
+  it("test-mode events are processed outside production", async () => {
+    const intentId = await newIntent();
+    expect((await send(fakeOrderEvent({ orderId: 9203, intentId, testMode: true }))).status).toBe(200);
+    expect(await db.selectFrom("entitlements").select("status").executeTakeFirstOrThrow()).toEqual({ status: "active" });
   });
 });
 

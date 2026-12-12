@@ -3,8 +3,11 @@
  * Task 3 adds machines.
  */
 export interface LicenseService {
-  /** Finds the license created for an entitlement (by its metadata), or null. */
-  findLicenseByEntitlement(entitlementId: string): Promise<string | null>;
+  /**
+   * Finds the license created for an entitlement, or null. A license counts only if its metadata
+   * names this entitlement and it belongs to the expected policy.
+   */
+  findLicenseByEntitlement(input: { entitlementId: string; policyId: string }): Promise<string | null>;
   createLicense(input: { policyId: string; entitlementId: string }): Promise<string>;
   /** Suspends a license. Succeeds if it is already suspended. */
   suspendLicense(licenseId: string): Promise<void>;
@@ -53,12 +56,13 @@ export class KeygenClient implements LicenseService {
     this.#fetch = options.fetch ?? fetch;
   }
 
-  async findLicenseByEntitlement(entitlementId: string): Promise<string | null> {
-    const query = new URLSearchParams({ "metadata[entitlementId]": entitlementId, limit: "2" });
+  async findLicenseByEntitlement(input: { entitlementId: string; policyId: string }): Promise<string | null> {
+    const query = new URLSearchParams({ "metadata[entitlementId]": input.entitlementId, limit: "10" });
     const body = await this.#request("find_license", "GET", `/licenses?${query.toString()}`);
     const data = Array.isArray(body.data) ? (body.data as unknown[]) : [];
-    const first = data[0];
-    return first ? licenseId(first, "find_license") : null;
+    // Never trust the server-side filter alone: adopt only a license that is provably ours.
+    const match = data.find((item) => matchesEntitlement(item, input.entitlementId, input.policyId));
+    return match ? licenseId(match, "find_license") : null;
   }
 
   async createLicense(input: { policyId: string; entitlementId: string }): Promise<string> {
@@ -122,6 +126,17 @@ function licenseId(data: unknown, operation: string): string {
     throw new KeygenError(operation, 502, ["UNEXPECTED_RESPONSE"]);
   }
   return id;
+}
+
+function matchesEntitlement(item: unknown, entitlementId: string, policyId: string): boolean {
+  const license = item as {
+    attributes?: { metadata?: { entitlementId?: unknown } };
+    relationships?: { policy?: { data?: { id?: unknown } } };
+  } | null;
+  return (
+    license?.attributes?.metadata?.entitlementId === entitlementId &&
+    license.relationships?.policy?.data?.id === policyId
+  );
 }
 
 function isSuspended(data: unknown): boolean {
