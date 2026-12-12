@@ -71,6 +71,13 @@ describe("Lemon Squeezy event parsing", () => {
     expect(parsed.ok && parsed.event.testMode).toBe(false);
   });
 
+  it("treats data.attributes.test_mode as test mode too", () => {
+    const event = fakeOrderEvent({ orderId: 1, testMode: false });
+    (event.data as { attributes: Record<string, unknown> }).attributes.test_mode = true;
+    const parsed = provider.parseEvent(bytes(JSON.stringify(event)));
+    expect(parsed.ok && parsed.event.testMode).toBe(true);
+  });
+
   it("acknowledges other events as ignored", () => {
     const other = JSON.stringify({ meta: { event_name: "subscription_created" }, data: {} });
     expect(provider.parseEvent(bytes(other))).toEqual({ ok: true, event: { kind: "ignored", eventName: "subscription_created", testMode: false } });

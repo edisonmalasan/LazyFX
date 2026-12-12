@@ -27,6 +27,8 @@ const orderEventSchema = z.object({
 
 const envelopeSchema = z.object({
   meta: z.object({ event_name: z.string().min(1).max(64), test_mode: z.boolean().optional() }),
+  // Where the provider puts test_mode is unverified, so both locations count.
+  data: z.object({ attributes: z.object({ test_mode: z.boolean().optional() }).nullish() }).nullish(),
 });
 
 export interface LemonSqueezyOptions {
@@ -73,7 +75,7 @@ export class LemonSqueezyProvider implements PaymentProvider {
       return { ok: false };
     }
     const eventName = envelope.data.meta.event_name;
-    const testMode = envelope.data.meta.test_mode === true;
+    const testMode = envelope.data.meta.test_mode === true || envelope.data.data?.attributes?.test_mode === true;
     if (eventName !== "order_created" && eventName !== "order_refunded") {
       return { ok: true, event: { kind: "ignored", eventName, testMode } };
     }

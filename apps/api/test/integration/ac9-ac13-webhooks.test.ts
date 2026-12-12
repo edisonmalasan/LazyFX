@@ -404,6 +404,16 @@ describe("test-mode events", () => {
     expect(await db.selectFrom("entitlements").select("status").executeTakeFirstOrThrow()).toEqual({ status: "active" });
   });
 
+  it("test-mode in data.attributes is also ignored in production", async () => {
+    const prod = buildTestApp({ db, config: testConfig({ NODE_ENV: "production" }, url), licenses: keygen.client });
+    const event = fakeOrderEvent({ orderId: 9204, intentId: await newIntent(), testMode: false });
+    (event.data as { attributes: Record<string, unknown> }).attributes.test_mode = true;
+    const res = await prod.app.request(WEBHOOK, signedWebhook(event));
+    expect(res.status).toBe(200);
+    expect(await counts()).toEqual(empty);
+    expect(prod.logs.text()).toContain("\"event\":\"webhook.test_mode_ignored\"");
+  });
+
   it("test-mode events are processed outside production", async () => {
     const intentId = await newIntent();
     expect((await send(fakeOrderEvent({ orderId: 9203, intentId, testMode: true }))).status).toBe(200);
