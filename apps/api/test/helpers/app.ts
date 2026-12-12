@@ -4,11 +4,14 @@ import { createApp } from "../../src/app.js";
 import { loadConfig, type Config } from "../../src/config.js";
 import { createDb, type Db } from "../../src/db/client.js";
 import type { RateLimitStore } from "../../src/http/rate-limit.js";
+import type { LicenseService } from "../../src/modules/licensing/keygen.js";
 import { createLogger } from "../../src/logger.js";
 import type { AppDeps } from "../../src/types.js";
 import { TEST_AUDIENCE, TEST_ISSUER } from "./tokens.js";
 
 export const ALLOWED_ORIGIN = "https://store.test.invalid";
+/** Fake HMAC key for locally signed webhook fixtures. Not a real secret. */
+export const TEST_WEBHOOK_SECRET = "fake-webhook-secret-for-tests-only-0000";
 
 export function testConfig(overrides: Record<string, string> = {}, databaseUrl = "postgres://unused:unused@127.0.0.1:1/unused"): Config {
   return loadConfig({
@@ -19,6 +22,11 @@ export function testConfig(overrides: Record<string, string> = {}, databaseUrl =
     AUTH_JWKS_URL: "https://auth.test.invalid/jwks",
     CORS_ORIGINS: ALLOWED_ORIGIN,
     LOG_LEVEL: "debug",
+    PAYMENT_WEBHOOK_SECRET: TEST_WEBHOOK_SECRET,
+    PAYMENT_CHECKOUT_BASE_URL: "https://checkout.test.invalid/buy",
+    KEYGEN_URL: "https://keygen.test.invalid",
+    KEYGEN_ACCOUNT_ID: "fake-keygen-account",
+    KEYGEN_PRODUCT_TOKEN: "fake-product-token-not-real-000000",
     ...overrides,
   });
 }
@@ -53,6 +61,7 @@ export interface TestAppOptions {
   clock?: () => Date;
   rateLimitStore?: RateLimitStore;
   bodyLimitOverrides?: Record<string, number>;
+  licenses?: LicenseService;
 }
 
 export function buildTestApp(options: TestAppOptions = {}) {
@@ -67,6 +76,15 @@ export function buildTestApp(options: TestAppOptions = {}) {
     clientIp: () => "192.0.2.10",
     ...(options.rateLimitStore ? { rateLimitStore: options.rateLimitStore } : {}),
     ...(options.bodyLimitOverrides ? { bodyLimitOverrides: options.bodyLimitOverrides } : {}),
+    // Tests never reach a real Keygen: default to a service that refuses every call.
+    licenses: options.licenses ?? unreachableLicenses,
   };
   return { app: createApp(deps), logs, deps };
 }
+
+const refuse = () => Promise.reject(new Error("no license service in this test"));
+const unreachableLicenses: LicenseService = {
+  findLicenseByEntitlement: refuse,
+  createLicense: refuse,
+  suspendLicense: refuse,
+};

@@ -1,5 +1,5 @@
 import { createApp, type App } from "./app.js";
-import { loadConfig } from "./config.js";
+import { INERT_SERVICE_ENV, loadConfig } from "./config.js";
 import { createDb } from "./db/client.js";
 import { createLogger } from "./logger.js";
 
@@ -13,6 +13,7 @@ export function createContractApp(): App {
     AUTH_ISSUER: "https://issuer.invalid",
     AUTH_AUDIENCE: "contract",
     AUTH_JWKS_URL: "https://issuer.invalid/jwks",
+    ...INERT_SERVICE_ENV,
   });
   return createApp({
     config,

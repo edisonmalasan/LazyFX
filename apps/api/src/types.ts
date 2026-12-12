@@ -3,6 +3,8 @@ import type { Config } from "./config.js";
 import type { Db } from "./db/client.js";
 import type { Logger } from "./logger.js";
 import type { RateLimitStore } from "./http/rate-limit.js";
+import type { LicenseService } from "./modules/licensing/keygen.js";
+import type { PaymentProvider } from "./modules/payments/provider.js";
 
 export interface Account {
   id: string;
@@ -22,6 +24,10 @@ export interface AppDeps {
   clientIp?: (c: import("hono").Context) => string;
   /** Exact-path body caps that differ from BODY_LIMIT_BYTES. */
   bodyLimitOverrides?: Readonly<Record<string, number>>;
+  /** Defaults to the Lemon Squeezy adapter built from config. */
+  paymentProvider?: PaymentProvider;
+  /** Defaults to the Keygen CE client built from config. */
+  licenses?: LicenseService;
 }
 
 export interface AppEnv {

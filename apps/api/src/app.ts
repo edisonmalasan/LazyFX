@@ -12,6 +12,9 @@ import { requestId } from "./http/request-id.js";
 import { securityHeaders } from "./http/security-headers.js";
 import { registerAccountRoutes } from "./modules/accounts/routes.js";
 import { registerHealthRoutes } from "./modules/health/routes.js";
+import { KeygenClient } from "./modules/licensing/keygen.js";
+import { LemonSqueezyProvider } from "./modules/payments/lemonsqueezy.js";
+import { registerPurchaseRoutes, WEBHOOK_PATH } from "./modules/purchases/routes.js";
 import type { Logger } from "./logger.js";
 import type { AppDeps, AppEnv } from "./types.js";
 
@@ -47,7 +50,10 @@ export function createApp(deps: AppDeps): App {
   app.use("*", securityHeaders());
   app.use("*", accessLog());
   app.use("*", corsAllowlist(config.CORS_ORIGINS));
-  app.use("*", bodyLimits(config.BODY_LIMIT_BYTES, deps.bodyLimitOverrides));
+  app.use(
+    "*",
+    bodyLimits(config.BODY_LIMIT_BYTES, { [WEBHOOK_PATH]: config.WEBHOOK_BODY_LIMIT_BYTES, ...deps.bodyLimitOverrides }),
+  );
 
   const store = deps.rateLimitStore ?? new PostgresRateLimitStore(deps.db);
   const clientIp = deps.clientIp ?? socketIp;
@@ -57,6 +63,20 @@ export function createApp(deps: AppDeps): App {
   const publicLimit = limit("public", config.RATE_LIMIT_PUBLIC_MAX, (c) => `ip:${clientIp(c)}`);
   const signinIpLimit = limit("signin-ip", config.RATE_LIMIT_SIGNIN_IP_MAX, (c) => `ip:${clientIp(c)}`);
   const accountLimit = limit("account", config.RATE_LIMIT_ACCOUNT_MAX, (c) => `account:${c.var.account.id}`);
+  const checkoutLimit = limit("checkout", config.RATE_LIMIT_CHECKOUT_MAX, (c) => `account:${c.var.account.id}`);
+  const webhookLimit = limit("webhook", config.RATE_LIMIT_WEBHOOK_MAX, (c) => `ip:${clientIp(c)}`);
+
+  const paymentProvider =
+    deps.paymentProvider ??
+    new LemonSqueezyProvider({ webhookSecret: config.PAYMENT_WEBHOOK_SECRET, checkoutBaseUrl: config.PAYMENT_CHECKOUT_BASE_URL });
+  const licenses =
+    deps.licenses ??
+    new KeygenClient({
+      baseUrl: config.KEYGEN_URL,
+      accountId: config.KEYGEN_ACCOUNT_ID,
+      productToken: config.KEYGEN_PRODUCT_TOKEN,
+      timeoutMs: config.KEYGEN_TIMEOUT_MS,
+    });
 
   app.openAPIRegistry.registerComponent("securitySchemes", "bearerAuth", {
     type: "http",
@@ -66,7 +86,9 @@ export function createApp(deps: AppDeps): App {
   });
 
   registerHealthRoutes(app, deps, publicLimit);
-  registerAccountRoutes(app, { ipLimit: signinIpLimit, auth: requireAccount(deps), accountLimit });
+  const auth = requireAccount(deps);
+  registerAccountRoutes(app, { ipLimit: signinIpLimit, auth, accountLimit });
+  registerPurchaseRoutes(app, { deps, provider: paymentProvider, licenses, ipLimit: signinIpLimit, auth, checkoutLimit, webhookLimit });
 
   app.notFound((c) => {
     const allowed = allowedMethods(app, c.req.path);
