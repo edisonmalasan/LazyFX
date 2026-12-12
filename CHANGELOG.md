@@ -6,6 +6,10 @@ All notable changes to this repository are recorded here. The format follows [Ke
 
 ### Added
 
+- Production API v1, task 3 (devices): `GET /v1/entitlements` lists the caller's owned products with their active device. `POST /v1/entitlements/{id}/activation` binds one device per owned product through a Keygen machine (idempotent for the same fingerprint, 409 for a second device). `DELETE /v1/entitlements/{id}/activation` transfers within a limit of 2 per rolling 30 days (429 with `Retry-After` at the limit). `POST /v1/entitlements/{id}/machine-file` returns a signed 30-day offline file for the active device. Another account's ID gets 404 and revoked ownership is refused.
+- Keygen client methods for machines (list by license, create, delete, machine-file check-out) and migration `0004_devices` (`device_activations` with keyed fingerprint hashes and one active device per ownership).
+- Environment variables `FINGERPRINT_PEPPER` (required), `RATE_LIMIT_DEVICE_MAX`, `TRANSFER_LIMIT_COUNT`, `TRANSFER_LIMIT_WINDOW_DAYS` and `OFFLINE_FILE_TTL_DAYS`. `env:generate` now writes a random local pepper.
+- Tests for acceptance criteria AC14 to AC20.
 - Production API v1, task 2 (purchases): `POST /v1/checkouts` records a checkout intent and returns a provider checkout URL carrying only the intent ID. `POST /v1/webhooks/payments` verifies the Lemon Squeezy `X-Signature` HMAC over the raw body, grants ownership for paid orders, revokes it on refunds and holds unknown intents for review. Redelivered and concurrent events take effect once.
 - Keygen CE client (product-scoped token, timeouts, lookup by entitlement metadata before create, suspend) behind a `LicenseService` interface.
 - Migration `0003_purchases`: `products`, `releases`, `checkout_intents`, `orders`, `webhook_events`, `entitlements` and `audit_events`, and a `db:seed` script with fake products.
