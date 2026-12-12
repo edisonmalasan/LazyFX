@@ -11,6 +11,7 @@ const valid = {
   KEYGEN_URL: "https://keygen.test.invalid",
   KEYGEN_ACCOUNT_ID: "fake-account",
   KEYGEN_PRODUCT_TOKEN: "fake-product-token-0000",
+  FINGERPRINT_PEPPER: "fake-fingerprint-pepper-0000000000000",
 };
 
 describe("config", () => {
@@ -19,6 +20,17 @@ describe("config", () => {
     expect(config.PORT).toBe(8787);
     expect(config.BODY_LIMIT_BYTES).toBe(32 * 1024);
     expect(config.CORS_ORIGINS).toEqual(["https://a.test.invalid", "https://b.test.invalid"]);
+  });
+
+  it("applies device defaults and bounds", () => {
+    const config = loadConfig(valid);
+    expect(config.TRANSFER_LIMIT_COUNT).toBe(2);
+    expect(config.TRANSFER_LIMIT_WINDOW_DAYS).toBe(30);
+    expect(config.OFFLINE_FILE_TTL_DAYS).toBe(30);
+    expect(config.RATE_LIMIT_DEVICE_MAX).toBe(10);
+    expect(() => loadConfig({ ...valid, FINGERPRINT_PEPPER: "too-short" })).toThrow("FINGERPRINT_PEPPER is invalid");
+    expect(() => loadConfig({ ...valid, OFFLINE_FILE_TTL_DAYS: "366" })).toThrow("OFFLINE_FILE_TTL_DAYS is invalid");
+    expect(() => loadConfig({ ...valid, TRANSFER_LIMIT_COUNT: "0" })).toThrow("TRANSFER_LIMIT_COUNT is invalid");
   });
 
   it("names every missing variable", () => {
@@ -37,6 +49,7 @@ describe("config", () => {
         "KEYGEN_URL",
         "KEYGEN_ACCOUNT_ID",
         "KEYGEN_PRODUCT_TOKEN",
+        "FINGERPRINT_PEPPER",
       ]) {
         expect(message).toContain(`${name} is required`);
       }

@@ -2,7 +2,7 @@
 
 Isolated backend service for LazyFX: customer accounts, purchase and ownership records, licensing, device activation, and download authorization. The Astro storefront (`LazyFX`) and the desktop Product Manager (`LazyFX-tools`) call this service over HTTPS.
 
-Status: tasks 1 and 2 of the [Production API v1 plan](../../docs/SPEC.md#feature-production-api-v1-appsapi) (foundation, purchases). It serves `GET /v1/health`, `GET /v1/me`, `POST /v1/checkouts` and `POST /v1/webhooks/payments`. Devices and downloads come in later tasks. Nothing is deployed.
+Status: tasks 1 to 3 of the [Production API v1 plan](../../docs/SPEC.md#feature-production-api-v1-appsapi) (foundation, purchases, devices). It serves `GET /v1/health`, `GET /v1/me`, `POST /v1/checkouts`, `POST /v1/webhooks/payments`, `GET /v1/entitlements`, `POST` and `DELETE /v1/entitlements/{id}/activation` and `POST /v1/entitlements/{id}/machine-file`. Downloads come in task 4. Nothing is deployed.
 
 ## Boundary and layout
 
@@ -22,7 +22,7 @@ src/
   auth/             Bearer JWT check (jose), account find-or-create
   db/               Kysely client, schema types, migrations, migrator
   http/             problem details, CORS, body cap, rate limit, request ID, security headers, access log
-  modules/<area>/   routes and logic per area (health, accounts, purchases, payments, licensing, audit)
+  modules/<area>/   routes and logic per area (health, accounts, purchases, payments, licensing, devices, audit)
   scripts/          migrate, db:seed and openapi:generate
 test/
   unit/             no database
@@ -87,6 +87,11 @@ Replacing `.env` with `--force` writes a new `POSTGRES_PASSWORD`, but an existin
 | `KEYGEN_ACCOUNT_ID` | yes | | Keygen account ID |
 | `KEYGEN_PRODUCT_TOKEN` | yes | | Product-scoped Keygen token (16+ characters). Never the admin password. Secret store only |
 | `KEYGEN_TIMEOUT_MS` | no | `10000` | Timeout per Keygen request |
+| `FINGERPRINT_PEPPER` | yes | | Key (32+ characters) for the HMAC-SHA256 that stores device fingerprints. Secret store only. Changing it makes stored hashes stop matching, so every device must activate again |
+| `RATE_LIMIT_DEVICE_MAX` | no | `10` | Activations, deactivations and offline files per window per account |
+| `TRANSFER_LIMIT_COUNT` | no | `2` | Device deactivations (transfers) allowed per owned product in the rolling window |
+| `TRANSFER_LIMIT_WINDOW_DAYS` | no | `30` | Length of the rolling transfer window in days |
+| `OFFLINE_FILE_TTL_DAYS` | no | `30` | Lifetime of an offline machine file (1 to 365 days) |
 
 Startup fails with a message naming each missing or invalid variable; values are never printed. `POSTGRES_PASSWORD` and `POSTGRES_PORT` are read only by `docker-compose.yml`.
 
@@ -120,6 +125,23 @@ Startup fails with a message naming each missing or invalid variable; values are
 - Provisioning and suspension hold an entitlement row lock and one pool connection across the Keygen call, bounded by `KEYGEN_TIMEOUT_MS` (10 s by default). That is fine at launch volume; revisit (for example, a job queue) if webhook volume grows.
 - `audit_events` holds IDs only (account, order, entitlement, Keygen license, provider order ID). Rejected webhooks are logged, not stored, so unauthenticated requests cannot write to the database.
 - Keygen is reached with a product-scoped token. Keygen errors carry the operation, status and Keygen error codes only; the token and response bodies never reach logs or clients.
+
+## Devices
+
+All device routes are signed in, with the `signin-ip` limit before the token check. The list uses the `account` rate class; activation, deactivation and offline files share the `device` class (`RATE_LIMIT_DEVICE_MAX` per account). `{id}` is the ownership (entitlement) ID from the list.
+
+- `GET /v1/entitlements`: the caller's own ownership rows that are not revoked (`active` or `pending_license`), with product slug and name and the active device (`activatedAt`, `platform`, `name`) or `null`. Fingerprints and their hashes are never returned.
+- `POST /v1/entitlements/{id}/activation` with `{ fingerprint, platform, name }` (strict body; fingerprint 16 to 128 of `A-Z a-z 0-9 . _ : -`, platform lowercase up to 32, name up to 64 letters, digits, space and `. _ ' ( ) -`). Creates one Keygen machine bound to the license and records it: 201. The same fingerprint again returns the active device (200) without calling Keygen. A different fingerprint while a device is active returns 409 and creates nothing. Revoked ownership returns 403; ownership whose license is not provisioned yet returns 409.
+- `DELETE /v1/entitlements/{id}/activation` (a transfer): deletes the Keygen machine and marks the device deactivated: 204. At most `TRANSFER_LIMIT_COUNT` per rolling `TRANSFER_LIMIT_WINDOW_DAYS` days per owned product (2 per 30 days by default), counted from deactivated rows. At the limit it returns 429 with `Retry-After` set to the seconds until enough counted transfers leave the window, and removes nothing. No active device returns 409; revoked ownership returns 403 and removes nothing. The deactivation time is never recorded earlier than the activation time, so clock differences between instances cannot fail the request.
+- `POST /v1/entitlements/{id}/machine-file` with `{ fingerprint }`: for the active device only (another fingerprint returns 403, no device 409, revoked 403), checks out a Keygen machine file with `ttl` = `OFFLINE_FILE_TTL_DAYS` and `include=license` and returns `{ certificate, expiresAt }`.
+- Another account's ID or an unknown ID returns the same 404 on every device route, before any Keygen call or database change. A malformed ID returns 422 from validation, so it never reaches SQL.
+- `device_activations` holds one row per activation: entitlement, account, Keygen machine ID, `fingerprint_hash` (HMAC-SHA256 with `FINGERPRINT_PEPPER`; the raw fingerprint is sent only to Keygen), platform, name, `activated_at` and `deactivated_at`. A partial unique index allows one active row per entitlement. Deactivated rows are the transfer history.
+- Every activation, deactivation and offline file takes a row lock on the entitlement, so concurrent activations with different fingerprints produce one machine and one 409. The Keygen call runs inside that transaction: if it fails the API returns 503 and records nothing, and the client can retry. Keygen machines on the license that the database does not know about (left when Keygen created one but the response was lost) are adopted if the fingerprint matches, otherwise deleted. A machine already gone from Keygen counts as deleted.
+- Audit events `device.activated`, `device.transferred` and `device.offline_file_issued` carry IDs only (license, machine, expiry), never fingerprints or their hashes.
+- Deactivation goes through the API only. `LazyFX-tools` never receives a Keygen license or user token in this design: it calls these routes with its LazyFX access token, and only the API holds the product-scoped Keygen token. Transfers therefore cannot skip the limit.
+- A transfer leaves the old device's offline file valid until it expires, so in the worst case `TRANSFER_LIMIT_COUNT + 1` machines hold a valid file at once (three with the defaults).
+- **Plugin verifier (audit H1, plugins repository responsibility):** one Keygen account key signs every product's machine files. The plugin's offline verifier must check the Ed25519 signature, that the included license belongs to that plugin's product or policy, that the file has an expiry that has not passed, and that its fingerprint matches the machine. It must reject files without an expiry or fingerprint.
+- Production Keygen policies must set `maxMachines: 1` and `requireFingerprintScope: true` (audit M3).
 
 ## Spikes
 

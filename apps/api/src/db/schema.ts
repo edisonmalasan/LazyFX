@@ -96,6 +96,19 @@ export interface AuditEventsTable {
   created_at: CreatedAt;
 }
 
+export interface DeviceActivationsTable {
+  id: Generated<string>;
+  entitlement_id: string;
+  account_id: string;
+  keygen_machine_id: string;
+  /** HMAC-SHA256 (hex) of the fingerprint with FINGERPRINT_PEPPER. Never the raw fingerprint. */
+  fingerprint_hash: string;
+  platform: string;
+  name: string;
+  activated_at: Date;
+  deactivated_at: Date | null;
+}
+
 export interface Database {
   accounts: AccountsTable;
   rate_limits: RateLimitsTable;
@@ -106,6 +119,7 @@ export interface Database {
   webhook_events: WebhookEventsTable;
   entitlements: EntitlementsTable;
   audit_events: AuditEventsTable;
+  device_activations: DeviceActivationsTable;
 }
 
 export type AccountRow = Selectable<AccountsTable>;

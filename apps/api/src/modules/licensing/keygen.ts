@@ -1,6 +1,19 @@
+/** A Keygen machine on a license. The raw fingerprint stays inside the API process and Keygen. */
+export interface KeygenMachine {
+  id: string;
+  fingerprint: string;
+}
+
+/** A signed machine file (Ed25519, `base64+ed25519`) and its expiry. */
+export interface MachineFile {
+  certificate: string;
+  expiresAt: Date;
+}
+
 /**
  * Licensing service. The API talks to Keygen CE through this interface so tests can inject a fake.
- * Task 3 adds machines.
+ * Only the API holds the product token; clients never get a Keygen token, so machines are created
+ * and deleted only through the API.
  */
 export interface LicenseService {
   /**
@@ -11,6 +24,14 @@ export interface LicenseService {
   createLicense(input: { policyId: string; entitlementId: string }): Promise<string>;
   /** Suspends a license. Succeeds if it is already suspended. */
   suspendLicense(licenseId: string): Promise<void>;
+  /** Machines bound to a license. Machines Keygen returns for another license are dropped. */
+  findMachines(licenseId: string): Promise<KeygenMachine[]>;
+  /** Creates a machine bound to the license and returns its ID. */
+  createMachine(input: { licenseId: string; fingerprint: string; platform: string; name: string }): Promise<string>;
+  /** Deletes a machine. Succeeds if it is already gone. */
+  deleteMachine(machineId: string): Promise<void>;
+  /** Checks out a signed machine file that includes the license, valid for `ttlSeconds`. */
+  checkoutMachineFile(input: { machineId: string; ttlSeconds: number }): Promise<MachineFile>;
 }
 
 /** Error that is safe to log: status and Keygen error codes only, never tokens, URLs with secrets or bodies. */
@@ -39,6 +60,7 @@ const ID = /^[A-Za-z0-9-]{1,64}$/;
 
 interface JsonApiResponse {
   data?: unknown;
+  links?: { next?: unknown };
   errors?: { code?: unknown }[];
 }
 
@@ -87,6 +109,71 @@ export class KeygenClient implements LicenseService {
     await this.#request("suspend_license", "POST", `/licenses/${licenseId}/actions/suspend`);
   }
 
+  async findMachines(licenseId: string): Promise<KeygenMachine[]> {
+    assertId(licenseId, "find_machines");
+    const query = new URLSearchParams({ license: licenseId, limit: "100" });
+    const body = await this.#request("find_machines", "GET", `/machines?${query.toString()}`);
+    // Production policies allow one machine per license, so one page of 100 is always enough.
+    // If Keygen reports another page, fail closed instead of acting on a partial list.
+    if (hasNextPage(body)) {
+      throw new KeygenError("find_machines", 502, ["TOO_MANY_MACHINES"]);
+    }
+    const data = Array.isArray(body.data) ? (body.data as unknown[]) : [];
+    // Never trust the server-side filter alone: keep only machines provably on this license.
+    return data.flatMap((item) => {
+      const machine = parseMachine(item);
+      return machine && machine.licenseId === licenseId ? [{ id: machine.id, fingerprint: machine.fingerprint }] : [];
+    });
+  }
+
+  async createMachine(input: { licenseId: string; fingerprint: string; platform: string; name: string }): Promise<string> {
+    assertId(input.licenseId, "create_machine");
+    const body = await this.#request("create_machine", "POST", "/machines", {
+      data: {
+        type: "machines",
+        attributes: { fingerprint: input.fingerprint, platform: input.platform, name: input.name },
+        relationships: { license: { data: { type: "licenses", id: input.licenseId } } },
+      },
+    });
+    const machine = parseMachine(body.data);
+    if (machine?.licenseId !== input.licenseId || machine.fingerprint !== input.fingerprint) {
+      throw new KeygenError("create_machine", 502, ["UNEXPECTED_RESPONSE"]);
+    }
+    return machine.id;
+  }
+
+  async deleteMachine(machineId: string): Promise<void> {
+    assertId(machineId, "delete_machine");
+    try {
+      await this.#request("delete_machine", "DELETE", `/machines/${machineId}`);
+    } catch (error) {
+      if (error instanceof KeygenError && error.status === 404) return;
+      throw error;
+    }
+  }
+
+  async checkoutMachineFile(input: { machineId: string; ttlSeconds: number }): Promise<MachineFile> {
+    assertId(input.machineId, "checkout_machine_file");
+    if (!Number.isInteger(input.ttlSeconds) || input.ttlSeconds < 3600 || input.ttlSeconds > 31_556_952) {
+      throw new KeygenError("checkout_machine_file", 400, ["INVALID_TTL"]);
+    }
+    const query = new URLSearchParams({ ttl: String(input.ttlSeconds), include: "license" });
+    const body = await this.#request("checkout_machine_file", "POST", `/machines/${input.machineId}/actions/check-out?${query.toString()}`);
+    const attributes = (body.data as { attributes?: { certificate?: unknown; expiry?: unknown } } | null)?.attributes;
+    const certificate = attributes?.certificate;
+    const expiry = typeof attributes?.expiry === "string" ? new Date(attributes.expiry) : undefined;
+    if (
+      typeof certificate !== "string" ||
+      certificate.length > 256 * 1024 ||
+      !certificate.startsWith("-----BEGIN MACHINE FILE-----") ||
+      !expiry ||
+      Number.isNaN(expiry.getTime())
+    ) {
+      throw new KeygenError("checkout_machine_file", 502, ["UNEXPECTED_RESPONSE"]);
+    }
+    return { certificate, expiresAt: expiry };
+  }
+
   async #request(operation: string, method: string, path: string, payload?: unknown): Promise<JsonApiResponse> {
     const headers: Record<string, string> = { Accept: JSON_API, Authorization: `Bearer ${this.#token}` };
     if (payload !== undefined) headers["Content-Type"] = JSON_API;
@@ -118,6 +205,32 @@ export class KeygenClient implements LicenseService {
     }
     return body;
   }
+}
+
+function hasNextPage(body: JsonApiResponse): boolean {
+  const next = body.links?.next;
+  return typeof next === "string" && next.length > 0;
+}
+
+function assertId(id: string, operation: string): void {
+  if (!ID.test(id)) {
+    throw new KeygenError(operation, 400, ["INVALID_ID"]);
+  }
+}
+
+function parseMachine(item: unknown): { id: string; fingerprint: string; licenseId: unknown } | undefined {
+  const machine = item as {
+    id?: unknown;
+    type?: unknown;
+    attributes?: { fingerprint?: unknown };
+    relationships?: { license?: { data?: { id?: unknown } } };
+  } | null;
+  const id = machine?.id;
+  const fingerprint = machine?.attributes?.fingerprint;
+  if (machine?.type !== "machines" || typeof id !== "string" || !ID.test(id) || typeof fingerprint !== "string") {
+    return undefined;
+  }
+  return { id, fingerprint, licenseId: machine.relationships?.license?.data?.id };
 }
 
 function licenseId(data: unknown, operation: string): string {

@@ -13,6 +13,9 @@ export const ALLOWED_ORIGIN = "https://store.test.invalid";
 /** Fake HMAC key for locally signed webhook fixtures. Not a real secret. */
 export const TEST_WEBHOOK_SECRET = "fake-webhook-secret-for-tests-only-0000";
 
+/** Fake pepper for fingerprint hashes in tests. Not a real secret. */
+export const TEST_FINGERPRINT_PEPPER = "fake-fingerprint-pepper-for-tests-only-0000";
+
 export function testConfig(overrides: Record<string, string> = {}, databaseUrl = "postgres://unused:unused@127.0.0.1:1/unused"): Config {
   return loadConfig({
     NODE_ENV: "test",
@@ -27,6 +30,7 @@ export function testConfig(overrides: Record<string, string> = {}, databaseUrl =
     KEYGEN_URL: "https://keygen.test.invalid",
     KEYGEN_ACCOUNT_ID: "fake-keygen-account",
     KEYGEN_PRODUCT_TOKEN: "fake-product-token-not-real-000000",
+    FINGERPRINT_PEPPER: TEST_FINGERPRINT_PEPPER,
     ...overrides,
   });
 }
@@ -87,4 +91,8 @@ const unreachableLicenses: LicenseService = {
   findLicenseByEntitlement: refuse,
   createLicense: refuse,
   suspendLicense: refuse,
+  findMachines: refuse,
+  createMachine: refuse,
+  deleteMachine: refuse,
+  checkoutMachineFile: refuse,
 };

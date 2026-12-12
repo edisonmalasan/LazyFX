@@ -7,14 +7,17 @@ export type AuditKind =
   | "order.refunded"
   | "entitlement.license_provisioned"
   | "entitlement.revoked"
-  | "entitlement.license_suspended";
+  | "entitlement.license_suspended"
+  | "device.activated"
+  | "device.transferred"
+  | "device.offline_file_issued";
 
 export interface AuditEvent {
   kind: AuditKind;
   accountId?: string | null;
   orderId?: string | null;
   entitlementId?: string | null;
-  /** Non-personal IDs only (e.g. Keygen license ID, provider order ID). */
+  /** Non-personal IDs only (e.g. Keygen license or machine ID, provider order ID). Never fingerprints or their hashes. */
   details?: Record<string, string>;
 }
 

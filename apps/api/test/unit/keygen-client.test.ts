@@ -131,4 +131,78 @@ describe("Keygen client", () => {
     const stub = stubFetch([json(201, { data: { id: "../../admin" } })]);
     await expect(client(stub.fetch).createLicense({ policyId: "p", entitlementId: "e" })).rejects.toThrow(KeygenError);
   });
+  describe("machines", () => {
+    const machine = (id: string, fingerprint: string, licenseId = "lic-1") => ({
+      id,
+      type: "machines",
+      attributes: { fingerprint, platform: "windows-x64", name: "PC" },
+      relationships: { license: { data: { type: "licenses", id: licenseId } } },
+    });
+
+    it("lists machines by license and drops machines of other licenses (filter ignored by the server)", async () => {
+      const stub = stubFetch([json(200, { data: [machine("m-1", "fp-1"), machine("m-2", "fp-2", "lic-other"), { id: "m-3" }] })]);
+      expect(await client(stub.fetch).findMachines("lic-1")).toEqual([{ id: "m-1", fingerprint: "fp-1" }]);
+      expect(stub.calls[0]?.url).toBe("https://keygen.test.invalid/v1/accounts/fake-account/machines?license=lic-1&limit=100");
+    });
+
+    it("fails closed when Keygen reports more than one page of machines (bound: 100, policies allow 1)", async () => {
+      const stub = stubFetch([json(200, { data: [machine("m-1", "fp-1")], links: { next: "/v1/accounts/fake-account/machines?page[number]=2" } })]);
+      await expect(client(stub.fetch).findMachines("lic-1")).rejects.toThrow("keygen find_machines failed: 502 TOO_MANY_MACHINES");
+      const last = stubFetch([json(200, { data: [machine("m-1", "fp-1")], links: { next: null } })]);
+      expect(await client(last.fetch).findMachines("lic-1")).toHaveLength(1);
+    });
+
+    it("creates a machine bound to the license and checks the response", async () => {
+      const stub = stubFetch([json(201, { data: machine("m-1", "fp-1") }), json(201, { data: machine("m-2", "fp-x") })]);
+      const c = client(stub.fetch);
+      expect(await c.createMachine({ licenseId: "lic-1", fingerprint: "fp-1", platform: "windows-x64", name: "PC" })).toBe("m-1");
+      expect(stub.calls[0]?.body).toEqual({
+        data: {
+          type: "machines",
+          attributes: { fingerprint: "fp-1", platform: "windows-x64", name: "PC" },
+          relationships: { license: { data: { type: "licenses", id: "lic-1" } } },
+        },
+      });
+      await expect(c.createMachine({ licenseId: "lic-1", fingerprint: "fp-1", platform: "windows-x64", name: "PC" })).rejects.toThrow(
+        "UNEXPECTED_RESPONSE",
+      );
+    });
+
+    it("deletes a machine and treats an already-deleted one as success", async () => {
+      const stub = stubFetch([new Response(null, { status: 204 }), json(404, { errors: [{ code: "NOT_FOUND" }] }), json(500, {})]);
+      const c = client(stub.fetch);
+      await c.deleteMachine("m-1");
+      await c.deleteMachine("m-1");
+      await expect(c.deleteMachine("m-1")).rejects.toThrow("keygen delete_machine failed: 500");
+      expect(stub.calls[0]).toMatchObject({ method: "DELETE", url: "https://keygen.test.invalid/v1/accounts/fake-account/machines/m-1" });
+    });
+
+    it("checks out a machine file with the TTL and the license included", async () => {
+      const certificate = "-----BEGIN MACHINE FILE-----\nZmFrZQ==\n-----END MACHINE FILE-----\n";
+      const stub = stubFetch([json(200, { data: { type: "machine-files", attributes: { certificate, expiry: "2026-07-01T12:00:00.000Z" } } })]);
+      const file = await client(stub.fetch).checkoutMachineFile({ machineId: "m-1", ttlSeconds: 2_592_000 });
+      expect(file).toEqual({ certificate, expiresAt: new Date("2026-07-01T12:00:00.000Z") });
+      expect(stub.calls[0]).toMatchObject({
+        method: "POST",
+        url: "https://keygen.test.invalid/v1/accounts/fake-account/machines/m-1/actions/check-out?ttl=2592000&include=license",
+      });
+    });
+
+    it("rejects a machine file response without a certificate or expiry, and a TTL Keygen would refuse", async () => {
+      const stub = stubFetch([json(200, { data: { attributes: { certificate: "not a file", expiry: "2026-07-01T12:00:00Z" } } })]);
+      const c = client(stub.fetch);
+      await expect(c.checkoutMachineFile({ machineId: "m-1", ttlSeconds: 2_592_000 })).rejects.toThrow("UNEXPECTED_RESPONSE");
+      await expect(c.checkoutMachineFile({ machineId: "m-1", ttlSeconds: 60 })).rejects.toThrow("INVALID_TTL");
+    });
+
+    it.each(["../licenses", "m 1", "", "a".repeat(65)])("refuses unsafe IDs before any request (%s)", async (id) => {
+      const stub = stubFetch([]);
+      const c = client(stub.fetch);
+      await expect(c.deleteMachine(id)).rejects.toThrow("INVALID_ID");
+      await expect(c.findMachines(id)).rejects.toThrow("INVALID_ID");
+      await expect(c.checkoutMachineFile({ machineId: id, ttlSeconds: 3600 })).rejects.toThrow("INVALID_ID");
+      await expect(c.createMachine({ licenseId: id, fingerprint: "f", platform: "p", name: "n" })).rejects.toThrow("INVALID_ID");
+      expect(stub.calls).toHaveLength(0);
+    });
+  });
 });
