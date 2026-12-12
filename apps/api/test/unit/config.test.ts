@@ -1,0 +1,45 @@
+import { describe, expect, it } from "vitest";
+import { ConfigError, loadConfig } from "../../src/config.js";
+
+const valid = {
+  DATABASE_URL: "postgres://fake:fake-password-value@127.0.0.1:5432/lazyfx",
+  AUTH_ISSUER: "https://auth.test.invalid",
+  AUTH_AUDIENCE: "lazyfx-api",
+  AUTH_JWKS_URL: "https://auth.test.invalid/jwks",
+};
+
+describe("config", () => {
+  it("applies defaults", () => {
+    const config = loadConfig({ ...valid, CORS_ORIGINS: "https://a.test.invalid, https://b.test.invalid" });
+    expect(config.PORT).toBe(8787);
+    expect(config.BODY_LIMIT_BYTES).toBe(32 * 1024);
+    expect(config.CORS_ORIGINS).toEqual(["https://a.test.invalid", "https://b.test.invalid"]);
+  });
+
+  it("names every missing variable", () => {
+    expect(() => loadConfig({})).toThrow(ConfigError);
+    try {
+      loadConfig({});
+    } catch (error) {
+      const message = (error as Error).message;
+      for (const name of ["DATABASE_URL", "AUTH_ISSUER", "AUTH_AUDIENCE", "AUTH_JWKS_URL"]) {
+        expect(message).toContain(`${name} is required`);
+      }
+    }
+  });
+
+  it("never echoes invalid values", () => {
+    const secretish = "not-a-url-but-a-secret-value-123";
+    try {
+      loadConfig({ ...valid, DATABASE_URL: secretish, AUTH_JWKS_URL: secretish, CORS_ORIGINS: `${secretish},*`, PORT: secretish });
+      expect.unreachable();
+    } catch (error) {
+      const message = (error as Error).message;
+      expect(message).toContain("DATABASE_URL is invalid");
+      expect(message).toContain("AUTH_JWKS_URL is invalid");
+      expect(message).toContain("CORS_ORIGINS is invalid");
+      expect(message).toContain("PORT is invalid");
+      expect(message).not.toContain(secretish);
+    }
+  });
+});
