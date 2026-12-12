@@ -16,6 +16,9 @@
     "api:test": "npm run test -w apps/api",
     "api:build": "npm run build -w apps/api",
     "api:typecheck": "npm run typecheck -w apps/api",
-    "api:lint": "npm run lint -w apps/api"
+    "api:lint": "npm run lint -w apps/api",
+    "api:stack:setup": "npm run stack:setup -w apps/api",
+    "api:stack:down": "npm run stack:down -w apps/api --",
+    "api:e2e": "npm run e2e -w apps/api --"
   }
 }
