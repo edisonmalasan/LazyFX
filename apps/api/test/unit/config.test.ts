@@ -28,6 +28,21 @@ describe("config", () => {
     }
   });
 
+  it("defaults NODE_ENV to production and then requires https issuer and JWKS URLs", () => {
+    const insecure = { ...valid, AUTH_ISSUER: "http://auth.test.invalid", AUTH_JWKS_URL: "http://auth.test.invalid/jwks" };
+    expect(loadConfig(valid).NODE_ENV).toBe("production");
+    expect(() => loadConfig(insecure)).toThrow(ConfigError);
+    try {
+      loadConfig(insecure);
+    } catch (error) {
+      expect((error as Error).message).toContain("AUTH_ISSUER is invalid (must be an https:// URL");
+      expect((error as Error).message).toContain("AUTH_JWKS_URL is invalid (must be an https:// URL");
+    }
+    expect(() => loadConfig({ ...insecure, NODE_ENV: "production" })).toThrow(ConfigError);
+    expect(loadConfig({ ...insecure, NODE_ENV: "development" }).AUTH_JWKS_URL).toBe("http://auth.test.invalid/jwks");
+    expect(loadConfig({ ...insecure, NODE_ENV: "test" }).AUTH_ISSUER).toBe("http://auth.test.invalid");
+  });
+
   it("never echoes invalid values", () => {
     const secretish = "not-a-url-but-a-secret-value-123";
     try {

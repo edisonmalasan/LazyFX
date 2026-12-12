@@ -28,7 +28,7 @@ const originList = z
   );
 
 const envSchema = z.object({
-  NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+  NODE_ENV: z.enum(["development", "test", "production"]).default("production"),
   HOST: z.string().min(1).default("127.0.0.1"),
   PORT: z.coerce.number().int().min(1).max(65535).default(8787),
   DATABASE_URL: z
@@ -45,6 +45,15 @@ const envSchema = z.object({
   RATE_LIMIT_WINDOW_SECONDS: positiveInt(60),
   RATE_LIMIT_PUBLIC_MAX: positiveInt(120),
   RATE_LIMIT_ACCOUNT_MAX: positiveInt(60),
+  RATE_LIMIT_SIGNIN_IP_MAX: positiveInt(120),
+}).superRefine((env, ctx) => {
+  // Outside development and test, token issuer and key URLs must be HTTPS. NODE_ENV defaults to production.
+  if (env.NODE_ENV === "development" || env.NODE_ENV === "test") return;
+  for (const name of ["AUTH_ISSUER", "AUTH_JWKS_URL"] as const) {
+    if (!env[name].startsWith("https://")) {
+      ctx.addIssue({ code: "custom", path: [name], message: "must be an https:// URL unless NODE_ENV is development or test" });
+    }
+  }
 });
 
 export type Config = z.infer<typeof envSchema>;
