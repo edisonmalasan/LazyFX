@@ -31,7 +31,15 @@ export function bodyLimits(defaultMax: number, overrides: Readonly<Record<string
     const chunks: Uint8Array[] = [];
     let size = 0;
     for (;;) {
-      const { done, value } = await reader.read();
+      let result: Awaited<ReturnType<typeof reader.read>>;
+      try {
+        result = await reader.read();
+      } catch {
+        // The client aborted or the stream broke mid-body. A client problem, not a server error.
+        c.var.log.info({ event: "http.body_aborted" }, "request body ended early");
+        return problemResponse(c, 400, { detail: "Request body could not be read." });
+      }
+      const { done, value } = result;
       if (done) break;
       size += value.byteLength;
       if (size > max) {

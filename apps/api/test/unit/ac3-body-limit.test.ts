@@ -6,7 +6,7 @@ import { PROBLEM_CONTENT_TYPE } from "../../src/http/problem.js";
 import { buildTestApp, MemoryRateLimitStore } from "../helpers/app.js";
 
 function setup() {
-  const { app } = buildTestApp({
+  const { app, logs } = buildTestApp({
     rateLimitStore: new MemoryRateLimitStore(),
     bodyLimitOverrides: { "/v1/test/webhook": 256 * 1024 },
   });
@@ -20,7 +20,7 @@ function setup() {
     parsed();
     return c.json({ size: (await c.req.text()).length });
   });
-  return { app, parsed };
+  return { app, parsed, logs };
 }
 
 function chunkedBody(totalBytes: number): ReadableStream<Uint8Array> {
@@ -126,6 +126,35 @@ describe("AC3 body size cap", () => {
         });
       });
     }
+  });
+
+  it("AC3: rejects a duplicate Content-Length (5, 5) with 400", async () => {
+    const { app, parsed } = setup();
+    const res = await app.request("/v1/test/echo", { method: "POST", body: "hello", headers: { "Content-Length": "5, 5" } });
+    expect(res.status).toBe(400);
+    expect(res.headers.get("Content-Type")).toBe(PROBLEM_CONTENT_TYPE);
+    expect(parsed).not.toHaveBeenCalled();
+  });
+
+  it("AC3: a body stream that fails mid-way (client abort) gets 400, not 500", async () => {
+    const { app, parsed, logs } = setup();
+    let sent = false;
+    const failing = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        if (!sent) {
+          sent = true;
+          controller.enqueue(new Uint8Array(1024).fill(97));
+          return;
+        }
+        controller.error(new Error("client aborted"));
+      },
+    });
+    const res = await app.request("/v1/test/echo", { method: "POST", body: failing, duplex: "half" });
+    expect(res.status).toBe(400);
+    expect(res.headers.get("Content-Type")).toBe(PROBLEM_CONTENT_TYPE);
+    expect(parsed).not.toHaveBeenCalled();
+    expect(logs.text()).toContain("http.body_aborted");
+    expect(logs.text()).not.toContain("http.unhandled_error");
   });
 
   it("AC3: allows a body at the cap and honours a per-route override", async () => {
