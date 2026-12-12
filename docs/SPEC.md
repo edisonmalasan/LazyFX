@@ -16,6 +16,8 @@ The proposed brand promise is **practical plugins that take repetitive work out 
 
 ### Repository ownership
 
+> **Amendment, 2026-12-12 (user decisions relayed by the Chief of Staff):** `LazyFX` now also holds the backend (`apps/api/`). That backend serves customer accounts, purchases, licensing, device activation and downloads, and its HTTP contract is published for the storefront and the desktop Product Manager in `LazyFX-tools`. `LazyFX-api` has been folded into this repo. Accounts, one-device licensing with offline files, self-hosted Keygen CE, and server-side payment confirmation are now decided; see [DECISIONS](DECISIONS.md) for 2026-12-12. Pricing, the payment provider, hosting and the final API stack are still open. The text below is the original approved Part A.
+
 `LazyFX` is the storefront repository and holds the shared foundation brief. `LazyFX-plugins` is the source and release repository for the full plugin portfolio.
 
 | Owner | Responsibilities |

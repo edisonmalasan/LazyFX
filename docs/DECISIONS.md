@@ -111,3 +111,17 @@ The payment provider remains open (a merchant of record such as Lemon Squeezy is
 **Kind**: Locked by user
 
 The Astro storefront moved from the repository root into `apps/storefront/` (`@lazyfx/storefront`) as an npm workspace in the root `package.json` (`apps/api/spikes/keygen-ce/` stays outside root workspaces, and `packages/shared/` will be added when the first shared type exists). `DESIGN.md` and `MOTION.md` moved from the repository root to `docs/design/`, and `docs/studio/` moved to `docs/design/studio/`.
+
+## 2026-12-12 · Production licensing and API requirements from the PR #21 audit
+
+**Kind**: Decided on delegation
+
+The Lead audited the Keygen CE spike at `63b6d80` at the user's request. Findings are on [PR #21](https://github.com/edisonmalasan/LazyFX/pull/21). The spike is throwaway, but production `apps/api/` and the plugin verifier must meet these requirements:
+
+- **Product binding (H1):** The plugin's offline verifier checks that the machine file's license belongs to that plugin's product or policy, because one account key signs every product. It rejects files that have no expiry or no fingerprint.
+- **Transfer limits (H2):** Device deactivation goes through our API, never directly with the license token. It has a cooldown or count limit and writes to our activation and transfer audit log. Each transfer can leave an old offline file valid for up to the offline validity window (planning value 30 days), so unlimited transfers would let one license run offline on many machines at once. The limit value or a shorter offline TTL is an open choice for the user.
+- **Idempotent provisioning (M1):** Store the provider event ID and the order ID under unique constraints, inside the same database transaction that provisions the license.
+- **Ownership model (M2):** Store ownership as one row per order and product, keyed by account ID rather than email.
+- **Machine-bound validation (M3):** Production policies set `requireFingerprintScope: true`.
+- **Service credentials (M4):** The API uses a scoped, rotated Keygen product or environment token from the host's secret store. The Keygen admin password stays out of the running API.
+- **Hardening (L1–L3):** Cap request bodies, validate webhook payloads with a schema, return errors that reveal nothing internal, pin container images by digest, keep setup output out of logs, and recheck replay protection against the chosen payment provider's signature scheme.

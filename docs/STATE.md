@@ -4,10 +4,11 @@ Updated: 2026-12-12
 
 ## Now
 
-`main` is synced through PR #19 (`b9bd48e`). The `LazyFX-api` backend foundation and governance have been folded into `LazyFX` under `apps/api/`, and the local Keygen CE licensing spike has been ported to `apps/api/spikes/keygen-ce/` and re-verified (`25/25` e2e checks, backup/restore drill, and `25/25` post-restore e2e checks). The static storefront is not yet deployed.
+`main` is at `f44f2cd`. PR #21 added the backend foundation and the Keygen CE licensing spike (`apps/api/`, issue #20 closed). PR #22 moved the storefront into the `apps/storefront/` workspace and the design docs into `docs/design/`. The storefront is not deployed. The production API is not started.
 
 ## Done this session
 
+- 2026-12-12: The Lead audited PR #21 at `63b6d80` at the user's request and reran the spike independently (25/25). Findings are on [PR #21](https://github.com/edisonmalasan/LazyFX/pull/21). The production requirements are recorded in `docs/DECISIONS.md`. The user approved and merged #21 (`04850c1`) and #22 (`f44f2cd`), then the merged branches were deleted. Added the Agent-Kit API playbook and brought the README, AGENTS commands, PLAN and SPEC up to date with the current setup.
 - 2026-12-12: Moved the Astro storefront into `apps/storefront/` (`@lazyfx/storefront`) with an npm-workspaces root and moved `DESIGN.md`, `MOTION.md`, and `docs/studio/` under `docs/design/`, with identical `dist/` build output verified via SHA-256 comparison.
 
 - 2026-12-12: Folded `LazyFX-api` governance and decisions into `LazyFX` (`AGENTS.md`, `.gitignore`, `docs/DECISIONS.md`, `docs/GITHUB-WORKFLOW.md`, `tsconfig.json` excluding `apps/api`, `apps/api/README.md`) and ported the Keygen CE local spike (`edisonmalasan/LazyFX-api#3`, `50c00b3`) to `apps/api/spikes/keygen-ce/`. Re-verified in this repo (`25/25` e2e checks, backup/restore drill, `25/25` post-restore e2e checks, clean `teardown -- --all`, and root storefront `typecheck` + `build`). Verified Keygen CE findings:
@@ -32,6 +33,8 @@ Updated: 2026-12-12
 
 ## Next
 
+- Plan the production `apps/api/` service (API playbook): pick the stack from the candidates, write the HTTP contract for the storefront and `LazyFX-tools`, and build the audit's production requirements in from the start (see `docs/DECISIONS.md`). Creating external accounts or cloud resources needs the user's approval through the Chief of Staff.
+- Ask the Chief of Staff for the user's decision on archiving `LazyFX-api`.
 - Commission the four hero characters from the image role (Codex) with `docs/briefs/hero-kinetic-image.md`. Then set `ready: true` per character, check placement, and confirm that each one reads as its letter.
 - Test the hero intro with a screen reader and on real phones. Neither was tested in the build.
 

@@ -34,9 +34,11 @@ Tasks 1 and 2 can run in parallel. Task 3 can start before task 2 finishes, beca
 
 - [ ] **1. Design pass (Designer).** Confirm the typeface set against the spec's personality list, the substitution map and the storyboard timings. Check the licence and subset size of each face. Record any change as a specific spec revision for the user. Verify: a written note on the DESIGN.md review dimensions, and each font's subset size listed.
 - [ ] **2. Character art (Image role).** Produce the four letter-shaped characters from [the image brief](briefs/hero-kinetic-image.md). At most two revision rounds. Verify: the lead views every file, checks that each one reads as its letter at 64 px, and checks size and transparency.
-- [ ] **3. Build (Implementation worker).** Implement Part B from [the implementation brief](briefs/hero-kinetic-implementation.md). Verify: `npm run typecheck` and `npm run build` pass, and the worker returns screenshots at 1440, 1080 and 390 px plus a reduced-motion run.
+- [x] **3. Build (Implementation worker).** Implement Part B from [the implementation brief](briefs/hero-kinetic-implementation.md). Verify: `npm run typecheck` and `npm run build` pass, and the worker returns screenshots at 1440, 1080 and 390 px plus a reduced-motion run.
 - [ ] **4. Verification (Lead).** Check each Given/When/Then in the spec against the running build: frame captures for legibility, the CTA start time, CLS from a performance trace, reduced motion, no-JS, the 1.5 s burst cut-off, and screen-reader output. Run the `anti-slop` check on the diff. Verify: pasted command output and captures in the PR.
-- [ ] **5. Review and PR.** Run the `docs/design/DESIGN.md` review, update `docs/design/MOTION.md` and `docs/design/studio/DESIGN.md`, and open a PR per [the GitHub workflow](GITHUB-WORKFLOW.md). Merging needs the user's specific approval.
+- [x] **5. Review and PR.** Run the `docs/design/DESIGN.md` review, update `docs/design/MOTION.md` and `docs/design/studio/DESIGN.md`, and open a PR per [the GitHub workflow](GITHUB-WORKFLOW.md). Merging needs the user's specific approval.
+
+The build merged in PR #17 (`10bfeff`). Task 2 (character art) is still open, and the four characters remain flagged off. The screen-reader and real-phone checks in task 4 are still open; see [STATE](STATE.md).
 
 ---
 
@@ -46,4 +48,4 @@ Tasks 1 and 2 can run in parallel. Task 3 can start before task 2 finishes, beca
 
 - [x] **1. Build (Implementation worker).** Implement Part B with the mockup recipes. Verify: typecheck and build pass, and the worker reports each Given/When/Then with evidence.
 - [x] **2. Verification (Lead).** Check the sound map with events logged from the engine (no audio needed), the mute state and its persistence, keyboard reach at 1440, 1080 and 390 px, and that there are no audio requests. Run the `anti-slop` check.
-- [ ] **3. PR and review.** Run the DESIGN.md review and open a PR. Merging needs the user's specific approval.
+- [x] **3. PR and review.** Run the DESIGN.md review and open a PR. Merging needs the user's specific approval. Merged in PR #18.

@@ -7,7 +7,7 @@ Agent-Kit global rules and preferences usually come from the harness. If they ar
 ## Playbooks
 
 - Use the Agent-Kit Web playbook at `~/Desktop/Agent-kit/skills/playbooks/web.md` for storefront planning.
-- Use the API / backend service playbook for `apps/api/`.
+- Use the Agent-Kit API playbook at `~/Desktop/Agent-kit/skills/playbooks/api.md` for `apps/api/`.
 
 ## Stack
 
@@ -26,7 +26,8 @@ Agent-Kit global rules and preferences usually come from the harness. If they ar
 | Typecheck | `npm run typecheck` (runs `astro check` in `apps/storefront`) |
 | Build static site | `npm run build` (outputs to `apps/storefront/dist/`) |
 | Preview production build | `npm run preview` (serves `apps/storefront/dist/`) |
-| Test, lint, end-to-end tests | Not yet configured in the initial minimal scaffold. |
+| Licensing spike (in `apps/api/spikes/keygen-ce/`, needs Docker) | `npm run env`, `npm run setup`, `npm run e2e`, `npm run backup-drill`, `npm run teardown -- --all` |
+| Test, lint, end-to-end tests | Not yet configured for the storefront or the production API. |
 
 ## Layout
 
