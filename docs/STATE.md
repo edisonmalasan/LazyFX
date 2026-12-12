@@ -4,9 +4,11 @@ Updated: 2026-12-12
 
 ## Now
 
-`main` is at `f44f2cd`. PR #21 added the backend foundation and the Keygen CE licensing spike (`apps/api/`, issue #20 closed). PR #22 moved the storefront into the `apps/storefront/` workspace and the design docs into `docs/design/`. The storefront is not deployed. The production API is not started.
+`main` is at `0f4bf5f`. The production API v1 (`apps/api/`, issue #25) is built, audited and waiting for merge approval as four stacked PRs: #26 foundation → #27 purchases → #28 devices → #29 downloads and e2e. Merge them in that order, retargeting each to `main` after the one below it merges. Nothing is deployed, and no external accounts exist. The storefront is not deployed.
 
 ## Done this session
+
+- 2026-12-12: Built the production API v1 at hardened scope, with the open choices delegated to the Lead (spec, plan and decisions in `docs/`). Implementation workers built four stacked PRs, and a fresh-context Auditor reviewed each one with a recheck at its head. The final branch passes 206 tests, typecheck, lint and build, and the 19-step end-to-end journey against real Keygen CE v1.7.5, MinIO and Postgres. Real-Keygen checks confirmed the license-adoption lookup (`relationships.policy`, metadata filter) and 30-day machine files with `include=license`.
 
 - 2026-12-12: The Lead audited PR #21 at `63b6d80` at the user's request and reran the spike independently (25/25). Findings are on [PR #21](https://github.com/edisonmalasan/LazyFX/pull/21). The production requirements are recorded in `docs/DECISIONS.md`. The user approved and merged #21 (`04850c1`) and #22 (`f44f2cd`), then the merged branches were deleted. Added the Agent-Kit API playbook and brought the README, AGENTS commands, PLAN and SPEC up to date with the current setup.
 - 2026-12-12: Moved the Astro storefront into `apps/storefront/` (`@lazyfx/storefront`) with an npm-workspaces root and moved `DESIGN.md`, `MOTION.md`, and `docs/studio/` under `docs/design/`, with identical `dist/` build output verified via SHA-256 comparison.
@@ -33,7 +35,10 @@ Updated: 2026-12-12
 
 ## Next
 
-- Plan the production `apps/api/` service (API playbook): pick the stack from the candidates, write the HTTP contract for the storefront and `LazyFX-tools`, and build the audit's production requirements in from the start (see `docs/DECISIONS.md`). Creating external accounts or cloud resources needs the user's approval through the Chief of Staff.
+- Get the user's merge approval for #26, #27, #28 and #29, in order, through the Chief of Staff.
+- Ask the user to confirm the API v1 choices that were decided on delegation (`docs/DECISIONS.md`, 2026-12-12).
+- Before `LazyFX-tools` work: test Supabase Auth's OAuth 2.1 server (beta) with a loopback redirect and PKCE. Publish the `apps/api` contract (`apps/api/openapi.json`) to the storefront and tools leads through the Chief of Staff.
+- Before the first paid release: choose hosting (needs approval), configure trusted-proxy handling for per-IP limits, add a container image, store Keygen keys and backups per rule 11, and confirm the payment provider's real payloads (`test_mode` location, IDs).
 - Ask the Chief of Staff for the user's decision on archiving `LazyFX-api`.
 - Commission the four hero characters from the image role (Codex) with `docs/briefs/hero-kinetic-image.md`. Then set `ready: true` per character, check placement, and confirm that each one reads as its letter.
 - Test the hero intro with a screen reader and on real phones. Neither was tested in the build.
@@ -47,4 +52,4 @@ Updated: 2026-12-12
 
 ## Open decisions
 
-- Commercial product and audience, verified host versions, storefront hosting, payment provider, and backend stack candidates (`apps/api/`).
+- Commercial product and audience, verified host versions, storefront hosting, and API hosting. The payment provider and API stack are decided on delegation and wait for the user's confirmation.

@@ -28,7 +28,9 @@ Agent-Kit global rules and preferences usually come from the harness. If they ar
 | Preview production build | `npm run preview` (serves `apps/storefront/dist/`) |
 | Licensing spike (in `apps/api/spikes/keygen-ce/`, needs Docker) | `npm run env`, `npm run setup`, `npm run e2e`, `npm run backup-drill`, `npm run teardown -- --all` |
 | API typecheck, lint, test, build | `npm run api:typecheck`, `npm run api:lint`, `npm run api:test` (unit + Testcontainers integration, needs Docker), `npm run api:build` |
-| API dev server and local Postgres (in `apps/api/`) | `npm run env:generate`, `docker compose up -d --wait`, `npm run migrate:up`, then `npm run api:dev` from the root |
+| API dev server and local Postgres (in `apps/api/`) | `npm run env:generate`, `docker compose up -d --wait postgres`, `npm run migrate:up`, then `npm run api:dev` from the root |
+| API full local stack (Postgres, Keygen CE, Redis, MinIO; needs Docker and `.env` from `env:generate`) | `npm run api:stack:setup`, then `npm run api:stack:down` (`-- --all` also deletes its volumes) |
+| API end-to-end journey (AC22, against the local stack) | `npm run api:e2e` |
 | API migrations (in `apps/api/`) | `npm run migrate:up`, `npm run migrate:down` (one step), `npm run migrate:status` |
 | API contract | `npm run openapi:generate -w apps/api` rewrites `apps/api/openapi.json`; `api:test` fails if it is stale |
 | Storefront test, lint, end-to-end tests | Not yet configured. |

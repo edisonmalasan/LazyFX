@@ -12,6 +12,8 @@ import { requestId } from "./http/request-id.js";
 import { securityHeaders } from "./http/security-headers.js";
 import { registerAccountRoutes } from "./modules/accounts/routes.js";
 import { registerDeviceRoutes } from "./modules/devices/routes.js";
+import { registerDownloadRoutes } from "./modules/downloads/routes.js";
+import { S3DownloadStorage } from "./modules/downloads/storage.js";
 import { registerHealthRoutes } from "./modules/health/routes.js";
 import { KeygenClient } from "./modules/licensing/keygen.js";
 import { LemonSqueezyProvider } from "./modules/payments/lemonsqueezy.js";
@@ -66,6 +68,7 @@ export function createApp(deps: AppDeps): App {
   const accountLimit = limit("account", config.RATE_LIMIT_ACCOUNT_MAX, (c) => `account:${c.var.account.id}`);
   const checkoutLimit = limit("checkout", config.RATE_LIMIT_CHECKOUT_MAX, (c) => `account:${c.var.account.id}`);
   const deviceLimit = limit("device", config.RATE_LIMIT_DEVICE_MAX, (c) => `account:${c.var.account.id}`);
+  const downloadLimit = limit("download", config.RATE_LIMIT_DOWNLOAD_MAX, (c) => `account:${c.var.account.id}`);
   const webhookLimit = limit("webhook", config.RATE_LIMIT_WEBHOOK_MAX, (c) => `ip:${clientIp(c)}`);
 
   const paymentProvider =
@@ -80,6 +83,16 @@ export function createApp(deps: AppDeps): App {
       timeoutMs: config.KEYGEN_TIMEOUT_MS,
     });
 
+  const storage =
+    deps.storage ??
+    new S3DownloadStorage({
+      endpoint: config.S3_ENDPOINT,
+      region: config.S3_REGION,
+      bucket: config.S3_BUCKET,
+      accessKeyId: config.S3_ACCESS_KEY_ID,
+      secretAccessKey: config.S3_SECRET_ACCESS_KEY,
+    });
+
   app.openAPIRegistry.registerComponent("securitySchemes", "bearerAuth", {
     type: "http",
     scheme: "bearer",
@@ -92,6 +105,7 @@ export function createApp(deps: AppDeps): App {
   registerAccountRoutes(app, { ipLimit: signinIpLimit, auth, accountLimit });
   registerPurchaseRoutes(app, { deps, provider: paymentProvider, licenses, ipLimit: signinIpLimit, auth, checkoutLimit, webhookLimit });
   registerDeviceRoutes(app, { deps, licenses, ipLimit: signinIpLimit, auth, accountLimit, deviceLimit });
+  registerDownloadRoutes(app, { deps, storage, ipLimit: signinIpLimit, auth, downloadLimit });
 
   app.notFound((c) => {
     const allowed = allowedMethods(app, c.req.path);

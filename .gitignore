@@ -55,3 +55,6 @@ pgdata/
 Thumbs.db
 .vscode/
 .idea/
+
+# Local API stack state (IDs and public keys only)
+apps/api/.stack/

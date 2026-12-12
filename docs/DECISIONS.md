@@ -139,3 +139,16 @@ The user picked hardened scope for the production API and handed the open choice
 - **Downloads:** S3-compatible presigned GET URLs valid for 5 minutes (Cloudflare R2 planned, MinIO locally), returned with the file's SHA-256.
 - **Delivery:** Four stacked PRs (foundation, purchases, devices, downloads), each audited at its head before merge approval is requested.
 - **Hosting:** Not chosen. The API ships as a container image so it can run on the same small host as Keygen CE. Picking a host needs the user's approval.
+
+## 2026-12-12 · Production API v1 build-time choices
+
+**Kind**: Decided on delegation
+
+These were made during the build and reviews. Each is listed for the user to confirm.
+
+- **Duplicate purchases:** A second paid order on the same checkout intent, or for a product the account already owns, is held as `needs_review`. It grants nothing and creates no second license. Buying again after a refund is allowed. An intent that has expired still grants, because the payment already happened. A full-discount (total 0) paid order grants ownership.
+- **Test-mode payments:** Ignored in production, whether `test_mode` is set in `meta` or in `data.attributes`.
+- **Revoked ownership:** Activation, offline files, deactivation and downloads are all refused with 403.
+- **Downloads while the license is pending:** Allowed, because an installer cannot be activated without a license.
+- **Local MinIO images:** The community rebuild `pgsty/minio` and `pgsty/mc`, pinned by digest, because upstream MinIO images are no longer pullable. Local development only; production storage is planned on Cloudflare R2.
+- **HTTPS outside development:** The auth issuer, JWKS, checkout, Keygen and storage URLs must be `https://` unless `NODE_ENV` is `development` or `test`. A same-host Keygen in production therefore needs TLS, or this rule needs a private-network exception when hosting is chosen.

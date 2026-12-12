@@ -1,11 +1,37 @@
-# Local development stack. Postgres only for now; Keygen CE, Redis and MinIO arrive with later tasks.
-# Image pinned by digest. Update test/helpers/postgres-image.ts together with this file.
+# Local development stack: API Postgres, Keygen CE (web, worker, its own Postgres, Redis, TLS-header proxy)
+# and MinIO for installer downloads. Every image is pinned by digest; update test/helpers/postgres-image.ts
+# together with the postgres image. Only Postgres, the Keygen proxy and MinIO are published, on 127.0.0.1.
 # Values come from the untracked .env (create it with `npm run env:generate -w apps/api`).
+# `npm run stack:setup -w apps/api` brings everything up and creates the Keygen account, product and policies.
 name: lazyfx-api
 
+x-keygen: &keygen
+  image: keygen/api:v1.7.5@sha256:278c5db64340d23a0b5b594aa101afa76668e93c550b4dad395e2119b1914031
+  environment: &keygen-env
+    KEYGEN_EDITION: CE
+    KEYGEN_MODE: singleplayer
+    KEYGEN_HOST: keygen.localhost
+    KEYGEN_ACCOUNT_ID: ${KEYGEN_ACCOUNT_ID:?set KEYGEN_ACCOUNT_ID in apps/api/.env}
+    KEYGEN_ADMIN_EMAIL: ${KEYGEN_ADMIN_EMAIL:?set KEYGEN_ADMIN_EMAIL in apps/api/.env}
+    KEYGEN_ADMIN_PASSWORD: ${KEYGEN_ADMIN_PASSWORD:?set KEYGEN_ADMIN_PASSWORD in apps/api/.env}
+    SECRET_KEY_BASE: ${KEYGEN_SECRET_KEY_BASE:?set KEYGEN_SECRET_KEY_BASE in apps/api/.env}
+    ENCRYPTION_DETERMINISTIC_KEY: ${KEYGEN_ENCRYPTION_DETERMINISTIC_KEY:?set KEYGEN_ENCRYPTION_DETERMINISTIC_KEY in apps/api/.env}
+    ENCRYPTION_PRIMARY_KEY: ${KEYGEN_ENCRYPTION_PRIMARY_KEY:?set KEYGEN_ENCRYPTION_PRIMARY_KEY in apps/api/.env}
+    ENCRYPTION_KEY_DERIVATION_SALT: ${KEYGEN_ENCRYPTION_KEY_DERIVATION_SALT:?set KEYGEN_ENCRYPTION_KEY_DERIVATION_SALT in apps/api/.env}
+    DATABASE_URL: postgres://keygen:${KEYGEN_POSTGRES_PASSWORD:?set KEYGEN_POSTGRES_PASSWORD in apps/api/.env}@keygen-postgres:5432/keygen
+    REDIS_URL: redis://keygen-redis:6379
+  depends_on:
+    keygen-postgres:
+      condition: service_healthy
+    keygen-redis:
+      condition: service_healthy
+
+x-postgres-image: &postgres-image postgres:17-alpine@sha256:69bacad2d537e24ac7f3e54cf875c3f0c2e8a985a40db3f63d27ab777748cd67
+
 services:
+  # The API's own database.
   postgres:
-    image: postgres:17-alpine@sha256:69bacad2d537e24ac7f3e54cf875c3f0c2e8a985a40db3f63d27ab777748cd67
+    image: *postgres-image
     restart: unless-stopped
     environment:
       POSTGRES_DB: lazyfx
@@ -21,5 +47,102 @@ services:
       timeout: 5s
       retries: 10
 
+  # Keygen's database: a separate container, never shared with the API. Not published.
+  keygen-postgres:
+    image: *postgres-image
+    environment:
+      POSTGRES_DB: keygen
+      POSTGRES_USER: keygen
+      POSTGRES_PASSWORD: ${KEYGEN_POSTGRES_PASSWORD:?set KEYGEN_POSTGRES_PASSWORD in apps/api/.env}
+    volumes:
+      - keygen-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U keygen -d keygen"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  keygen-redis:
+    image: redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # One-time schema load and account creation. Destructive: stack:setup runs it once per volume.
+  keygen-setup:
+    <<: *keygen
+    command: setup
+    profiles: ["setup"]
+
+  keygen-web:
+    <<: *keygen
+    command: web
+
+  keygen-worker:
+    <<: *keygen
+    command: worker
+
+  # Keygen CE forces HTTPS. In production a TLS proxy sets X-Forwarded-Proto; locally this proxy does the
+  # same over plain HTTP on 127.0.0.1 so the API's Keygen client needs no special header.
+  keygen-proxy:
+    image: nginx:1.29-alpine@sha256:5616878291a2eed594aee8db4dade5878cf7edcb475e59193904b198d9b830de
+    depends_on:
+      - keygen-web
+    volumes:
+      - ./stack/keygen-proxy.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "127.0.0.1:${KEYGEN_PORT:-3800}:80"
+
+  # S3-compatible storage for installers (Cloudflare R2 in production). MinIO no longer publishes
+  # community images, so this uses the maintained pgsty community build.
+  minio:
+    image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z@sha256:b6bfe7239bfc83fb90d31612d9704d86039dd714f7904b3f1ad68f211e602372
+    command: ["server", "/data"]
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?set MINIO_ROOT_USER in apps/api/.env}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?set MINIO_ROOT_PASSWORD in apps/api/.env}
+    ports:
+      - "127.0.0.1:${MINIO_PORT:-9000}:9000"
+    volumes:
+      - minio-data:/data
+
+  # One-shot: creates the private downloads bucket and a user for the API (S3_ACCESS_KEY_ID) that may only
+  # GetObject in that bucket.
+  minio-init:
+    image: pgsty/mc:RELEASE.2026-12-07T07-00-00Z@sha256:a06865b0188e26e91e710f38ade6025c71de209a90035607822f1518f949e6b9
+    profiles: ["setup"]
+    depends_on:
+      - minio
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?set MINIO_ROOT_USER in apps/api/.env}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?set MINIO_ROOT_PASSWORD in apps/api/.env}
+      S3_BUCKET: ${S3_BUCKET:?set S3_BUCKET in apps/api/.env}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:?set S3_ACCESS_KEY_ID in apps/api/.env}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?set S3_SECRET_ACCESS_KEY in apps/api/.env}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        i=0
+        until mc alias set local http://minio:9000 "$$MINIO_ROOT_USER" "$$MINIO_ROOT_PASSWORD" >/dev/null 2>&1; do
+          i=$$((i + 1)); [ "$$i" -lt 60 ] || { echo "minio did not start"; exit 1; }; sleep 1
+        done
+        mc mb --ignore-existing "local/$$S3_BUCKET" >/dev/null
+        mc anonymous set none "local/$$S3_BUCKET" >/dev/null
+        mc admin user add local "$$S3_ACCESS_KEY_ID" "$$S3_SECRET_ACCESS_KEY" >/dev/null
+        # GetObject on this bucket only: no list, no write, no other bucket.
+        printf '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Action":["s3:GetObject"],"Resource":["arn:aws:s3:::%s/*"]}]}' "$$S3_BUCKET" > /tmp/lazyfx-api-getobject.json
+        mc admin policy create local lazyfx-api-getobject /tmp/lazyfx-api-getobject.json >/dev/null
+        info=$$(mc admin user info local "$$S3_ACCESS_KEY_ID")
+        case "$$info" in
+          *"PolicyName: lazyfx-api-getobject"*) ;;
+          *) mc admin policy attach local lazyfx-api-getobject --user "$$S3_ACCESS_KEY_ID" >/dev/null ;;
+        esac
+        echo "bucket and read-only user ready"
+
 volumes:
   postgres-data:
+  keygen-postgres-data:
+  minio-data:

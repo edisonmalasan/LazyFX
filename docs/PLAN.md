@@ -56,8 +56,10 @@ The build merged in PR #17 (`10bfeff`). Task 2 (character art) is still open, an
 
 **Spec.** [Production API v1](SPEC.md#feature-production-api-v1-appsapi). Hardened scope picked on 2026-12-12; open choices delegated to the Lead. Four stacked PRs. Each task runs as one Implementation worker on its own branch, built on the previous one; the Lead reviews, verifies and opens the PR; a fresh-context Auditor reviews each PR head (project rule 12).
 
-- [ ] **1. Foundation** (`feat/api-v1-foundation`). Workspace, config, app factory, problem details, body cap, CORS, request ID, logging with redaction, rate limiter, Postgres and migrations, token check and accounts, `GET /v1/health` and `GET /v1/me`, OpenAPI generation and contract check, local compose with Postgres. Verify: AC1–AC7 tests, `typecheck`, `lint`, `build`, `test` pass.
-- [ ] **2. Purchases** (`feat/api-v1-purchases`). Catalog, checkout intents, payment provider adapter, webhook route, orders, webhook events, entitlements, Keygen client and idempotent license provisioning, refunds. Verify: AC8–AC13 tests, including a concurrent duplicate delivery.
-- [ ] **3. Devices** (`feat/api-v1-devices`). Owned-products list, activation, deactivation with transfer limit, offline machine file, device audit log, object-level authorization tests. Verify: AC14–AC20 tests.
-- [ ] **4. Downloads and e2e** (`feat/api-v1-downloads`). Releases, signed download URLs, compose with Keygen CE and MinIO, env generator, end-to-end script. Verify: AC21–AC22, with the e2e run output pasted.
-- [ ] **5. Docs and state.** README, AGENTS commands, CHANGELOG, STATE and DECISIONS updated in each PR.
+- [x] **1. Foundation** (`feat/api-v1-foundation`). Workspace, config, app factory, problem details, body cap, CORS, request ID, logging with redaction, rate limiter, Postgres and migrations, token check and accounts, `GET /v1/health` and `GET /v1/me`, OpenAPI generation and contract check, local compose with Postgres. Verify: AC1–AC7 tests, `typecheck`, `lint`, `build`, `test` pass.
+- [x] **2. Purchases** (`feat/api-v1-purchases`). Catalog, checkout intents, payment provider adapter, webhook route, orders, webhook events, entitlements, Keygen client and idempotent license provisioning, refunds. Verify: AC8–AC13 tests, including a concurrent duplicate delivery.
+- [x] **3. Devices** (`feat/api-v1-devices`). Owned-products list, activation, deactivation with transfer limit, offline machine file, device audit log, object-level authorization tests. Verify: AC14–AC20 tests.
+- [x] **4. Downloads and e2e** (`feat/api-v1-downloads`). Releases, signed download URLs, compose with Keygen CE and MinIO, env generator, end-to-end script. Verify: AC21–AC22, with the e2e run output pasted.
+- [x] **5. Docs and state.** README, AGENTS commands, CHANGELOG, STATE and DECISIONS updated in each PR.
+
+Built as PRs #26 (foundation), #27 (purchases), #28 (devices) and #29 (downloads and e2e), tracked in #25. Each passed a fresh-context Auditor recheck at its head. All four wait for the user's merge approval.

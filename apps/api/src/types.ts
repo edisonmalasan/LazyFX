@@ -3,6 +3,7 @@ import type { Config } from "./config.js";
 import type { Db } from "./db/client.js";
 import type { Logger } from "./logger.js";
 import type { RateLimitStore } from "./http/rate-limit.js";
+import type { DownloadStorage } from "./modules/downloads/storage.js";
 import type { LicenseService } from "./modules/licensing/keygen.js";
 import type { PaymentProvider } from "./modules/payments/provider.js";
 
@@ -28,6 +29,8 @@ export interface AppDeps {
   paymentProvider?: PaymentProvider;
   /** Defaults to the Keygen CE client built from config. */
   licenses?: LicenseService;
+  /** Defaults to S3-compatible storage built from config. */
+  storage?: DownloadStorage;
 }
 
 export interface AppEnv {

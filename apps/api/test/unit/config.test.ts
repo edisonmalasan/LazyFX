@@ -12,6 +12,10 @@ const valid = {
   KEYGEN_ACCOUNT_ID: "fake-account",
   KEYGEN_PRODUCT_TOKEN: "fake-product-token-0000",
   FINGERPRINT_PEPPER: "fake-fingerprint-pepper-0000000000000",
+  S3_ENDPOINT: "https://storage.test.invalid",
+  S3_BUCKET: "fake-downloads",
+  S3_ACCESS_KEY_ID: "fake-access-key-id",
+  S3_SECRET_ACCESS_KEY: "fake-secret-access-key",
 };
 
 describe("config", () => {
@@ -50,6 +54,10 @@ describe("config", () => {
         "KEYGEN_ACCOUNT_ID",
         "KEYGEN_PRODUCT_TOKEN",
         "FINGERPRINT_PEPPER",
+        "S3_ENDPOINT",
+        "S3_BUCKET",
+        "S3_ACCESS_KEY_ID",
+        "S3_SECRET_ACCESS_KEY",
       ]) {
         expect(message).toContain(`${name} is required`);
       }
@@ -81,6 +89,20 @@ describe("config", () => {
       expect((error as Error).message).toContain("KEYGEN_URL is invalid (must be an https:// URL");
     }
     expect(loadConfig({ ...insecure, NODE_ENV: "development" }).KEYGEN_URL).toBe("http://keygen.test.invalid");
+  });
+
+  it("caps the download link lifetime at 300 seconds", () => {
+    expect(loadConfig(valid).DOWNLOAD_URL_TTL_SECONDS).toBe(300);
+    expect(loadConfig({ ...valid, DOWNLOAD_URL_TTL_SECONDS: "120" }).DOWNLOAD_URL_TTL_SECONDS).toBe(120);
+    expect(() => loadConfig({ ...valid, DOWNLOAD_URL_TTL_SECONDS: "301" })).toThrow("DOWNLOAD_URL_TTL_SECONDS is invalid");
+    expect(() => loadConfig({ ...valid, DOWNLOAD_URL_TTL_SECONDS: "0" })).toThrow("DOWNLOAD_URL_TTL_SECONDS is invalid");
+    expect(loadConfig(valid).S3_REGION).toBe("auto");
+  });
+
+  it("requires an https storage endpoint outside development and test", () => {
+    const insecure = { ...valid, S3_ENDPOINT: "http://127.0.0.1:9000" };
+    expect(() => loadConfig(insecure)).toThrow("S3_ENDPOINT is invalid (must be an https:// URL");
+    expect(loadConfig({ ...insecure, NODE_ENV: "development" }).S3_ENDPOINT).toBe("http://127.0.0.1:9000");
   });
 
   it("never echoes invalid values", () => {

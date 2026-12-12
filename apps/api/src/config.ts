@@ -64,10 +64,18 @@ const envSchema = z.object({
   TRANSFER_LIMIT_COUNT: positiveInt(2),
   TRANSFER_LIMIT_WINDOW_DAYS: positiveInt(30),
   OFFLINE_FILE_TTL_DAYS: z.coerce.number().int().min(1).max(365).default(30),
+  // Downloads: S3-compatible storage (Cloudflare R2 planned, MinIO locally). Use a read-only key in production.
+  S3_ENDPOINT: z.url({ protocol: /^https?$/ }),
+  S3_REGION: z.string().regex(/^[a-z0-9-]{1,32}$/, "must be a region name such as auto or us-east-1").default("auto"),
+  S3_BUCKET: z.string().regex(/^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$/, "must be a bucket name"),
+  S3_ACCESS_KEY_ID: z.string().min(1),
+  S3_SECRET_ACCESS_KEY: z.string().min(1),
+  DOWNLOAD_URL_TTL_SECONDS: z.coerce.number().int().min(1).max(300).default(300),
+  RATE_LIMIT_DOWNLOAD_MAX: positiveInt(30),
 }).superRefine((env, ctx) => {
-  // Outside development and test, issuer, key, checkout and Keygen URLs must be HTTPS. NODE_ENV defaults to production.
+  // Outside development and test, issuer, key, checkout, Keygen and storage URLs must be HTTPS. NODE_ENV defaults to production.
   if (env.NODE_ENV === "development" || env.NODE_ENV === "test") return;
-  for (const name of ["AUTH_ISSUER", "AUTH_JWKS_URL", "PAYMENT_CHECKOUT_BASE_URL", "KEYGEN_URL"] as const) {
+  for (const name of ["AUTH_ISSUER", "AUTH_JWKS_URL", "PAYMENT_CHECKOUT_BASE_URL", "KEYGEN_URL", "S3_ENDPOINT"] as const) {
     if (!env[name].startsWith("https://")) {
       ctx.addIssue({ code: "custom", path: [name], message: "must be an https:// URL unless NODE_ENV is development or test" });
     }
@@ -116,6 +124,10 @@ export const INERT_SERVICE_ENV = {
   KEYGEN_ACCOUNT_ID: "inert-account",
   KEYGEN_PRODUCT_TOKEN: "inert-placeholder-not-a-token",
   FINGERPRINT_PEPPER: "inert-placeholder-not-a-pepper-0000000000",
+  S3_ENDPOINT: "https://storage.invalid",
+  S3_BUCKET: "inert-bucket",
+  S3_ACCESS_KEY_ID: "inert-placeholder-key-id",
+  S3_SECRET_ACCESS_KEY: "inert-placeholder-not-a-secret",
 } as const;
 
 /** Narrow loader for scripts that only need the database (migrations). */

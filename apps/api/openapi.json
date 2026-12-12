@@ -297,6 +297,66 @@
           "fingerprint"
         ],
         "additionalProperties": false
+      },
+      "Download": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Signed GET URL for the installer. Single file, no credentials needed, valid until `expiresAt`."
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the URL stops working (at most 5 minutes after issue)."
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "SHA-256 (hex) of the file. Check it after download."
+          },
+          "version": {
+            "type": "string",
+            "example": "1.0.0"
+          },
+          "platform": {
+            "type": "string",
+            "enum": [
+              "macos-arm64",
+              "macos-x64",
+              "windows-x64"
+            ],
+            "description": "Installer platform.",
+            "example": "windows-x64"
+          }
+        },
+        "required": [
+          "url",
+          "expiresAt",
+          "sha256",
+          "version",
+          "platform"
+        ]
+      },
+      "DownloadRequest": {
+        "type": "object",
+        "properties": {
+          "platform": {
+            "type": "string",
+            "enum": [
+              "macos-arm64",
+              "macos-x64",
+              "windows-x64"
+            ],
+            "description": "Installer platform.",
+            "example": "windows-x64"
+          }
+        },
+        "required": [
+          "platform"
+        ],
+        "additionalProperties": false
       }
     },
     "parameters": {}
@@ -1105,6 +1165,133 @@
           },
           "503": {
             "description": "The license service is unavailable. Nothing was changed; retry.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/entitlements/{id}/downloads": {
+      "post": {
+        "tags": [
+          "Downloads"
+        ],
+        "summary": "Get a download link",
+        "description": "Returns a short-lived signed link to the latest published release of an owned product for one platform, with its SHA-256. The link expires after `DOWNLOAD_URL_TTL_SECONDS` (300 at most).",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Ownership (entitlement) ID."
+            },
+            "required": true,
+            "description": "Ownership (entitlement) ID.",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DownloadRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Signed download link.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Download"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, expired or invalid access token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The ownership was revoked.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No owned product with that ID (also for another account's ID), or no published release for the platform.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body larger than the route's cap.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The ID or request body failed validation (for example an unknown platform).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded. Retry after the number of seconds in Retry-After.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the window resets.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error. The body never contains internal details.",
             "content": {
               "application/problem+json": {
                 "schema": {
